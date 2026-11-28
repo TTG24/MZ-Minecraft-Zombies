@@ -1,3 +1,129 @@
+# MinecraftZombies 1.6.0
+
+Rooms, World at War power-ups and a repair sound. Needs MZ-Movement 1.3.5 for the power-up icons (players without it
+get boss bars).
+
+## Rooms: zombies come from where they can reach you
+- Draw rooms by their corners (or from a `//sel poly` selection): `/z roomadd` (`ar`). While a player is in a room,
+  zombies only spawn at spawns that can reach it: the room's own, and those of rooms joined to it by open doors.
+  `spawnNearestCount` and `farSpawnChance` still apply, within those rooms.
+- A room's spawns are worked out from its barriers; pick them by hand with `/z roomspawns` (`rs`).
+- `/z editroom` (`er`) changes a room's corners and heights (`expand|contract <blocks> up|down`), `/z renameroom`
+  (`rn`) renames it, `/z roomremove` (`rr`) removes it, `/z rooms` (`sr`) lists and outlines them. Standing in a room,
+  the name can be left out.
+- Where rooms overlap, a player standing there is in all of them.
+- Arenas without rooms work as before.
+
+## Power-ups, World at War style
+- They drop: every arena had `drop_percentage` 0, so none ever did. Now a kill has a 3% chance, and a drop also comes
+  due each time the players' points earned together pass a mark (2000, the gap growing 14% each time). No limit a
+  round. They only drop inside a room. Settings under `gameSettings.powerUps` in `config.yml`.
+- Gold models floating over the ground with a red glow, spinning and drifting. They stay 15 seconds, then blink out,
+  faster and faster, by 26.5 seconds. Walk into one to pick it up. The models are in the guns pack (`tools/gun_models`).
+- Nuke pays every player 400 points; it paid the one who picked it up once per player.
+- Picking up an Insta-Kill, Double Points or Fire Sale that is already running starts its timer over.
+- The timers show as boss bars, or as icons in the corner with the MZ-Movement mod.
+- `/z debug powerup <type|all>` drops them in front of you to test.
+
+## Barrier repair sound
+- A dull, roaming drone plays at a barrier while it's being repaired, fading in and out
+  (`mz:repair_loop_*`, made by `resourcepack/make_repair_loop.py`; `repairLoopVolume` in `config.yml`, 0 = off).
+
+## Fixed
+- Setup commands typed in chat with words after them (`expand 2 up`, `side auto`) work: the first space was dropped.
+- Spawns can be clicked when picking a room's spawns.
+- A zombie no longer stands still inside a window it should climb through.
+
+# MinecraftZombies 1.5.1
+
+Zombie AI rebuilt on four parts: a route planner that uses real block heights, windows that know which side zombies come from, one way of steering, and one rule for hitting. Covers everything since 1.4.11 (1.4.12–1.5.1).
+
+## Windows know their zombie side
+- Each window stores the side zombies come from (`zombie_side` in `arenas.json`). On the first start it is worked out from the map for every window: anywhere players can walk to from the player spawn and the teleporter arrivals, through doors but never through a window, is inside. `arenas.json` is copied to `arenas.json.bak-before-sides` first.
+- Windows that can't be decided are named in the console and are not used until their side is set.
+- Barrier edit (`/z editbarrier <id>`): `side` (stand on the zombie side), `side auto` (work it out from the map), `side clear`. The zombie side shows as glowing purple tiles.
+- `/z showbarriers` lists each window's zombie side and shows it as glowing tiles; windows without one get a white outline.
+- Zombies only pick a window whose zombie side they can walk to, wait in line by arrival order, break it only from outside, climb through to the inside once it is broken, and never go back to a window once in.
+
+## Zombies don't get stuck, spin or jump at walls
+- The route planner measures where a zombie's feet really are (snow layers, slabs, stairs, carpet) and only plans moves Minecraft lets it make: walk up 0.6, jump 1.2, its whole body fitting. Stairs are walked, not jumped.
+- No more circling in low passages, no more freezing beside a wall corner next to a player.
+- A zombie caught on its way is put back on the last point of its route (logged) instead of teleported to its window.
+- Spawns whose zombies can't walk to any window or player are rested for a minute (logged).
+
+## Hitting
+- One reach and sight rule for hits and for the route planner: Minecraft's arm reach, real block shapes (over slabs, past stair steps; fences, walls, panes and bars still block), and the player's real height, crouched or prone included.
+- A zombie in reach stops and hits instead of walking into the player.
+
+## Debugging
+- `/z debug zombies`: a label over each zombie (its job, route progress, time without progress) and its route as particles (green walk, yellow jump, blue drop, white goal, red stuck), shown only to you.
+- Zombies that make no progress for 5 s are logged once with where they are, their goal and what is in front of them.
+
+No mod update is needed.
+
+# MinecraftZombies 1.4.11
+
+- Zombies waiting at a window no longer spin in place, including where the ground outside is half slabs.
+- Zombies climbing through a broken window no longer turn on the spot at a half-block step.
+- Zombies caught on a post or corner close to their target find a way round instead of walking into it.
+
+# MinecraftZombies 1.4.10
+
+## Fixed
+- Zombies no longer get stuck at barriers:
+  - They queue at a window in the order they arrive.
+  - They stand right in front of it, not at its corners.
+  - A zombie caught on something near its window (a post, a wall corner) for 3 seconds is put on its spot, where it starts breaking the barrier.
+- Zombies keep their speed:
+  - Around block corners: where their route turns, they no longer cut so close that they scrape the corner block.
+  - Against walls: one heading diagonally into a wall now slides along it at full speed.
+- Gun shots go through the gaps in iron bars, glass panes, fences and walls, and over slabs and stairs. A shot only stops where it touches the block's actual shape. A shot that misses now draws its trail only up to the wall it hit.
+- Porter's X2 Ray Gun fires as fast as the normal Ray Gun (`fire_delay` 7, was 20). Existing servers: change `fire_delay` under "Porter's X2 Ray Gun" in `guns.json` too; only new installs get the new default.
+
+Works with MZ-Movement 1.3.2.
+
+# MinecraftZombies 1.4.9
+
+## New
+- Zombies shocked by the Wunderwaffe cry out as they're electrocuted: `mz:zombie_shock`, six variants, played at each zombie for everyone. The sounds go in the zombie-sounds resource pack (`assets/mz/sounds/zombie_shock_1..6.ogg` and a `zombie_shock` event in its `sounds.json`); they aren't in this repository.
+
+Works with MZ-Movement 1.3.2.
+
+# MinecraftZombies 1.4.8
+
+## New
+- **Wunderwaffe shocks:** zombies hit by the Wunderwaffe convulse for a moment (they can't move or attack) in one of three shock animations (`shock_1..3`), crackling with lightning, then drop. One in ten has its head pop (paid as an ordinary kill). Players without the mod see the same animations on the BetterModel zombies (needs TacticalMovementPlugin's update and the regenerated `mz_zombie_*.bbmodel` files from MZ-Movement's `tools/models`).
+- **Ray Gun:** a glowing ringed bolt in the gun's colour (green, red when Pack-a-Punched), and **splash damage** where it lands, on a zombie, a wall or the floor; it now stops at the first thing it hits. New guns.json settings: `"splash_radius"`, `"splash_damage"` (the middle; a third at the edge) and `"tracer": "ray"`. No damage to players.
+- `"particle_color"` accepts `"r,g,b"` as well as hex.
+
+The guns resource pack is attached (`mzguns-pack.zip`, with the new `raygun.impact` sound). Works with MZ-Movement 1.3.2.
+
+# MinecraftZombies 1.4.7
+
+## New
+- **Wunderwaffe DG-2** (Special, from the mystery box) and its Pack-a-Punched **DG-3 JZ**: chain lightning that kills the first zombie hit and jumps to the next one in sight (10 / 24 zombies, 7 / 9 block jumps). New guns.json settings `"chain"` and `"chain_range"`. Model and sounds in the guns pack.
+- **The mystery box moves:** no teddy bear for the first `teddy_bear_safe_uses` (4) spins at a spot, then `teddy_bear_percent` (15) % a spin. The bear floats away, the move music plays (`mz:mysterybox_move`, in the zombie-sounds pack), and the box turns up at another spot when it ends. These replace the old `teddy_bear_chance`, which was 0 (never) on existing arenas.
+- **Mystery box effects** (display entities, no mod needed): a soft glowing aura and floor glow, a glowing "?" over the box, and a beam to the sky that fades for each player as they get close. Box spots not in use look smashed (players are sent a barrier and a broken box model; the chest stays on the server). Replaces BoxBeacons.
+- **`/z givegun <gun> [player]`** (`/z gg`, `/z gun`; zombies.debug): gives any gun from guns.json to a player in a game.
+
+## Fixed
+- `particle_color` written as `"r,g,b"` (the Ray Gun's) is read; it was ignored, so the shots were grey.
+
+The guns resource pack is attached (`mzguns-pack.zip`). Works with MZ-Movement 1.3.1.
+
+# MinecraftZombies 1.4.6
+
+## New
+- **Gun models** for all 45 guns (with their Pack-a-Punch camo), plus the grenade, monkey bomb and perk bottles. The resource pack is attached (`mzguns-pack.zip`); the TacticalMovementPlugin sends it from its `packs/` folder.
+- **Gun sounds**: every gun has its own shot (`"sound": "mzguns:gun.<id>"` in guns.json).
+- **Fire modes** in guns.json: `"fire_mode"`: `semi`, `auto` or `burst` (with `"burst"`), and real fire rates for automatic guns. Full auto works with the MZ-Movement mod (1.3.0); bursts work for every player.
+- **Tracers**: shots are drawn as tracers by the mod; players without it keep the particle line.
+- **Perk drinking**: the bottle is drunk before the perk takes effect, and nothing else can be done until it's finished.
+- **G** throws a monkey bomb when you're out of grenades.
+- A gun bought from a wall or taken from the box is switched to straight away.
+
+`tools/gun_models` holds the generators for the models and sounds.
+
 # MinecraftZombies 1.4.5
 
 ## Zombies at barriers spread out
