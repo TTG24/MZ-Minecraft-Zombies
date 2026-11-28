@@ -51,6 +51,13 @@ SWATCH = {
     # the Wunderwaffe's coils and its glowing bulbs
     'copper': ((176, 98, 54), 0.12, 'noise'),
     'tesla_glow': ((150, 215, 255), 0.10, 'noise'),
+    # the power-ups dropped by zombies: polished gold, with dark and red details
+    'pu_gold': ((236, 190, 70), 0.10, 'noise'),
+    'pu_gold_light': ((255, 226, 120), 0.08, 'noise'),
+    'pu_gold_dark': ((170, 120, 36), 0.10, 'noise'),
+    'pu_black': ((34, 20, 14), 0.10, 'noise'),
+    'pu_red': ((200, 30, 26), 0.08, 'noise'),
+    'pu_ivory': ((246, 234, 196), 0.06, 'noise'),
 }
 NAMES = list(SWATCH)
 
@@ -1011,6 +1018,107 @@ def _():
 
 GUNS['box_broken']['raw'] = True
 
+
+# -- the power-ups a zombie can drop (shown by the plugin floating and spinning on item displays, transform FIXED) --------
+# Polished gold and full bright, each in about a 16-pixel cube; the display scales them to POWERUP_SIZE blocks.
+POWERUP_SIZE = 0.75
+
+
+def powerup(pid):
+    def wrap(fn):
+        GUNS['powerup_' + pid] = {'name': pid, 'u': 1.0, 'kind': 'prop', 'grip': (8, 8), 'boxes': fn(), 'fp_rot': UPRIGHT,
+                                  'tp_rot': UPRIGHT, 'powerup': True}
+        return fn
+    return wrap
+
+
+def G(*a, **k):
+    """A power-up box: full bright, so the gold shines in any light."""
+    k.setdefault('glow', True)
+    return B(*a, **k)
+
+
+@powerup('insta_kill')
+def _():
+    """A skull, its face to -z."""
+    out = [G(3, 13, 6, 16, 11.0, 'pu_gold'),                       # cranium
+           G(4, 12, 15.5, 16.8, 9.0, 'pu_gold_light'),             # the top, rounded
+           G(2.5, 11, 3.5, 7.5, 9.0, 'pu_gold'),                   # cheeks
+           G(3, 10, 0, 3.5, 7.5, 'pu_gold_dark'),                  # jaw
+           G(2.3, 2.7, 6.6, 8.8, 1.6, 'pu_black')]                 # nose
+    for x in (-1, 1):
+        out += [G(2.6, 3.1, 8.8, 12.2, 3.0, 'pu_black', x=2.5 * x),     # eye socket
+                G(2.4, 2.9, 9.8, 11.2, 1.0, 'pu_red', x=2.5 * x)]       # a red glint deep in it
+    for i in range(4):
+        out.append(G(2.2, 2.6, 2.2, 4.4, 1.3, 'pu_ivory', x=-2.4 + i * 1.6))  # teeth
+    return out
+
+
+@powerup('double_points')
+def _():
+    """"x2" in thick gold letters, read from -z (seen from there, +x is on the left)."""
+    d0, d1 = 6.5, 9.5
+    return [G(d0, d1, 0.5, 10.5, 1.8, 'pu_gold', x=4.0, rot=('z', 45, (8, 5.5))),     # x
+            G(d0, d1, 0.5, 10.5, 1.8, 'pu_gold', x=4.0, rot=('z', -45, (8, 5.5))),
+            G(d0, d1, 12.2, 14.0, 6.0, 'pu_gold_light', x=-4.0),                       # 2: top
+            G(d0, d1, 8.5, 14.0, 1.8, 'pu_gold', x=-6.1),                              #    its right side
+            G(d0, d1, 0.8, 10.0, 1.8, 'pu_gold', x=-4.0, rot=('z', 45, (8, 5.4))),     #    the diagonal
+            G(d0, d1, 0, 1.8, 6.0, 'pu_gold_dark', x=-4.0)]                            #    foot
+
+
+@powerup('nuke')
+def _():
+    """A fat round bomb lying along z, tail fins at +z."""
+    return [G(3, 12, 3, 13, 10.0, 'pu_gold'),                      # body
+            G(2, 13, 4.5, 11.5, 7.0, 'pu_gold'),                   #   rounded ends
+            G(4, 11, 2, 14, 7.0, 'pu_gold'),
+            G(4.5, 10.5, 4, 12, 12.0, 'pu_gold'),                  #   and sides
+            G(7, 8.4, 2.8, 13.2, 10.3, 'pu_red'),                  # a red band round it
+            G(7, 8.4, 4.3, 11.7, 7.3, 'pu_red'), G(7, 8.4, 3.8, 12.2, 12.3, 'pu_red'),
+            G(1.4, 2, 6.5, 9.5, 3.0, 'pu_gold_light'),             # the nose
+            G(12, 15, 6, 10, 4.0, 'pu_gold_dark'),                 # tail
+            G(13.5, 16, 3, 13, 0.8, 'pu_gold_dark'),               # fins
+            G(13.5, 16, 7.6, 8.4, 10.0, 'pu_gold_dark'),
+            G(12.6, 16, 3, 3.6, 10.0, 'pu_gold_dark'), G(12.6, 16, 12.4, 13, 10.0, 'pu_gold_dark')]  # the tail ring
+
+
+@powerup('max_ammo')
+def _():
+    """An ammo box, lid off, two rows of cartridges standing in it."""
+    out = [G(3, 13, 0, 7, 12.0, 'pu_gold_dark'),                   # box
+           G(2.8, 13.2, 2.8, 4.0, 12.4, 'pu_gold'),                # band round it
+           G(2.6, 3.0, 4.6, 6.2, 3.0, 'pu_black')]                 # label
+    for row, z in enumerate((5.5, 9.5)):
+        for i in range(5):
+            x = -4.0 + i * 2.0 + (row * 1.0 - 0.5)
+            out += [G(z, z + 1.6, 7, 11.5, 1.6, 'pu_gold_light', x=x),         # case
+                    G(z + 0.3, z + 1.3, 11.5, 13.0, 1.0, 'pu_gold_dark', x=x)]  # bullet
+    return out
+
+
+@powerup('carpenter')
+def _():
+    """A claw hammer, standing on its handle."""
+    return [G(7, 9, 0, 12, 2.0, 'pu_gold_dark'),                   # handle
+            G(6.6, 9.4, 0, 3, 2.8, 'pu_black'),                    # grip
+            G(4, 11, 11.5, 15, 3.4, 'pu_gold'),                    # head
+            G(2.5, 4.2, 12, 14.6, 3.0, 'pu_gold_light'),           # striking face
+            G(11, 15, 12.2, 14, 2.6, 'pu_gold', rot=('x', -22.5, (11, 13))),   # claw
+            G(11.5, 15.5, 11.2, 12.4, 1.0, 'pu_gold', rot=('x', -45, (11, 12)))]
+
+
+@powerup('fire_sale')
+def _():
+    """A price tag with a red $ on its front (-z), hanging from its string."""
+    f0, f1 = 6.6, 7.0
+    return [G(7, 9, 0, 11, 9.0, 'pu_gold'),                        # tag
+            G(7, 9, 10, 12.5, 6.0, 'pu_gold'),                     # its cut corners
+            G(6.8, 9.2, 11.2, 12.2, 1.4, 'pu_black'),              # the hole
+            G(7.6, 8.4, 12.2, 16, 0.5, 'pu_ivory'),                # string
+            G(f0, f1, 8.0, 9.0, 4.0, 'pu_red'), G(f0, f1, 6.0, 8.0, 1.0, 'pu_red', x=1.5),    # $ (+x shows on the left)
+            G(f0, f1, 5.0, 6.0, 4.0, 'pu_red'), G(f0, f1, 3.0, 5.0, 1.0, 'pu_red', x=-1.5),
+            G(f0, f1, 2.0, 3.0, 4.0, 'pu_red'), G(f0, f1, 1.0, 10.0, 0.8, 'pu_red')]
+
 for _g in ('frag_grenade', 'monkey_bomb', 'teddy_bear'):
     GUNS[_g]['fp_rot'] = UPRIGHT
     GUNS[_g]['tp_rot'] = UPRIGHT
@@ -1036,6 +1144,15 @@ def model(gid, part=None):
         boxes = [b for b in boxes if b['mv']]
     s = scale(gid)
     gui = round(12.0 / max(size[2], size[1]), 3)  # fills a slot, seen from the side
+    if g.get('powerup'):
+        # On an item display (transform FIXED): POWERUP_SIZE blocks across its biggest side, standing as built
+        k = round(16 * POWERUP_SIZE / max(size), 3)
+        g12 = round(12.0 / max(size), 3)
+        return {'textures': {'gun': NS + ':item/gun', 'particle': NS + ':item/gun'},
+                'elements': [element(b) for b in boxes],
+                'display': {'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [k, k, k]},
+                            'gui': {'rotation': [20, 200, 0], 'translation': [0, 0, 0], 'scale': [g12, g12, g12]},
+                            'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [round(k / 2, 3)] * 3}}}
     grip = grip_point(gid)
     fp_rot, tp_rot = g.get('fp_rot', FP_ROTATION), g.get('tp_rot', TP_ROTATION)
     fp = translation(fp_rot, s, grip, FP_GRIP)
@@ -1130,8 +1247,24 @@ def sprite(tex):
                                     'north': {'uv': [0, 0, 16, 16], 'texture': '#t'}}}]}
 
 
+def fx_powerup_aura():
+    """The red haze round a dropped power-up (a sprite facing the camera, behind it)."""
+    import math
+    n = 64
+    px = [[(0, 0, 0, 0)] * n for _ in range(n)]
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x + 0.5 - n / 2, y + 0.5 - n / 2
+            r = math.hypot(dx, dy) / (n / 2)
+            if r < 1:
+                # soft, with faint rays so it looks like it burns rather than a flat disc
+                ray = 0.8 + 0.2 * math.cos(9 * math.atan2(dy, dx))
+                px[y][x] = _rgba(_mix((255, 170, 120), (200, 10, 0), min(1, r ** 0.6)), 225 * (1 - r) ** 1.6 * ray)
+    return px
+
+
 def fx_sprites():
-    out = {'fx_halo': fx_halo()}
+    out = {'fx_halo': fx_halo(), 'fx_powerup_aura': fx_powerup_aura()}
     for i in range(len(BEAM_LEVELS)):
         out['fx_beam_%d' % i] = fx_beam(i)
     for i in range(len(QMARK_GLOW)):

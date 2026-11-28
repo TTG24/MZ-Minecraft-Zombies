@@ -117,6 +117,20 @@ Prompts and messages are set under `config.interaction`, `config.doorProximity` 
 They use `&` colour codes and placeholders such as `{key}`, `{price}` and `{missing}`. Set a message to `''` to
 hide it.
 
+### Power-ups
+
+Zombies drop power-ups by World at War's rules. A kill has a 3% chance, and a drop also comes due each time the
+players' points earned together pass the next mark (2000 at first, the gap growing by 14% each time). There's no limit a
+round (`maxPerRound` can set one). Drops go round a shuffled list of the arena's power-ups and only appear inside a room (anywhere, if the arena
+has no rooms). The numbers are under `gameSettings.powerUps` in `config.yml`.
+
+A drop floats as a gold model (from the server pack) with a red glow, spinning and drifting. It stays 15 seconds, then
+blinks faster and faster until it's gone at 26.5 seconds. Walk into it to pick it up. Picking up an Insta-Kill or Double
+Points that is already running starts its timer again. Players with the client mod see the running ones as icons in the
+bottom-right corner; everyone else gets a boss bar for each.
+
+`/z debug powerup <type|all>` drops power-ups in front of you to test them (in a game that has started).
+
 ## Several matches on one map
 
 `/z instances Hospital 3` followed by a restart or `/z reload` prepares three independent copies of the arena

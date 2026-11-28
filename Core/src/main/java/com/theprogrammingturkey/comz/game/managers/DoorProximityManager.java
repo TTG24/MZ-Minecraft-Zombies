@@ -1,9 +1,11 @@
 package com.theprogrammingturkey.comz.game.managers;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -116,6 +118,7 @@ public class DoorProximityManager
 	{
 		if(taskId != -1)
 			return;
+		com.theprogrammingturkey.comz.util.RepairLoop.watch(this::repairingBarriers);
 		// Check every 4 ticks (200ms) — frequent enough to feel instant, light enough to be cheap
 		taskId = COMZombies.scheduleTask(4, 4, this::checkProximity);
 	}
@@ -131,6 +134,7 @@ public class DoorProximityManager
 			taskId = -1;
 		}
 		clearAll();
+		com.theprogrammingturkey.comz.util.RepairLoop.stopAll();
 	}
 
 	/**
@@ -414,7 +418,17 @@ public class DoorProximityManager
 			long now = System.nanoTime();
 			boolean hold = com.theprogrammingturkey.comz.util.Accessibility.get(player.getUniqueId()).holdRepair();
 			repairs.put(player, new RepairSession(barrier, now + 1_000_000_000L, hold, now));
+			com.theprogrammingturkey.comz.util.RepairLoop.wake();
 		}
+	}
+
+	/** The barriers someone is repairing right now (the repair loop sound plays at these). */
+	private Set<Barrier> repairingBarriers()
+	{
+		Set<Barrier> out = new HashSet<>();
+		for(RepairSession session : repairs.values())
+			out.add(session.barrier());
+		return out;
 	}
 
 	public boolean stopRepairing(Player player)

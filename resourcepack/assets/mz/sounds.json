@@ -114,5 +114,141 @@
         "volume": 1.0
       }
     ]
+  },
+  "repair_loop_in": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_0": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_1": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_2": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_3": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_4": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_5": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_6": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "repair_loop_out_7": {
+    "sounds": [
+      {
+        "name": "mz:repair_loop_out_7",
+        "volume": 1.0
+      }
+    ]
   }
 }

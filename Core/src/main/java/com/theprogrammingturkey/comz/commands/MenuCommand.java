@@ -90,7 +90,7 @@ public class MenuCommand extends SubCommand
 					e("kick", "<player>", "Kick a player out of their game", COMZPermission.KICK),
 					e("round", "<number> [arena]", "Jump a running game to a round", COMZPermission.DEBUG),
 					e("points", "<add|take|set> <amount> [player]", "Change someone's points", COMZPermission.DEBUG),
-					e("debug", "[status]", "Debug mode", COMZPermission.DEBUG))),
+					e("debug", "[status|zombies|powerup <type|all>]", "Debug mode; powerup drops power-ups in front of you", COMZPermission.DEBUG))),
 			new Section("barriers", "Barriers", "Windows the zombies break through", List.of(
 					e("barriers", "[arena]", "List and outline every barrier", COMZPermission.EDIT_ZOMBIE_SPAWNS),
 					e("addbarrier", "<arena>", "Add a barrier", COMZPermission.ADD_BARRIER),

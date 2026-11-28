@@ -305,7 +305,7 @@ public class Game
 		barrierManager = new BarrierManager(this);
 		doorManager = new DoorManager(this);
 		perkManager = new PerkManager();
-		powerUpManager = new PowerUpManager();
+		powerUpManager = new PowerUpManager(this);
 		teleporterManager = new TeleporterManager(this);
 		linkManager = new com.theprogrammingturkey.comz.game.managers.LinkManager(this);
 		roomManager = new com.theprogrammingturkey.comz.game.managers.RoomManager(this);
@@ -824,6 +824,7 @@ public class Game
 		}
 
 		waveNumber++;
+		powerUpManager.newRound();
 
 		//get death and downed players and let them respawn or revive
 		for(Player player : getDeathPlayers())

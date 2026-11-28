@@ -107,6 +107,8 @@ config:
       zombieDamage: [ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, ENTITY_ZOMBIE_ATTACK_IRON_DOOR]
       zombieBreak: ENTITY_ZOMBIE_BREAK_WOODEN_DOOR
       playerRepair: BLOCK_BONE_BLOCK_BREAK
+      # The dull drone that plays at a barrier while it is being repaired (mz:repair_loop_*), fading in and out. 0 = off.
+      repairLoopVolume: 0.8
 
     # ---- Weapons, power-ups and the mystery box ----
     # Knife reach in blocks (at most 6, the vanilla reach).
@@ -119,6 +121,16 @@ config:
     doublePointsTimer: 30
     instaKillTimer: 30
     fireSaleTimer: 30
+    # When zombies drop power-ups (World at War's rules). A zombie killed by a player drops one on a randomDropPercent
+    # roll, or once the players' points earned together pass the next mark: firstScoreDrop at first, the gap then growing
+    # by scoreDropGrowth (x1.14) after each. Only inside a room when the arena has rooms. maxPerRound: 0 = no limit
+    # (World at War had 4).
+    # Which power-ups an arena has is in its arena settings. A drop stays 15 seconds, then blinks out over 11.5 more.
+    powerUps:
+      randomDropPercent: 3
+      firstScoreDrop: 2000
+      scoreDropGrowth: 1.14
+      maxPerRound: 0
     # Seconds a dropped power-up stays on the ground.
     perkLife: 15
     # true = every mystery box location is active at once. false = one box at a time, moving around.

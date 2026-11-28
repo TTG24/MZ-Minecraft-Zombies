@@ -5,7 +5,13 @@ import com.theprogrammingturkey.comz.game.Game;
 import com.theprogrammingturkey.comz.game.GameManager;
 import com.theprogrammingturkey.comz.util.COMZPermission;
 import com.theprogrammingturkey.comz.util.Colors;
+import com.theprogrammingturkey.comz.game.features.PowerUp;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 public class DebugCommand extends SubCommand
 {
@@ -26,6 +32,42 @@ public class DebugCommand extends SubCommand
 			boolean on = com.theprogrammingturkey.comz.game.ZombieDebug.toggle(player);
 			player.sendRawMessage(on ? "§a" + "Zombie AI debug on: labels show each zombie's job, particles its route "
 					+ "(green walk, yellow jump, blue drop, white goal, red no progress)." : Colors.GRAY + "Zombie AI debug off.");
+			return true;
+		}
+
+		// /zombies debug powerup <type|all>: drops power-ups in front of you, in a game that is running
+		if(args.length > 1 && (args[1].equalsIgnoreCase("powerup") || args[1].equalsIgnoreCase("pu")))
+		{
+			Game in = GameManager.INSTANCE.getGame(player);
+			if(in == null || in.getStatus() != Game.GameStatus.INGAME)
+			{
+				player.sendRawMessage(Colors.RED + "Join a game that has started first (power-ups only exist while one runs).");
+				return true;
+			}
+			List<PowerUp> kinds = new ArrayList<>();
+			String which = args.length > 2 ? args[2].toUpperCase(Locale.ROOT).replace('-', '_') : "";
+			for(PowerUp p : PowerUp.values())
+				if(p != PowerUp.NONE && (which.equals("ALL") || p.name().equals(which) || p.name().replace("_", "").equals(which)))
+					kinds.add(p);
+			if(kinds.isEmpty())
+			{
+				player.sendRawMessage(Colors.RED + "Usage: /z debug powerup <" + String.join("|", names()) + "|all>");
+				return true;
+			}
+			// In a row across in front of you, 2.5 blocks out
+			Location eye = player.getLocation();
+			org.bukkit.util.Vector ahead = eye.getDirection().setY(0);
+			if(ahead.lengthSquared() < 1.0E-4)
+				ahead = new org.bukkit.util.Vector(0, 0, 1);
+			ahead.normalize();
+			org.bukkit.util.Vector side = new org.bukkit.util.Vector(-ahead.getZ(), 0, ahead.getX());
+			for(int i = 0; i < kinds.size(); i++)
+			{
+				double off = (i - (kinds.size() - 1) / 2.0) * 1.8;
+				Location at = eye.clone().add(ahead.clone().multiply(2.5)).add(side.clone().multiply(off));
+				in.powerUpManager.dropPowerUp(at, kinds.get(i));
+			}
+			player.sendRawMessage(Colors.GREEN + "Dropped " + kinds.size() + " power-up(s).");
 			return true;
 		}
 
@@ -56,5 +98,35 @@ public class DebugCommand extends SubCommand
 			}
 		}
 		return true;
+	}
+
+	private static List<String> names()
+	{
+		List<String> out = new ArrayList<>();
+		for(PowerUp p : PowerUp.values())
+			if(p != PowerUp.NONE)
+				out.add(p.name().toLowerCase(Locale.ROOT));
+		return out;
+	}
+
+	@Override
+	public List<String> onTabComplete(Player player, String[] args)
+	{
+		List<String> out = new ArrayList<>();
+		if(args.length == 2)
+		{
+			for(String s : List.of("zombies", "status", "powerup"))
+				if(s.startsWith(args[1].toLowerCase(Locale.ROOT)))
+					out.add(s);
+		}
+		else if(args.length == 3 && (args[1].equalsIgnoreCase("powerup") || args[1].equalsIgnoreCase("pu")))
+		{
+			List<String> all = names();
+			all.add("all");
+			for(String s : all)
+				if(s.startsWith(args[2].toLowerCase(Locale.ROOT)))
+					out.add(s);
+		}
+		return out;
 	}
 }
