@@ -1,0 +1,14 @@
+# Line endings: stored as LF in the repository, whatever the editor writes (Windows editors write CRLF, which made
+# files show as changed with no real change). Checked out as each machine prefers; scripts keep their own.
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+gradlew text eol=lf
+*.jar binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.zip binary
