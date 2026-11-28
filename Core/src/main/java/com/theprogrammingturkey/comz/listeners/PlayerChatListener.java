@@ -61,7 +61,9 @@ public class PlayerChatListener implements Listener
 	{
 		COMZombies plugin = COMZombies.getPlugin();
 		Player player = playerChat.getPlayer();
-		String message = Colors.plain(playerChat.message()).replaceFirst(" ", "").trim();
+		// (trim only: this used to drop the first space anywhere in the message, so "expand 2 up" or "side auto" arrived as
+		// "expand2 up" / "sideauto" and no setup command with words after it worked)
+		String message = Colors.plain(playerChat.message()).trim();
 
 		// C-key tap (quick press-and-release): toggles the deep crouch stance.
 		// CANCELLED on receipt — no visible message in chat. Delegate to DiveListener

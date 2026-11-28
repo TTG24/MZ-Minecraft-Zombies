@@ -101,6 +101,17 @@ public class Barrier
 	}
 
 	/**
+	 * Is the zombie climbing through: the window is broken, its side is known, and the zombie's goal (see
+	 * {@link #approachFor}) is on the inside? Then it walks all the way in, and is released on the way (it never stands
+	 * still short of its goal, which could be in the window itself, too little past the wall to be released).
+	 */
+	public boolean isClimbGoal(Location goal)
+	{
+		double[] side = storedSide();
+		return stage >= 5 && side != null && goal != null && sideOffset(side, goal) < 0;
+	}
+
+	/**
 	 * Is this location on the zombies' side of the window (true when that is not known)? For choosing a window: a zombie
 	 * on the inside never goes for one.
 	 */

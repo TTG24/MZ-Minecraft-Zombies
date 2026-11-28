@@ -295,6 +295,27 @@ public class CommandManager implements TabExecutor
 		commandList.put("showlinks", commandList.get("links"));
 		commandList.put("linkdest", new LinkCommand(COMZPermission.EDIT_ARENA, LinkCommand.Mode.DESTINATION));
 
+		// Rooms: zombies spawn only where they can reach the player's room
+		// Perm
+		// - zombies.editarena
+		commandList.put("roomadd", new RoomCommand(COMZPermission.EDIT_ARENA, RoomCommand.Mode.ADD));
+		commandList.put("addroom", commandList.get("roomadd"));
+		commandList.put("ar", commandList.get("roomadd"));
+		commandList.put("editroom", new RoomCommand(COMZPermission.EDIT_ARENA, RoomCommand.Mode.EDIT));
+		commandList.put("roomedit", commandList.get("editroom"));
+		commandList.put("er", commandList.get("editroom"));
+		commandList.put("roomremove", new RoomCommand(COMZPermission.EDIT_ARENA, RoomCommand.Mode.REMOVE));
+		commandList.put("removeroom", commandList.get("roomremove"));
+		commandList.put("rr", commandList.get("roomremove"));
+		commandList.put("rooms", new RoomCommand(COMZPermission.EDIT_ARENA, RoomCommand.Mode.SHOW));
+		commandList.put("showrooms", commandList.get("rooms"));
+		commandList.put("sr", commandList.get("rooms"));
+		commandList.put("roomspawns", new RoomCommand(COMZPermission.EDIT_ARENA, RoomCommand.Mode.SPAWNS));
+		commandList.put("rs", commandList.get("roomspawns"));
+		commandList.put("renameroom", new RoomCommand(COMZPermission.EDIT_ARENA, RoomCommand.Mode.RENAME));
+		commandList.put("roomrename", commandList.get("renameroom"));
+		commandList.put("rn", commandList.get("renameroom"));
+
 		// Lists and highlights the spawns a door unlocks:
 		// Perm
 		// - zombies.editzspawns
@@ -340,7 +361,8 @@ public class CommandManager implements TabExecutor
 			"addbarrier", "ab", "removebarrier", "rb", "editbarrier", "eb", "alwaysspawn", "as", "showspawns", "ss", "showdoors", "sd", "showall", "sa", "showeverything",
 			"mysterybox", "mb", "showmysterybox", "showmysteryboxes", "smb", "doorspawns", "barriers", "showbarriers", "sb", "disablepower", "dp", "setregion", "region", "info", "information",
 			"d", "disable", "e", "enable", "enablearena",
-			"linkadd", "addlink", "mainlink", "linkremove", "removelink", "links", "showlinks", "linkdest", "perksigns", "ps", "signs");
+			"linkadd", "addlink", "mainlink", "linkremove", "removelink", "links", "showlinks", "linkdest", "perksigns", "ps", "signs",
+			"roomadd", "addroom", "ar", "editroom", "roomedit", "er", "roomremove", "removeroom", "rr", "rooms", "showrooms", "sr", "roomspawns", "rs", "renameroom", "roomrename", "rn");
 
 	/**
 	 * When the arena name is left out of a setup command, puts in the arena the player is standing in (its WorldGuard

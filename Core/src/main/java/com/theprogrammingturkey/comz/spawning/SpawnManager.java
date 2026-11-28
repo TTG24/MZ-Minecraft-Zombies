@@ -197,14 +197,15 @@ public class SpawnManager
 	 * A random spawn among the open ones closest to the location, a different floor counting three times as far (a spawn
 	 * right above or below is not "close"). Closer ones are picked a bit more often.
 	 *
+	 * @param allowed the spawns that may be used (see {@link #allowedFor}), null = any
 	 * @return null if no spawn is open
 	 */
-	private SpawnPoint nearOpenSpawn(Location at)
+	private SpawnPoint nearOpenSpawn(Location at, java.util.Set<SpawnPoint> allowed)
 	{
 		int count = Math.max(1, COMZombies.getPlugin().getConfig().getInt("config.gameSettings.spawnNearestCount", 4));
 		List<SpawnPoint> open = new ArrayList<>();
 		for(SpawnPoint sp : points)
-			if(canSpawn(sp) && sp.getLocation().getWorld() != null && sp.getLocation().getWorld().equals(at.getWorld()))
+			if((allowed == null || allowed.contains(sp)) && canSpawn(sp) && sp.getLocation().getWorld() != null && sp.getLocation().getWorld().equals(at.getWorld()))
 				open.add(sp);
 		if(open.isEmpty())
 			return null;
@@ -286,6 +287,9 @@ public class SpawnManager
 
 		SpawnPoint selectPoint = null;
 		Player player = game.getPlayersInGame().get(COMZombies.rand.nextInt(playersSize));
+		// With rooms set up (/z roomadd): only the spawns of the rooms this player can walk to (null = any spawn)
+		game.roomManager.refresh();
+		java.util.Set<SpawnPoint> allowed = allowedFor(player);
 		// Only the spawns nearest to a player are normally used, which in early rounds never includes a spawn that is far
 		// from everyone. So some of the time any open spawn is picked, whatever its distance.
 		double farChance = COMZombies.getPlugin().getConfig().getDouble("config.gameSettings.farSpawnChance", 0.25);
@@ -293,7 +297,7 @@ public class SpawnManager
 		{
 			List<SpawnPoint> open = new ArrayList<>();
 			for(SpawnPoint sp : game.spawnManager.getPoints())
-				if(canSpawn(sp))
+				if((allowed == null || allowed.contains(sp)) && canSpawn(sp))
 					open.add(sp);
 			if(!open.isEmpty())
 				selectPoint = open.get(COMZombies.rand.nextInt(open.size()));
@@ -301,10 +305,13 @@ public class SpawnManager
 		// Normally: one of the few open spawns closest to the player (config.gameSettings.spawnNearestCount). "Nearest" used
 		// to mean as many spawns as the round has zombies, which from round ~5 on was every spawn of the map.
 		if(selectPoint == null)
-			selectPoint = nearOpenSpawn(player.getLocation());
+			selectPoint = nearOpenSpawn(player.getLocation(), allowed);
 		// Any other player (one in another spot may have open spawns near them)
 		for(int i = 0; selectPoint == null && i < playersSize; i++)
-			selectPoint = nearOpenSpawn(game.getPlayersInGame().get(i).getLocation());
+		{
+			Player other = game.getPlayersInGame().get(i);
+			selectPoint = nearOpenSpawn(other.getLocation(), allowedFor(other));
+		}
 		if(selectPoint == null)
 		{
 			// No spawn is open right now (e.g. every spawn is behind a closed door): try again in 2 seconds. This used to
@@ -342,6 +349,9 @@ public class SpawnManager
 		{
 			if(game.getStatus() != GameStatus.INGAME)
 				return;
+
+			// Which room each player is in (a player crossing a doorway gap keeps the room they came from until the next one)
+			game.roomManager.refresh();
 
 			for(int i = mobs.size() - 1; i >= 0; i--)
 			{
@@ -429,7 +439,7 @@ public class SpawnManager
 		if(players.isEmpty())
 			return;
 		Player player = players.get(COMZombies.rand.nextInt(players.size()));
-		SpawnPoint point = nearOpenSpawn(player.getLocation());
+		SpawnPoint point = nearOpenSpawn(player.getLocation(), allowedFor(player));
 		if(point == null || point.getLocation().getWorld() == null)
 			return;
 		Barrier held = game.barrierManager.heldBy(mob);
@@ -498,6 +508,15 @@ public class SpawnManager
 		deadEnds.put(point, now + DEAD_END_TICKS);
 	}
 
+	/**
+	 * The spawns zombies for this player may come from: with rooms set up, those of the rooms the player can walk to (see
+	 * RoomManager); null = any spawn (no rooms, or the player is in none).
+	 */
+	private java.util.Set<SpawnPoint> allowedFor(Player player)
+	{
+		return game.roomManager.allowedSpawnsFor(player);
+	}
+
 	private boolean canSpawn(SpawnPoint point)
 	{
 		if(point == null)
@@ -506,6 +525,9 @@ public class SpawnManager
 		if(deadUntil != null && deadUntil > org.bukkit.Bukkit.getCurrentTick())
 			return false;
 		if(point.isAlwaysActive())
+			return true;
+		// In a room some player can walk to: in use even when a door lists it as behind it (a second start behind that door)
+		if(game.roomManager.isSpawnInOccupiedArea(point))
 			return true;
 		boolean isContained = false;
 		boolean maySpawn = false;

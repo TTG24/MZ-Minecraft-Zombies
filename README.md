@@ -62,6 +62,7 @@ defaults are used until it is fixed.
 | `/z admin` | Staff menu |
 | `/z createarena <name>` | Create an arena, then follow the chat prompts |
 | `/z adddoor`, `/z addbarrier`, `/z editspawns` | Set up doors, barriers and zombie spawns |
+| `/z roomadd` (`ar`), `/z editroom` (`er`), `/z rooms` (`sr`), `/z roomspawns` (`rs`), `/z roomremove` (`rr`), `/z renameroom` (`rn`) | Rooms: zombies spawn where they can reach the player |
 | `/z showall` | Outline everything set up in an arena |
 | `/z instances <arena> <count>` | Run several copies of one arena |
 | `/z setregion <arena> <regionId>` | Link a WorldGuard region as the arena's shape |
@@ -76,7 +77,41 @@ defaults are used until it is fixed.
    the price (`POWER:PRICE` for powered doors) or the repair reward. No signs are needed.
 3. Place machines (power switch, perks, mystery box, Pack-a-Punch) with the usual game signs. Signs can be hidden
    afterwards with `/z signs`, and the machines keep working with F.
-4. Check everything with `/z showall`, then `/z enable <arena>`.
+4. Optional, for maps with separate areas (for example two player starts that a door splits): draw rooms. See
+   [Rooms](#rooms).
+5. Check everything with `/z showall`, then `/z enable <arena>`.
+
+### Rooms
+
+Without rooms, zombies spawn at the open spawns nearest to a player. On a map where one area sits right next to another
+that is shut off, they can spawn on the wrong side and never reach anyone. Rooms fix that: while a player is in a room,
+their zombies only come from that room's spawns and the spawns of rooms joined to it by an **open** door.
+
+- `/z roomadd [arena] <name>`: with the wooden sword, left-click the floor at each corner, in order around the room.
+  Right-click takes the last corner back. Clicking a block straight above the last corner sets the ceiling. Two corners
+  make a box. Or make a `//sel poly` (or box) selection with WorldEdit/FAWE and type `we`. Type `part` to add another
+  shape to the same room (an upper floor, an odd corner), `y <min> <max>` to type the height, then `done`.
+  Alias: `/z ar`.
+- `/z editroom [arena] <name>` (alias `/z er`) opens a room's parts again. `parts` lists them, `edit <n>` reopens a
+  part's corners (right-click a corner to take it out), `delete <n>` removes a part, and
+  `expand|contract <blocks> up|down [n|all]` raises or lowers its top (up) or bottom (down). This also works while
+  drawing. Nothing changes until `done`.
+- Standing in a room, you can leave its name out: `/z er`, `/z rs` and `/z rr` work on the room you're in (`/z rr`
+  asks you to run it again to confirm).
+- `/z renameroom [arena] [name] <new name>` (alias `/z rn`) renames a room and keeps its shape and spawns. With one
+  name it renames the room you're in.
+- A room's spawns are worked out automatically: the spawns of every barrier in or touching its outline, plus any spawn
+  inside it. Pick them by hand with `/z roomspawns [arena] <name>` (click spawns, then `done`; `auto` goes back).
+- A door joins two rooms when its blocks touch both outlines. Draw one room per walled-off area, and make one open
+  area a single room (use parts), because only doors join rooms.
+- A spawn or barrier in a room that a player can reach is in use even if a door still lists it as behind it, so a
+  second start behind a closed door gets its zombies.
+- `/z rooms` lists each room's barriers, spawns and doors, says which room you're in, and outlines them.
+- Where rooms overlap, a player standing there is in all of them, so zombies come from each. With a name left out,
+  `/z er`, `/z rs` and `/z rr` ask which one you mean.
+- A player between rooms (in a doorway) counts as being in the last room they were in. A player who has never been in
+  a room, or whose rooms have no spawns, gets zombies as before. `spawnNearestCount` and `farSpawnChance` still
+  apply, within the reachable rooms.
 
 Prompts and messages are set under `config.interaction`, `config.doorProximity` and `config.barrierProximity`.
 They use `&` colour codes and placeholders such as `{key}`, `{price}` and `{missing}`. Set a message to `''` to

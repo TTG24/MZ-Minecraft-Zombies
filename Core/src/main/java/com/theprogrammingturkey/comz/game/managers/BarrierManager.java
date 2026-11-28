@@ -325,6 +325,9 @@ public class BarrierManager
 	 */
 	public boolean isOpenToPlayers(Barrier b)
 	{
+		// In a room (/z roomadd) a player can walk to right now: open, even when its door is not (a second start behind it)
+		if(game.roomManager.isBarrierInOccupiedArea(b))
+			return true;
 		// Linked to doors (door setup/edit, "barriers"): usable once any of those doors is open
 		boolean linked = false;
 		for(com.theprogrammingturkey.comz.game.features.Door door : game.doorManager.getDoors())
@@ -338,30 +341,37 @@ public class BarrierManager
 		}
 		if(linked)
 			return false;
-		List<com.theprogrammingturkey.comz.spawning.SpawnPoint> own = b.getSpawnPoints();
+		List<SpawnPoint> own = spawnsFeeding(b);
 		if(own.isEmpty())
-		{
-			com.theprogrammingturkey.comz.spawning.SpawnPoint nearest = null;
-			double best = OWN_SPAWN_RANGE;
-			for(com.theprogrammingturkey.comz.spawning.SpawnPoint sp : game.spawnManager.getPoints())
-			{
-				if(sp.getLocation() == null || sp.getLocation().getWorld() == null)
-					continue;
-				double d = toBarrier(sp.getLocation(), b);
-				if(d <= best)
-				{
-					best = d;
-					nearest = sp;
-				}
-			}
-			if(nearest == null)
-				return true;
-			own = List.of(nearest);
-		}
-		for(com.theprogrammingturkey.comz.spawning.SpawnPoint sp : own)
+			return true;
+		for(SpawnPoint sp : own)
 			if(game.spawnManager.isSpawnActive(sp))
 				return true;
 		return false;
+	}
+
+	/**
+	 * The zombie spawns outside this window: the ones linked to it, or (none linked) the spawn nearest to it within
+	 * OWN_SPAWN_RANGE. Empty when there is none.
+	 */
+	public List<SpawnPoint> spawnsFeeding(Barrier b)
+	{
+		if(!b.getSpawnPoints().isEmpty())
+			return b.getSpawnPoints();
+		SpawnPoint nearest = null;
+		double best = OWN_SPAWN_RANGE;
+		for(SpawnPoint sp : game.spawnManager.getPoints())
+		{
+			if(sp.getLocation() == null || sp.getLocation().getWorld() == null)
+				continue;
+			double d = toBarrier(sp.getLocation(), b);
+			if(d <= best)
+			{
+				best = d;
+				nearest = sp;
+			}
+		}
+		return nearest == null ? List.of() : List.of(nearest);
 	}
 
 	/**

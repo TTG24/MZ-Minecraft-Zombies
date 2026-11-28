@@ -259,6 +259,8 @@ public class Game
 	 */
 	public TeleporterManager teleporterManager;
 	public com.theprogrammingturkey.comz.game.managers.LinkManager linkManager;
+	/** The arena's rooms (/z roomadd): zombies spawn where they can reach the player's room. */
+	public com.theprogrammingturkey.comz.game.managers.RoomManager roomManager;
 
 	/**
 	 * contains all of the downed players in the game
@@ -306,6 +308,7 @@ public class Game
 		powerUpManager = new PowerUpManager();
 		teleporterManager = new TeleporterManager(this);
 		linkManager = new com.theprogrammingturkey.comz.game.managers.LinkManager(this);
+		roomManager = new com.theprogrammingturkey.comz.game.managers.RoomManager(this);
 		downedPlayerManager = new DownedPlayerManager();
 		signManager = new SignManager(this);
 
@@ -592,6 +595,8 @@ public class Game
 
 		waveNumber = 0;
 		changingRound = false;
+		// Doors, barriers and spawns may have been edited since the rooms last looked at them
+		roomManager.reset();
 		status = GameStatus.INGAME;
 		// Start the looping ambient track for everyone in the match (normal arenas and solo
 		// instances alike, since both route through startArena); it stops in endGame().
@@ -1456,6 +1461,7 @@ public class Game
 		deathSpots.clear();
 		spawnManager.killAll(false);
 		spawnManager.reset();
+		roomManager.reset();
 		for(Door door : doorManager.getDoors())
 			door.closeDoor();
 
@@ -1754,6 +1760,9 @@ public class Game
 		if(arenaSaveJson.has("link_regions") && arenaSaveJson.get("link_regions").isJsonObject())
 			linkManager.load(arenaSaveJson.getAsJsonObject("link_regions"));
 
+		if(arenaSaveJson.has("rooms") && arenaSaveJson.get("rooms").isJsonArray())
+			roomManager.load(arenaSaveJson.getAsJsonArray("rooms"));
+
 		signManager.updateGame();
 
 		return true;
@@ -1789,6 +1798,8 @@ public class Game
 		arenaSaveJson.add("doors", doorManager.save());
 		arenaSaveJson.add("teleporters", teleporterManager.save());
 		arenaSaveJson.add("link_regions", linkManager.save());
+		if(roomManager.hasRooms())
+			arenaSaveJson.add("rooms", roomManager.save());
 
 		return gamejson;
 	}

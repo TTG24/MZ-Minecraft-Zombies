@@ -168,8 +168,10 @@ public final class ZombieBrain
 				return;
 			}
 		}
-		else
+		else if(!held.isClimbGoal(goal))
 		{
+			// (Not when climbing through: the window spot to wait at is outside; the inside cell it climbs to is walked into
+			// all the way, as stopping half a block short left it standing in the window, not far enough in to be released.)
 			// At its window spot: stand still facing the boards. Walking on to a point it is already on made Minecraft's
 			// movement overshoot and flip its heading every tick, so it spun on the spot. (Level distance: on a half slab it
 			// stands half a block below its spot, which is at the window's floor.)
@@ -385,7 +387,8 @@ public final class ZombieBrain
 	{
 		double fx = at.getX() - goal.getX(), fz = at.getZ() - goal.getZ();
 		// (in reach of its player only counts if it can really hit them: beside a corner it can be in reach and blocked)
-		boolean content = (held != null && fx * fx + fz * fz < 0.36)
+		// (climbing through, being near its goal is not enough: it should be released on the way in, so one that stays there is caught)
+		boolean content = (held != null && fx * fx + fz * fz < 0.36 && !held.isClimbGoal(goal))
 				|| (player != null && ZombiePathing.inReach(mob, player) && ZombiePathing.canHit(mob, player, null));
 		if(content || s.progressFrom == null || s.progressFrom.getWorld() != at.getWorld() || s.progressFrom.distanceSquared(at) > 1.0)
 		{
