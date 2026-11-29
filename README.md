@@ -13,6 +13,9 @@ A fork of [Call of Minecraft: Zombies](https://github.com/TheTurkeyDev/Call_Of_M
   hold at a barrier until it breaks, and never hit through fences, walls or slabs.
 - **Crawlers, grenades and gore.** Grenades can blow a zombie's legs off and leave it crawling. Players start with
   4 grenades and get 2 more each round.
+- **COD-style guns.** Shots from the hip spread in a cone (wider for heavier guns); aimed (sneaking, or aiming down the
+  sights with the client mod) they go where you look. Semi-automatic pistols fire as fast as you click; burst guns fire
+  evenly spaced bursts with a short pause between. The Ray Gun and Wunderwaffe are always on target.
 - **COD-style economy.** Points for barrier repairs and kills (knife 130, headshot 100, body 60, configurable),
   doors, perks, Pack-a-Punch and a mystery box.
 - **Press F to interact.** Doors, barriers, power switches, mystery boxes, perk machines and Pack-a-Punch work from
@@ -126,8 +129,11 @@ has no rooms). The numbers are under `gameSettings.powerUps` in `config.yml`.
 
 A drop floats as a gold model (from the server pack) with a red glow, spinning and drifting. It stays 15 seconds, then
 blinks faster and faster until it's gone at 26.5 seconds. Walk into it to pick it up. Picking up an Insta-Kill or Double
-Points that is already running starts its timer again. Players with the client mod see the running ones as icons just
-above the stamina bar; everyone else gets a boss bar for each.
+Points that is already running starts its timer again. Max Ammo fills every gun's magazine as well as its spare ammo
+(an arena can turn the magazine off with `"max_ammo_fills_clip": false` in its settings in `arenas.json`). A Nuke kills
+every zombie out and pays each player 400; a Carpenter repairs every barrier and pays each player 200 (both doubled
+during Double Points, which also doubles kill, hit and repair points). Players with the client mod see the running ones
+as icons just above the stamina bar; everyone else gets a boss bar for each.
 
 With the server pack, each power-up has its own pickup sound (`mz:powerup_grab_<type>`) and an announcer calls it out
 (`mz:announcer_<type>`), and a Nuke flashes the screen white. Without the pack, players hear the old vanilla sound and

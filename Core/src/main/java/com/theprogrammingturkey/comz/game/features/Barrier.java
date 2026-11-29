@@ -231,7 +231,7 @@ public class Barrier
 
 		game.updateBarrierDamage(stage, blocks.keySet());
 		// Every successful stage pays, including repeated repairs in the same round.
-		int pay = effectiveReward();
+		int pay = effectiveReward() * (game.isDoublePoints() ? 2 : 1);
 		if(pay > 0)
 		{
 			PointManager.INSTANCE.addPoints(player, pay);
@@ -713,7 +713,49 @@ public class Barrier
 			at = standSpot(base.getX(), base.getZ(), sideFor(mob), rank, mob.getEntityId());
 			stand = new Location(base.getWorld(), at[0], base.getY(), at[1]);
 		}
-		return stand;
+		return roomForBody(mob, stand, base, sideFor(mob));
+	}
+
+	/**
+	 * The spot moved sideways towards the middle of its cell (half way, then all the way) when the zombie's body would not
+	 * fit there. Each zombie stands a little to one side so two never share a point, and in a window set in a thick wall
+	 * that put one 0.2 off the middle of a one-block opening: its side touched the wall beside it, it pushed against the
+	 * corner without ever getting in, was put back on its route after a few seconds, walked up again and stuck again.
+	 * (Its edge exactly on the wall's face is not enough: walking never quite reaches its goal, and coming from the wall's
+	 * side it stays a sliver into it. So it needs {@link #SIDE_ROOM} to spare on each side.)
+	 */
+	private static Location roomForBody(Mob mob, Location stand, Location cell, double[] side)
+	{
+		// sideways is along z when the wall is crossed along x, else along x
+		boolean sidewaysZ = side != null && side[0] == 0;
+		Location tried = stand;
+		for(double keep : new double[] {1.0, 0.5, 0.0})
+		{
+			tried = stand.clone();
+			if(sidewaysZ)
+				tried.setZ(cell.getZ() + (stand.getZ() - cell.getZ()) * keep);
+			else
+				tried.setX(cell.getX() + (stand.getX() - cell.getX()) * keep);
+			if(bodyFits(mob, tried, sidewaysZ))
+				return tried;
+		}
+		return tried;
+	}
+
+	/** Room to spare beside a zombie's body at its spot, along the wall (blocks). */
+	private static final double SIDE_ROOM = 0.05;
+
+	/**
+	 * Does the mob's body fit standing here, with {@link #SIDE_ROOM} to spare sideways (along z if {@code sidewaysZ}, else
+	 * along x)? Its real box, a hair smaller up and down and towards the barrier, so the floor it stands on and the
+	 * boards it waits against don't count.
+	 */
+	private static boolean bodyFits(Mob mob, Location feet, boolean sidewaysZ)
+	{
+		Location at = mob.getLocation();
+		org.bukkit.util.BoundingBox box = mob.getBoundingBox().shift(feet.getX() - at.getX(), feet.getY() - at.getY(), feet.getZ() - at.getZ())
+				.expand(sidewaysZ ? -0.01 : SIDE_ROOM, -0.01, sidewaysZ ? SIDE_ROOM : -0.01);
+		return !feet.getWorld().hasCollisionsIn(box);
 	}
 
 	/** The inside cell (the side away from the zombies) beside this window nearest the zombie, at its real floor; or null. */

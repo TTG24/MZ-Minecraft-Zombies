@@ -230,6 +230,9 @@ public class COMZombies extends JavaPlugin
 		// Full auto: the client mod says when the trigger (attack key) goes down and up
 		getServer().getMessenger().registerIncomingPluginChannel(this, "tacticalmovement:trigger",
 			(channel, player, message) -> WeaponListener.onTrigger(player, message));
+		// Aiming down the sights (the client mod says when it starts and stops): shots go where you look, not hip fire
+		getServer().getMessenger().registerIncomingPluginChannel(this, "tacticalmovement:aim",
+			(channel, player, message) -> WeaponListener.onAim(player, message));
 		com.theprogrammingturkey.comz.game.Crawlers.register(this);
 		com.theprogrammingturkey.comz.util.GunAnimMessages.register(this);
 		com.theprogrammingturkey.comz.util.Backups.start();

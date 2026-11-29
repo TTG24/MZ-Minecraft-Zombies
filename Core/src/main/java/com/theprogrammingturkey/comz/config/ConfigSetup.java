@@ -116,6 +116,12 @@ public class ConfigSetup
 	 */
 	public float ambientMusicVolume;
 
+	/**
+	 * Volumes of a power-up's own pickup sound (mz:powerup_grab_*) and the announcer calling it out (mz:announcer_*);
+	 * 0 turns that sound off.
+	 */
+	public float powerUpGrabVolume, powerUpAnnouncerVolume;
+
 
 
 
@@ -196,6 +202,8 @@ public class ConfigSetup
 		roundSoundVolume = (float) plugin.getConfig().getDouble("config.gameSettings.roundSoundVolume");
 		roundMusicVolume = (float) plugin.getConfig().getDouble("config.gameSettings.roundMusicVolume", 1.0);
 		ambientMusicVolume = (float) plugin.getConfig().getDouble("config.gameSettings.ambientMusicVolume", 1.0);
+		powerUpGrabVolume = (float) Math.max(0, plugin.getConfig().getDouble("config.gameSettings.powerUpGrabVolume", 1.0));
+		powerUpAnnouncerVolume = (float) Math.max(0, plugin.getConfig().getDouble("config.gameSettings.powerUpAnnouncerVolume", 1.0));
 		diveEnabled = plugin.getConfig().getBoolean("config.gameSettings.diveEnabled", true);
 		diveCooldownSeconds = plugin.getConfig().getDouble("config.gameSettings.diveCooldownSeconds", 2.0);
 		diveLungeStrength = plugin.getConfig().getDouble("config.gameSettings.diveLungeStrength", 0.4);

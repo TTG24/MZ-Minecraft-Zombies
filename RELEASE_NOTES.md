@@ -1,3 +1,40 @@
+# MinecraftZombies 1.6.2
+
+Power-up fixes, hip fire, faster pistols, even bursts and new gun sounds. Goes with MZ-Movement 1.3.7 (scopes, aiming
+sounds, and telling the server when you aim).
+
+## Fixed
+- **Insta-Kill, Double Points and Fire Sale no longer stay on for the rest of the match.** When one ran out, its timer
+  was dropped before the power-up was switched off (an error each time), so after the first Insta-Kill every zombie died
+  in one hit every round. This was in 1.6.0 and 1.6.1. Ending a match now also switches them all off.
+- **Carpenter pays:** every player gets 200 points (400 during Double Points), as in World at War.
+- **Double Points doubles barrier repair points** too.
+- **The Nuke kills properly:** its zombies die like any killed zombie (a body for players with the mod, the death
+  animation for those without) instead of vanishing.
+- **Bursts are even:** a burst's shots come exactly the gun's fire delay apart (they came 2 or 3 ticks apart at random),
+  and there is a short pause (three shot gaps) after each burst, so clicking fast gives bursts, not a stream.
+- **Shots and tracers go through BlockBlocker's barriers** and barrier blocks: tracers end where the shot stopped, the
+  Ray Gun's and Wunderwaffe's walls are found the same way as other shots', and a shot through several zombies ends at
+  the real wall instead of the gun's full range.
+- **Zombies no longer get stuck at a window set in a thick wall:** a zombie's spot beside the window could leave its side
+  touching the wall, so it pushed against the corner, was put back on its route and walked into it again. Spots now leave
+  room for the body.
+
+## Changed
+- **Hip fire:** from the hip, a shot goes somewhere in a cone round where you look (pistols 0.05, SMGs 0.06, assault rifles
+  0.08, LMGs 0.10, sniper rifles 0.14 radians at most); aimed, it goes where you look. Aiming is the mod saying so
+  (MZ-Movement 1.3.7) or sneaking. The Ray Gun and Wunderwaffe are always on target; shotguns keep their pellet spread.
+- **Semi-automatic pistols fire as fast as you pull the trigger** (at most one shot a tick), whatever their fire delay.
+- **Max Ammo fills the loaded magazine too.** An arena can turn that off with `"max_ammo_fills_clip": false` in its settings
+  (it replaces `max_ammo_replenish_clip`, which every arena had off).
+- **Power-up sound volumes:** `powerUpGrabVolume` and `powerUpAnnouncerVolume` in `config.yml` (0 = off).
+
+## Gun sounds
+- New gunshots, reloads, inspecting and aiming sounds, made with Stable Audio Open (every take of each is used, picked at
+  random) and brought up close (`tools/gun_models/ai/punch.py`: the synthesized shot's low thump under each, body,
+  levelled to the old ones). `tools/gun_models/ai/install_ai.py` puts them into the guns pack; the Ray Gun and
+  Wunderwaffe keep their own. The takes themselves are not in the repository (like the guns pack).
+
 # MinecraftZombies 1.6.1
 
 Power-up sounds and the Nuke flash. Goes with MZ-Movement 1.3.6, which moves the power-up icons above the stamina bar.

@@ -79,10 +79,16 @@ public class WeaponListener implements Listener
 				if(!gun.canFireNow())
 					continue;
 				int left = burstLeft.get(id);
-				if(shoot(p) && left > 1)
+				boolean fired = shoot(p);
+				if(fired && left > 1)
 					burstLeft.put(id, left - 1);
 				else
+				{
 					burstLeft.remove(id);
+					// the burst is over: a pause before the next one, so clicking fast gives bursts, not a stream
+					if(fired)
+						gun.holdFire(burstPause(gun));
+				}
 			}
 		});
 	}
@@ -199,17 +205,80 @@ public class WeaponListener implements Listener
 	{
 		lastFireTick.remove(event.getPlayer().getUniqueId());
 		lastOtherTick.remove(event.getPlayer().getUniqueId());
+		aiming.remove(event.getPlayer().getUniqueId());
 	}
 
-	/** A click: one shot, or the start of a burst. */
+	/** A click: one shot, or the start of a burst (not while one is still going: a click then is lost, not queued). */
 	private void fireHeldGun(Player player)
 	{
 		lastFireTick.put(player.getUniqueId(), Bukkit.getCurrentTick());
+		if(burstLeft.containsKey(player.getUniqueId()))
+			return;
 		if(shoot(player) && "burst".equals(heldFireMode(player)))
 		{
 			GunInstance gun = heldGun(player);
 			burstLeft.put(player.getUniqueId(), gun.getType().burst - 1);
 		}
+	}
+
+	/** The pause after a burst before the next can start: three of the gun's shot gaps (0.3 s at the usual 2 ticks). */
+	private static int burstPause(GunInstance gun)
+	{
+		return Math.max(4, 3 * gun.getType().fireDelay);
+	}
+
+	// ---- hip fire: from the hip a shot goes somewhere in a cone round where you look; aimed (the client mod says so, or
+	// sneaking) it goes where you look. Special weapons (the Ray Gun, the Wunderwaffe) are always on target.
+
+	/** Players aiming down the sights (the client mod's "tacticalmovement:aim"). */
+	private static final java.util.Set<UUID> aiming = new java.util.HashSet<>();
+
+	/** The client mod: the player started (1) or stopped (0) aiming down the sights. */
+	public static void onAim(Player player, byte[] message)
+	{
+		if(message.length > 0 && message[0] != 0)
+			aiming.add(player.getUniqueId());
+		else
+			aiming.remove(player.getUniqueId());
+	}
+
+	public static boolean isAiming(Player player)
+	{
+		return player.isSneaking() || aiming.contains(player.getUniqueId());
+	}
+
+	/** How wide the hip-fire cone is for each kind of gun: the most a shot turns off the line (radians). */
+	private static double hipSpread(com.theprogrammingturkey.comz.game.weapons.BaseGun gun)
+	{
+		if(gun.splashRadius > 0 || gun.chain > 0)
+			return 0;
+		return switch(gun.getWeaponType())
+		{
+			case PISTOLS -> 0.05;
+			case SUB_MACHINE_GUNS -> 0.06;
+			case ASSAULT_RIFLES -> 0.08;
+			case LIGHT_MACHINE_GUNS -> 0.10;
+			case SNIPER_RIFLES -> 0.14;
+			default -> 0; // (shotguns spread their pellets anyway; special weapons none)
+		};
+	}
+
+	/** A shot's direction from the hip: turned off the line by up to the cone's width, more often near the middle. */
+	private static Vector hipFire(Player player, com.theprogrammingturkey.comz.game.weapons.BaseGun gun, Vector dir)
+	{
+		double cone = isAiming(player) ? 0 : hipSpread(gun);
+		if(cone <= 0)
+			return dir;
+		Vector d = dir.clone().normalize();
+		// two directions square to it, and a random turn along each
+		Vector side = d.clone().crossProduct(new Vector(0, 1, 0));
+		if(side.lengthSquared() < 1.0E-6)
+			side = new Vector(1, 0, 0);
+		side.normalize();
+		Vector up = side.clone().crossProduct(d).normalize();
+		double r = cone * Math.sqrt(COMZombies.rand.nextDouble()) * (0.6 + 0.4 * COMZombies.rand.nextDouble());
+		double a = COMZombies.rand.nextDouble() * Math.PI * 2;
+		return d.add(side.multiply(Math.cos(a) * r)).add(up.multiply(Math.sin(a) * r)).normalize();
 	}
 
 	/** Fires the held gun once if it can; true when it did. */
@@ -256,7 +325,7 @@ public class WeaponListener implements Listener
 						for(int shot = 0; shot < shots; shot++)
 						{
 							Location shotOrigin = dive.getWeaponOrigin(player);
-							Vector dirVec = shotOrigin.getDirection();
+							Vector dirVec = hipFire(player, gun.getType(), shotOrigin.getDirection());
 
 							if(shots > 1)
 								dirVec.add(new Vector(COMZombies.rand.nextDouble(0.5) - 0.25, COMZombies.rand.nextDouble(0.5) - 0.25, COMZombies.rand.nextDouble(0.5) - 0.25));
@@ -303,8 +372,9 @@ public class WeaponListener implements Listener
 							}
 
 
-							com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, shotOrigin.toVector(), rayTrace.getPosition(dist),
-									gun.getType().particleColor);
+							// to the zombie it hit; a shot through several, to where it stopped (the client draws it to this point as it is)
+							com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, shotOrigin.toVector(),
+									gun.getType().multiHit ? rayTrace.stopPosition() : toDamage.get(0).intersection.clone(), gun.getType().particleColor);
 
 							float damage = (float) gun.getType().damage / shots;
 
@@ -362,8 +432,10 @@ public class WeaponListener implements Listener
 		org.bukkit.World world = player.getWorld();
 		Vector from = origin.toVector();
 		Vector unit = dir.clone().normalize();
-		var wall = world.rayTraceBlocks(origin, unit, type.distance, org.bukkit.FluidCollisionMode.NEVER, true);
-		double wallDist = wall == null ? Double.MAX_VALUE : wall.getHitPosition().distance(from);
+		// the first wall as a shot sees it (RayTrace.blockStop: real shapes, through barrier blocks and BlockBlocker's barriers)
+		double stop = new RayTrace(from, unit).blockStop(world, type.distance, game);
+		Vector wallAt = stop < type.distance ? from.clone().add(unit.clone().multiply(stop)) : null;
+		double wallDist = wallAt == null ? Double.MAX_VALUE : stop;
 		RayTrace.RayEntityIntersection first = null;
 		double best = Double.MAX_VALUE;
 		for(RayTrace.RayEntityIntersection hit : hits)
@@ -375,7 +447,7 @@ public class WeaponListener implements Listener
 				first = hit;
 			}
 		}
-		Vector impact = first != null ? first.intersection.clone() : wall != null ? wall.getHitPosition() : null;
+		Vector impact = first != null ? first.intersection.clone() : wallAt;
 		com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, from, impact != null ? impact : from.clone().add(unit.clone().multiply(type.distance)),
 				type.particleColor, "ray".equals(type.tracer));
 		if(impact == null)

@@ -257,7 +257,7 @@ public class PowerUpManager
 
 	// ---------------------------------------------------------------------------------------------------- match state
 
-	/** Everything back to a new match: drops gone, timers stopped (without effects), the drop rules from the start. */
+	/** Everything back to a new match: drops gone, timers stopped and their effects off, the drop rules from the start. */
 	public void clear()
 	{
 		for(Drop d : drops)
@@ -265,6 +265,10 @@ public class PowerUpManager
 		drops.clear();
 		endsAt.clear();
 		lengths.clear();
+		// (and their effects off: a timer dropped here without this left an Insta-kill on into the next match)
+		game.setInstaKill(false);
+		game.setDoublePoints(false);
+		game.setFireSale(false);
 		PowerUpHud.clear(game);
 		resetDropRules();
 		stopTask();
@@ -438,9 +442,12 @@ public class PowerUpManager
 			Map.Entry<PowerUp, Long> e = it.next();
 			if(now >= e.getValue())
 			{
+				// (the key read before the entry is removed: an EnumMap's entry can't be read after, and that threw before
+				// end() ran, so an Insta-Kill, Double Points or Fire Sale stayed on for the rest of the match)
+				PowerUp ended = e.getKey();
 				it.remove();
-				lengths.remove(e.getKey());
-				end(e.getKey());
+				lengths.remove(ended);
+				end(ended);
 			}
 		}
 		PowerUpHud.update(game, endsAt, lengths, now);
@@ -481,8 +488,11 @@ public class PowerUpManager
 			if(ResourcePackListener.hasPack(pl))
 			{
 				String name = powerUp.name().toLowerCase();
-				pl.playSound(pl, "mz:powerup_grab_" + name, SoundCategory.MASTER, 1f, 1f);
-				pl.playSound(pl, "mz:announcer_" + name, SoundCategory.MASTER, 1f, 1f);
+				float grab = ConfigManager.getMainConfig().powerUpGrabVolume, announcer = ConfigManager.getMainConfig().powerUpAnnouncerVolume;
+				if(grab > 0)
+					pl.playSound(pl, "mz:powerup_grab_" + name, SoundCategory.MASTER, grab, 1f);
+				if(announcer > 0)
+					pl.playSound(pl, "mz:announcer_" + name, SoundCategory.MASTER, announcer, 1f);
 			}
 			else
 				pl.playSound(pl.getLocation(), powerUp.getSound(), 1, 1);
@@ -519,6 +529,13 @@ public class PowerUpManager
 			{
 				for(Barrier barrier : game.barrierManager.getBarriers())
 					barrier.repairFull();
+				// Every player gets 200, as in World at War (doubled during Double points)
+				int points = game.isDoublePoints() ? 400 : 200;
+				for(Player pl : game.getPlayersInGame())
+				{
+					PointManager.INSTANCE.addPoints(pl, points);
+					PointManager.INSTANCE.notifyPlayer(pl);
+				}
 			}
 			case NUKE ->
 			{

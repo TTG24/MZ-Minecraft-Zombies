@@ -1732,7 +1732,9 @@ public class Game
 		teddyBearSafeUses = Math.max(0, CustomConfig.getInt(arenaSettingsJson, "teddy_bear_safe_uses", 4));
 		startingGun = CustomConfig.getString(arenaSettingsJson, "StartingGun", DEFAULT_STARTING_GUN);
 		dogRoundEveryX = CustomConfig.getInt(arenaSettingsJson, "dog_round_every_x", 5);
-		maxAmmoReplishClip = CustomConfig.getBoolean(arenaSettingsJson, "max_ammo_replenish_clip", false);
+		// (replaces the old "max_ammo_replenish_clip", which arenas had off: Max Ammo now fills the loaded magazine too unless
+		// an arena turns this off)
+		maxAmmoReplishClip = CustomConfig.getBoolean(arenaSettingsJson, "max_ammo_fills_clip", true);
 
 		forceNight = CustomConfig.getBoolean(arenaSettingsJson, "force_night", false);
 		arena.loadArena(arenaSaveJson, world);
@@ -1785,7 +1787,7 @@ public class Game
 		arenaSettingsJson.addProperty("teddy_bear_safe_uses", teddyBearSafeUses);
 		arenaSettingsJson.addProperty("StartingGun", startingGun);
 		arenaSettingsJson.addProperty("dog_round_every_x", dogRoundEveryX);
-		arenaSettingsJson.addProperty("max_ammo_replenish_clip", maxAmmoReplishClip);
+		arenaSettingsJson.addProperty("max_ammo_fills_clip", maxAmmoReplishClip);
 
 		arena.saveArena(arenaSaveJson);
 		arenaSaveJson.addProperty("power_setup", powerSetup);

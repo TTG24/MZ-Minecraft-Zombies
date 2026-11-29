@@ -41,11 +41,9 @@ public final class ChainLightning
 		List<RayTrace.RayEntityIntersection> hits = ray.getZombieIntersects(world, game.spawnManager.getEntities(), gun.distance, game);
 		if(hits.isEmpty())
 		{
-			// nothing in its path: it strikes whatever it reaches
-			Vector end = ray.getPosition(gun.distance);
-			var wall = world.rayTraceBlocks(origin, dir, gun.distance, org.bukkit.FluidCollisionMode.NEVER, true);
-			if(wall != null)
-				end = wall.getHitPosition();
+			// nothing in its path: it strikes whatever it reaches (the wall as a shot sees it: through barrier blocks and
+			// BlockBlocker's barriers)
+			Vector end = ray.stopPosition();
 			GunAnimMessages.arc(player, origin.toVector(), end, gun.particleColor, true);
 			world.spawnParticle(Particle.ELECTRIC_SPARK, end.getX(), end.getY(), end.getZ(), 20, 0.2, 0.2, 0.2, 0.3);
 			return;
@@ -81,7 +79,6 @@ public final class ChainLightning
 			if(!player.isOnline() || game.getMatchGeneration() != match)
 				return;
 			World world = player.getWorld();
-			Location fromLoc = from.toLocation(world);
 			Mob next = null;
 			double best = gun.chainRange * gun.chainRange;
 			for(Mob m : game.spawnManager.getEntities())
@@ -92,10 +89,10 @@ public final class ChainLightning
 				double d = c.distanceSquared(from);
 				if(d >= best)
 					continue;
-				// only through the air: not through walls
+				// only through the air: not through walls (as a shot sees them)
 				Vector to = c.clone().subtract(from);
 				double len = to.length();
-				if(len > 0.01 && world.rayTraceBlocks(fromLoc, to.normalize(), len, org.bukkit.FluidCollisionMode.NEVER, true) != null)
+				if(len > 0.01 && new RayTrace(from, to.normalize()).blockStop(world, len, game) < len)
 					continue;
 				best = d;
 				next = m;

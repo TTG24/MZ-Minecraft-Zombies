@@ -38,9 +38,15 @@ public class GunInstance extends WeaponInstance
 	 */
 	private boolean isReloading;
 	/**
-	 * If the gun was recently fired then this is false until it can be shot again
+	 * The server tick from which it can fire again. (A tick count, not a task scheduled to free it: such a task ran
+	 * before or after the burst loop in its tick by chance, so a burst's shots came 2 or 3 ticks apart.)
 	 */
-	private boolean canFire;
+	private int readyAt;
+
+	/** Semi-automatic pistols fire as fast as the trigger is pulled: at most one shot a tick, whatever their fire delay. */
+	private static final int PISTOL_DELAY = 1;
+	/** Their shot animation still takes this long (a 1-tick kick is hardly seen). */
+	private static final int PISTOL_ANIM = 3;
 
 	/**
 	 * Constructing a new gun with params.
@@ -53,7 +59,7 @@ public class GunInstance extends WeaponInstance
 		super(type, player, slot);
 		this.gun = type;
 		clipAmmo = type.clipAmmo;
-		this.canFire = true;
+		this.readyAt = 0;
 		updateWeapon();
 	}
 
@@ -77,7 +83,7 @@ public class GunInstance extends WeaponInstance
 			gun = gun.getPackAPunchGun();
 			clipAmmo = gun.clipAmmo;
 			totalAmmo = gun.totalAmmo;
-			this.canFire = true;
+			this.readyAt = 0;
 			updateWeapon();
 		}
 	}
@@ -198,7 +204,19 @@ public class GunInstance extends WeaponInstance
 	/** Whether a shot can go now (not reloading, the fire delay over). */
 	public boolean canFireNow()
 	{
-		return canFire && !isReloading;
+		return !isReloading && org.bukkit.Bukkit.getCurrentTick() >= readyAt;
+	}
+
+	/** It can't fire again for at least this many ticks (the pause after a burst). */
+	public void holdFire(int ticks)
+	{
+		readyAt = Math.max(readyAt, org.bukkit.Bukkit.getCurrentTick() + ticks);
+	}
+
+	/** A semi-automatic pistol: fires as fast as the trigger is pulled. */
+	private boolean triggerSpeed()
+	{
+		return gun.getWeaponType() == WeaponType.PISTOLS && (gun.fireMode == null || "semi".equals(gun.fireMode));
 	}
 
 	public boolean wasShot()
@@ -206,7 +224,7 @@ public class GunInstance extends WeaponInstance
 		if(isReloading)
 			return false;
 
-		if(!canFire)
+		if(org.bukkit.Bukkit.getCurrentTick() < readyAt)
 			return false;
 
 		if(totalAmmo == 0 && clipAmmo == 0)
@@ -236,12 +254,17 @@ public class GunInstance extends WeaponInstance
 			world.playSound(player.getLocation(), gun.sound, 1, 1);
 
 		updateWeapon();
-		canFire = false;
 
 		Game game = GameManager.INSTANCE.getGame(player);
 		long delay = game.perkManager.hasPerk(player, PerkType.SPEED_COLA) ? (long) (this.gun.fireDelay / 1.25) : this.gun.fireDelay;
-		com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.SHOT, delay);
-		COMZombies.scheduleTask(delay, () -> canFire = true);
+		long anim = delay;
+		if(triggerSpeed())
+		{
+			delay = Math.min(delay, PISTOL_DELAY);
+			anim = Math.min(anim, PISTOL_ANIM);
+		}
+		com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.SHOT, anim);
+		readyAt = org.bukkit.Bukkit.getCurrentTick() + (int) Math.max(1, delay);
 		return true;
 	}
 

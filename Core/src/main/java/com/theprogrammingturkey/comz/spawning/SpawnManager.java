@@ -137,8 +137,20 @@ public class SpawnManager
 		this.removeEntity(entity);
 	}
 
+	/**
+	 * The Nuke: every zombie now out dies (no points for them: the power-up pays its own). They die as killed zombies do,
+	 * not just vanish: the client mod is told each was killed (it leaves a body), and each is marked for the death
+	 * animation players without the mod see (TacticalMovementPlugin reads mz_killed as it is removed).
+	 */
 	public void nuke()
 	{
+		for(Mob mob : new java.util.ArrayList<>(mobs))
+		{
+			if(!(mob instanceof org.bukkit.entity.Zombie) || !mob.isValid())
+				continue;
+			com.theprogrammingturkey.comz.util.BloodMessages.hit(mob, true);
+			mob.setMetadata("mz_killed", new org.bukkit.metadata.FixedMetadataValue(com.theprogrammingturkey.comz.COMZombies.getPlugin(), "body"));
+		}
 		killAll(false);
 	}
 

@@ -163,6 +163,10 @@ config:
     roundMusicVolume: 1.0
     # Volume of the ambient track played once when a match starts (mz:ambient, same pack). 0 = off.
     ambientMusicVolume: 1.0
+    # Volume of a power-up's own pickup sound (mz:powerup_grab_*) and of the announcer calling it out (mz:announcer_*),
+    # both from the server resource pack. Above 1.0 they carry further rather than getting louder. 0 = off.
+    powerUpGrabVolume: 1.0
+    powerUpAnnouncerVolume: 1.0
     # A hurt sound plays when a hit leaves a player at or below this percent of their health. 0 = off.
     hurtSoundPercent: 30
 
