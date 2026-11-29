@@ -1,0 +1,14 @@
+[
+  {"name": "max_ammo", "seconds": 2.5, "takes": 3,
+   "prompt": "heavy rifle magazine slammed in and bolt racked hard, metallic ammo rattle, dark gritty cinematic weapon foley, high quality sound effect"},
+  {"name": "insta_kill", "seconds": 2.5, "takes": 3,
+   "prompt": "sinister bone crack impact with a dark ominous bell toll and a ghostly whoosh, horror cinematic stinger, high quality sound effect"},
+  {"name": "double_points", "seconds": 2.0, "takes": 3,
+   "prompt": "heavy old metal coins dropping and clinking, dark gritty coin clink with eerie reverb, horror game reward, high quality sound effect"},
+  {"name": "nuke", "seconds": 4.0, "takes": 3,
+   "prompt": "massive nuclear explosion, deep sub bass boom, rumbling shockwave and falling debris, cinematic, high quality sound effect"},
+  {"name": "carpenter", "seconds": 2.5, "takes": 3,
+   "prompt": "hammer striking wooden boards three times then a hand saw stroke, dark gritty workshop foley, high quality sound effect"},
+  {"name": "fire_sale", "seconds": 3.0, "takes": 3,
+   "prompt": "fire igniting with a whoosh and crackling flames, then an old cash register bell ching, dark gritty cinematic, high quality sound effect"}
+]

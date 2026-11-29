@@ -1,3 +1,23 @@
+# MinecraftZombies 1.6.1
+
+Power-up sounds and the Nuke flash. Goes with MZ-Movement 1.3.6, which moves the power-up icons above the stamina bar.
+
+## Power-up sounds
+- Each power-up has its own pickup sound (`mz:powerup_grab_<type>`), and an announcer calls it out: a ghostly voice
+  with a German accent that stutters in like a radio tuning ("M-m-m-maximized ammo", "Instant death", "Extra points",
+  "Exploding bomb", "Full repair", "Free sale") (`mz:announcer_<type>`).
+- Spectators hear them too.
+- Players without the server pack still get the old vanilla sound.
+
+## Nuke flash
+- Picking up a Nuke flashes the screen white: a quick fade in, a short hold and a fade out. It's only shown to
+  players with the server pack.
+
+## Tools
+- `resourcepack/make_announcer.py` makes the announcer lines (Piper TTS, then processed).
+- `resourcepack/ai/` holds the Stable Audio Open prompts and the scripts that prepare the takes for the game.
+- `tools/soundboard/make_soundboard.py` builds a local page that plays every sound in the packs, with volume sliders.
+
 # MinecraftZombies 1.6.0
 
 Rooms, World at War power-ups and a repair sound. Needs MZ-Movement 1.3.5 for the power-up icons (players without it

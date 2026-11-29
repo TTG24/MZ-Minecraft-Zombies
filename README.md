@@ -126,8 +126,14 @@ has no rooms). The numbers are under `gameSettings.powerUps` in `config.yml`.
 
 A drop floats as a gold model (from the server pack) with a red glow, spinning and drifting. It stays 15 seconds, then
 blinks faster and faster until it's gone at 26.5 seconds. Walk into it to pick it up. Picking up an Insta-Kill or Double
-Points that is already running starts its timer again. Players with the client mod see the running ones as icons in the
-bottom-right corner; everyone else gets a boss bar for each.
+Points that is already running starts its timer again. Players with the client mod see the running ones as icons just
+above the stamina bar; everyone else gets a boss bar for each.
+
+With the server pack, each power-up has its own pickup sound (`mz:powerup_grab_<type>`) and an announcer calls it out
+(`mz:announcer_<type>`), and a Nuke flashes the screen white. Without the pack, players hear the old vanilla sound and
+get no flash. The announcer is made by `resourcepack/make_announcer.py` (Piper TTS, then processed into a ghostly
+voice). The pickup sounds were made with Stable Audio Open and prepared by the scripts in `resourcepack/ai/`.
+`tools/soundboard/make_soundboard.py` builds a local page that plays every sound in the packs, with volume sliders.
 
 `/z debug powerup <type|all>` drops power-ups in front of you to test them (in a game that has started).
 

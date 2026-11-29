@@ -250,5 +250,101 @@
         "volume": 1.0
       }
     ]
+  },
+  "announcer_max_ammo": {
+    "sounds": [
+      {
+        "name": "mz:announcer_max_ammo",
+        "volume": 1.0
+      }
+    ]
+  },
+  "announcer_insta_kill": {
+    "sounds": [
+      {
+        "name": "mz:announcer_insta_kill",
+        "volume": 1.0
+      }
+    ]
+  },
+  "announcer_double_points": {
+    "sounds": [
+      {
+        "name": "mz:announcer_double_points",
+        "volume": 1.0
+      }
+    ]
+  },
+  "announcer_nuke": {
+    "sounds": [
+      {
+        "name": "mz:announcer_nuke",
+        "volume": 1.0
+      }
+    ]
+  },
+  "announcer_carpenter": {
+    "sounds": [
+      {
+        "name": "mz:announcer_carpenter",
+        "volume": 1.0
+      }
+    ]
+  },
+  "announcer_fire_sale": {
+    "sounds": [
+      {
+        "name": "mz:announcer_fire_sale",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_grab_max_ammo": {
+    "sounds": [
+      {
+        "name": "mz:powerup_grab_max_ammo",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_grab_insta_kill": {
+    "sounds": [
+      {
+        "name": "mz:powerup_grab_insta_kill",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_grab_double_points": {
+    "sounds": [
+      {
+        "name": "mz:powerup_grab_double_points",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_grab_nuke": {
+    "sounds": [
+      {
+        "name": "mz:powerup_grab_nuke",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_grab_carpenter": {
+    "sounds": [
+      {
+        "name": "mz:powerup_grab_carpenter",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_grab_fire_sale": {
+    "sounds": [
+      {
+        "name": "mz:powerup_grab_fire_sale",
+        "volume": 1.0
+      }
+    ]
   }
 }

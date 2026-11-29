@@ -1,5 +1,6 @@
 package com.theprogrammingturkey.comz.game.managers;
 
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,6 +17,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
@@ -37,6 +39,11 @@ import com.theprogrammingturkey.comz.game.features.Barrier;
 import com.theprogrammingturkey.comz.game.features.PowerUp;
 import com.theprogrammingturkey.comz.util.Colors;
 import com.theprogrammingturkey.comz.util.PowerUpHud;
+import com.theprogrammingturkey.comz.listeners.ResourcePackListener;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.title.Title;
 
 /**
  * Power-ups for one game: when zombies drop them, the floating models on the ground, picking them up, and the timed ones
@@ -466,11 +473,22 @@ public class PowerUpManager
 	/** The player picked up this power-up. */
 	public void collect(Player player, PowerUp powerUp)
 	{
-		for(Player pl : game.getPlayersInGame())
+		for(Player pl : game.getPlayersAndSpectators())
 		{
 			pl.sendMessage(Colors.RED + powerUp.getDisplay() + "!");
-			pl.playSound(pl.getLocation(), powerUp.getSound(), 1, 1);
+			// Its own pickup sound, and the announcer calling it out (server pack: mz:powerup_grab_*, mz:announcer_*);
+			// without the pack, the old vanilla sound
+			if(ResourcePackListener.hasPack(pl))
+			{
+				String name = powerUp.name().toLowerCase();
+				pl.playSound(pl, "mz:powerup_grab_" + name, SoundCategory.MASTER, 1f, 1f);
+				pl.playSound(pl, "mz:announcer_" + name, SoundCategory.MASTER, 1f, 1f);
+			}
+			else
+				pl.playSound(pl.getLocation(), powerUp.getSound(), 1, 1);
 		}
+		if(powerUp == PowerUp.NUKE)
+			flash();
 		switch(powerUp)
 		{
 			case MAX_AMMO ->
@@ -517,6 +535,20 @@ public class PowerUpManager
 			{
 			}
 		}
+	}
+
+	/**
+	 * The nuke's white flash: fades in fast, holds a moment, fades away. A title of the pack's full-screen white square
+	 * (font mz:flash, glyph U+E000, 256 high: three of them cover any screen); the title's own fade does the rest. Players
+	 * without the pack would see boxes instead, so they get no flash.
+	 */
+	private void flash()
+	{
+		Title title = Title.title(Component.text("").font(Key.key("mz", "flash")).color(NamedTextColor.WHITE),
+				Component.empty(), Title.Times.times(Duration.ofMillis(120), Duration.ofMillis(150), Duration.ofMillis(900)));
+		for(Player pl : game.getPlayersAndSpectators())
+			if(ResourcePackListener.hasPack(pl))
+				pl.showTitle(title);
 	}
 
 	/** Runs (or, picked up again while it runs, starts over) for this many seconds: never longer than one full timer. */

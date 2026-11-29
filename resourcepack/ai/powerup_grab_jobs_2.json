@@ -1,0 +1,10 @@
+[
+  {"name": "carpenter", "seconds": 2.0, "takes": 4,
+   "prompt": "heavy hammer hitting a wooden plank, solid thick wood knocks, nailing boards, close up foley, high quality sound effect"},
+  {"name": "max_ammo", "seconds": 2.5, "takes": 4,
+   "prompt": "gun reloading, rifle magazine pulled out and new magazine inserted, then the charging handle racked, close up firearm reload foley, high quality sound effect"},
+  {"name": "nuke", "seconds": 4.0, "takes": 8,
+   "prompt": "massive nuclear explosion, deep sub bass boom, rumbling shockwave and falling debris, cinematic, high quality sound effect"},
+  {"name": "whoosh", "seconds": 1.5, "takes": 4,
+   "prompt": "fast deep dark whoosh, air swoosh passing by, cinematic transition whoosh, high quality sound effect"}
+]

@@ -22,3 +22,10 @@ release/
 
 # Built resource pack archives; commit the source (pack.mcmeta, assets/) only.
 resourcepack/*.zip
+
+# the soundboard page made by tools/soundboard/make_soundboard.py (points at this machine's files)
+tools/soundboard/soundboard.html
+tools/soundboard/previews/
+
+# Python bytecode (resourcepack/ai scripts)
+__pycache__/
