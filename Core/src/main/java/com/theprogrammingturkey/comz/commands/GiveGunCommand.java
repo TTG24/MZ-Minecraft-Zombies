@@ -5,6 +5,8 @@ import com.theprogrammingturkey.comz.game.GameManager;
 import com.theprogrammingturkey.comz.game.managers.PlayerWeaponManager;
 import com.theprogrammingturkey.comz.game.managers.WeaponManager;
 import com.theprogrammingturkey.comz.game.weapons.BaseGun;
+import com.theprogrammingturkey.comz.game.weapons.Weapon;
+import com.theprogrammingturkey.comz.game.weapons.WeaponInstance;
 import com.theprogrammingturkey.comz.util.COMZPermission;
 import com.theprogrammingturkey.comz.util.Colors;
 import com.theprogrammingturkey.comz.util.CommandUtil;
@@ -17,9 +19,10 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
- * Debug: /zombies givegun <gun> [player]. Gives a gun from guns.json (any one, Pack-a-Punched ones too) to a player in a
+ * Debug: /zombies givegun <weapon> [player]. Gives a gun from guns.json (any one, Pack-a-Punched ones too) to a player in a
  * game, as if bought from the wall: it goes into the right slot and is switched to. A gun they already have gets full
- * ammo instead. Names are matched ignoring case, spaces and punctuation ("wunderwaffe_dg-2", "WunderwaffeDG2" or
+ * ammo instead. Also the throwables (Grenade, Monkey Bomb, Molotov): a full set in the grenade slot, in place of whatever
+ * throwable they had (or topped up, if it is the same kind). Names are matched ignoring case, spaces and punctuation ("wunderwaffe_dg-2", "WunderwaffeDG2" or
  * "wunderwaffe dg 2"); tab completion offers them with underscores for spaces.
  */
 public class GiveGunCommand extends SubCommand
@@ -39,7 +42,7 @@ public class GiveGunCommand extends SubCommand
 		}
 		if(args.length < 2)
 		{
-			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Usage: /z givegun <gun> [player]" + Colors.GRAY + " (/z guns lists them)");
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Usage: /z givegun <gun|grenade|monkey_bomb|molotov> [player]" + Colors.GRAY + " (/z guns lists the guns)");
 			return true;
 		}
 
@@ -56,24 +59,25 @@ public class GiveGunCommand extends SubCommand
 			}
 		}
 		String wanted = key(String.join(" ", gunWords));
-		List<BaseGun> guns = WeaponManager.getGuns();
-		BaseGun gun = guns.stream().filter(g -> key(g.getName()).equals(wanted)).findFirst().orElse(null);
-		if(gun == null)
+		List<Weapon> all = WeaponManager.getGivable();
+		Weapon weapon = all.stream().filter(g -> key(g.getName()).equals(wanted)).findFirst().orElse(null);
+		if(weapon == null)
 		{
 			// a unique partial match: "wunder" -> Wunderwaffe DG-2
-			List<BaseGun> partial = guns.stream().filter(g -> key(g.getName()).startsWith(wanted)).collect(Collectors.toList());
+			List<Weapon> partial = all.stream().filter(g -> key(g.getName()).startsWith(wanted)).collect(Collectors.toList());
 			if(partial.size() == 1)
-				gun = partial.get(0);
+				weapon = partial.get(0);
 			else if(partial.size() > 1)
 			{
 				CommandUtil.sendMessageToPlayer(player, Colors.RED + "Which one? " + Colors.GRAY
-						+ partial.stream().map(BaseGun::getName).collect(Collectors.joining(", ")));
+						+ partial.stream().map(Weapon::getName).collect(Collectors.joining(", ")));
 				return true;
 			}
 		}
-		if(gun == null)
+		if(weapon == null)
 		{
-			CommandUtil.sendMessageToPlayer(player, Colors.RED + "No gun called '" + String.join(" ", gunWords) + "'. " + Colors.GRAY + "/z guns lists them.");
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "No weapon called '" + String.join(" ", gunWords) + "'. " + Colors.GRAY
+					+ "/z guns lists the guns; also Grenade, Monkey Bomb, Molotov.");
 			return true;
 		}
 		if(!GameManager.INSTANCE.isPlayerInGame(target))
@@ -89,6 +93,25 @@ public class GiveGunCommand extends SubCommand
 			return true;
 		}
 
+		if(!(weapon instanceof BaseGun gun))
+		{
+			// A throwable: a full set in the grenade slot, in place of any other kind
+			WeaponInstance same = null;
+			for(WeaponInstance w : manager.getWeapons())
+				if(w.getBaseWeapon() == weapon)
+					same = w;
+			if(same != null)
+				same.maxAmmo();
+			else
+				manager.addWeapon(weapon);
+			target.updateInventory();
+			CommandUtil.sendMessageToPlayer(target, Colors.DARK_GREEN + "You got " + weapon.totalAmmo + " " + Colors.RED + weapon.getName()
+					+ (weapon.totalAmmo == 1 ? "" : "s") + Colors.DARK_GREEN + "!");
+			if(target != player)
+				CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Gave " + target.getName() + " " + weapon.totalAmmo + " "
+						+ Colors.RED + weapon.getName() + (weapon.totalAmmo == 1 ? "" : "s") + Colors.DARK_GREEN + ".");
+			return true;
+		}
 		if(manager.hasGun(gun))
 		{
 			manager.getGun(gun).maxAmmo();
@@ -117,11 +140,11 @@ public class GiveGunCommand extends SubCommand
 	{
 		if(!COMZPermission.DEBUG.hasPerm(player))
 			return List.of();
-		// <gun>: its name with underscores for spaces
+		// <weapon>: its name with underscores for spaces
 		if(args.length == 2)
 		{
 			String typed = key(args[1]);
-			return WeaponManager.getGuns().stream().map(g -> g.getName().replace(' ', '_'))
+			return WeaponManager.getGivable().stream().map(g -> g.getName().replace(' ', '_'))
 					.filter(n -> key(n).startsWith(typed)).sorted().collect(Collectors.toList());
 		}
 		// [player]: players currently in a game

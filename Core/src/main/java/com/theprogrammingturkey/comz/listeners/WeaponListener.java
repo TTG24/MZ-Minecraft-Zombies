@@ -527,31 +527,44 @@ public class WeaponListener implements Listener
 		Game game = GameManager.INSTANCE.getGame(player);
 		if(game.getStatus() != GameStatus.INGAME || game.downedPlayerManager.isDownedPlayer(player))
 			return;
+		// Whatever they have in the grenade slot: grenades, monkey bombs or Molotovs (one kind at a time)
 		var inv = player.getInventory();
 		for(int i = 0; i < inv.getStorageContents().length; i++)
 		{
 			ItemStack stack = inv.getItem(i);
-			if(stack != null && stack.getType() == Material.SLIME_BALL && stack.getAmount() > 0)
+			if(stack != null && stack.getAmount() > 0 && WeaponType.throwableOf(stack.getType()) != null)
 			{
-				throwGrenade(game, player, stack);
-				inv.setItem(i, stack.getAmount() > 0 ? stack : null);
-				return;
-			}
-		}
-		// No grenades left: a monkey bomb, if there is one
-		for(int i = 0; i < inv.getStorageContents().length; i++)
-		{
-			ItemStack stack = inv.getItem(i);
-			if(stack != null && stack.getType() == Material.MAGMA_CREAM && stack.getAmount() > 0)
-			{
-				throwMonkey(game, player, stack);
+				throwAny(game, player, stack);
 				inv.setItem(i, stack.getAmount() > 0 ? stack : null);
 				return;
 			}
 		}
 	}
 
-	/** A thrown grenade / monkey bomb's item, with its model (so it looks right in flight). */
+	/** Throws one of the stack: a grenade, a monkey bomb or a Molotov, by what it is. */
+	private static void throwAny(Game game, Player player, ItemStack stack)
+	{
+		WeaponType type = WeaponType.throwableOf(stack.getType());
+		if(type == WeaponType.GRENADE)
+			throwGrenade(game, player, stack);
+		else if(type == WeaponType.MONKEY_BOMB)
+			throwMonkey(game, player, stack);
+		else if(type == WeaponType.MOLOTOV)
+			throwMolotov(game, player, stack);
+	}
+
+	/** A lit Molotov: it bursts into a pool of fire where it lands (see MolotovFire). */
+	private static void throwMolotov(Game game, Player player, ItemStack handStack)
+	{
+		final Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), modelled(Material.BRICK, "molotov"));
+		handStack.setAmount(handStack.getAmount() - 1);
+		player.getWorld().playSound(player.getLocation(), "mzguns:molotov.light", org.bukkit.SoundCategory.PLAYERS, 1f, 1f);
+		item.setVelocity(player.getLocation().getDirection().multiply(1));
+		item.setPickupDelay(1000);
+		com.theprogrammingturkey.comz.game.features.MolotovFire.thrown(game, player, item);
+	}
+
+	/** A thrown grenade / monkey bomb / Molotov's item, with its model (so it looks right in flight). */
 	private static ItemStack modelled(Material material, String model)
 	{
 		ItemStack stack = new ItemStack(material);
@@ -635,10 +648,7 @@ public class WeaponListener implements Listener
 			ItemStack handStack = player.getInventory().getItemInMainHand();
 			if(com.theprogrammingturkey.comz.game.features.PerkDrink.isDrinking(player))
 				return;
-			if(handStack.getType().equals(Material.SLIME_BALL))
-				throwGrenade(game, player, handStack);
-			else if(handStack.getType().equals(Material.MAGMA_CREAM))
-				throwMonkey(game, player, handStack);
+			throwAny(game, player, handStack);
 		}
 	}
 
@@ -652,14 +662,8 @@ public class WeaponListener implements Listener
 				item.setVelocity(player.getLocation().getDirection().multiply(1));
 				item.setPickupDelay(1000);
 
-				ArmorStand attackEnt = (ArmorStand) player.getWorld().spawnEntity(item.getLocation().clone(), EntityType.ARMOR_STAND);
-				attackEnt.setVisible(false);
-				attackEnt.setGravity(false);
-				attackEnt.setAI(false);
-				item.addPassenger(attackEnt);
-
-				for(Mob e : game.spawnManager.getEntities())
-					e.setTarget(attackEnt);
+				// Every zombie in goes for it while it plays (ZombieBrain walks them; Minecraft's targets are not used)
+				game.addLure(item);
 
 				int ticker = COMZombies.scheduleTask(0, 5, () ->
 				{
@@ -669,10 +673,6 @@ public class WeaponListener implements Listener
 					// the monkey's cymbals
 					item.getWorld().playSound(item.getLocation(), "mzguns:monkey.cymbal", org.bukkit.SoundCategory.PLAYERS, 1.2f,
 							0.9f + COMZombies.rand.nextFloat() * 0.2f);
-					// Zombies already after the bomb are left alone (re-targeting every mob every time was wasted work)
-					for(Mob e : game.spawnManager.getEntities())
-						if(e.getTarget() != attackEnt)
-							e.setTarget(attackEnt);
 				});
 
 				COMZombies.scheduleTask(140, () ->
@@ -693,8 +693,8 @@ public class WeaponListener implements Listener
 								game.damageMob(mob, player, 50f / Math.max(0.05f, dist * dist * dist));
 						}
 					}
+					game.removeLure(item);
 					item.remove();
-					attackEnt.remove();
 				});
 			}
 		}

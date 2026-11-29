@@ -52,11 +52,11 @@ public class OnOutsidePlayerInteractEvent implements Listener
 		{
 			event.setCancelled(true);
 			// Players without the client mod can't send R or G (the server never sees those keys), so for them Q reloads the
-			// held gun, or throws a grenade while holding the grenades. Mod players use R and G; Q does nothing for them.
+			// held gun, or throws a grenade (monkey bomb, Molotov) while holding them. Mod players use R and G; Q does nothing for them.
 			// Next tick, once the cancelled drop has put the item back in the hand.
 			if(!player.getListeningPluginChannels().contains(com.theprogrammingturkey.comz.game.ZombieRise.CHANNEL))
 			{
-				boolean grenade = event.getItemDrop().getItemStack().getType() == org.bukkit.Material.SLIME_BALL;
+				boolean grenade = com.theprogrammingturkey.comz.game.weapons.WeaponType.throwableOf(event.getItemDrop().getItemStack().getType()) != null;
 				org.bukkit.Bukkit.getScheduler().runTask(com.theprogrammingturkey.comz.COMZombies.getPlugin(), () ->
 				{
 					if(grenade)

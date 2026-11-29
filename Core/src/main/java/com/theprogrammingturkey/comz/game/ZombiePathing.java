@@ -51,6 +51,9 @@ public final class ZombiePathing
 	/** {@code floor}: the height its feet are really at in this cell (on snow layers, a slab, carpet... not the block grid). */
 	private record Node(int x, int y, int z, double floor, double g, double f, Node parent) {}
 
+	/** Whether the last {@link #search} got all the way to its goal (false: no route, or only to the nearest point it could). */
+	static boolean lastReached;
+
 	/** Rises up to this it walks straight up (Minecraft's step height for mobs). */
 	static final double STEP = 0.6;
 	/** Rises up to this it jumps onto (a zombie's jump reaches about 1.25). Anything higher is not a way at all. */
@@ -87,6 +90,7 @@ public final class ZombiePathing
 		open.add(new Node(sx, sy, sz, startFloor, 0, h(sx, sy, sz, gx, gy, gz), null));
 		best.put(key(sx, sy, sz), 0.0);
 		int visited = 0;
+		lastReached = false;
 		// The node that got nearest to the goal, in case none gets there (a player flying overhead, on an unreachable ledge,
 		// behind a wall): the zombie then goes to the closest point it can reach and waits under / beside them, not stands still
 		Node nearest = null;
@@ -102,7 +106,10 @@ public final class ZombiePathing
 			}
 			if(Math.abs(cur.x() - gx) <= 1 && Math.abs(cur.z() - gz) <= 1 && Math.abs(cur.y() - gy) <= 1
 					&& (goal == null || arrivesAt(cur.parent() == null ? startAt : new Location(world, cur.x(), cur.floor(), cur.z()), goal, goalBody)))
+			{
+				lastReached = true;
 				return build(cur);
+			}
 			Double known = best.get(key(cur.x(), cur.y(), cur.z()));
 			if(known != null && known < cur.g())
 				continue;

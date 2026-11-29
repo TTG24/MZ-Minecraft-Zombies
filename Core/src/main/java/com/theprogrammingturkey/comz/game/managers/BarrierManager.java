@@ -465,6 +465,38 @@ public class BarrierManager
 		return best;
 	}
 
+	/**
+	 * For a zombie that has no way to its player (walled off from them: bars, a door still shut): the window it can walk up to
+	 * that leads in to the player, nearest the player. With rooms, only the windows of the rooms the player can walk to.
+	 *
+	 * @return that window, or null when it can't walk up to any
+	 */
+	public Barrier windowTowards(org.bukkit.entity.Mob mob, Player player)
+	{
+		java.util.Set<Barrier> pool = new java.util.HashSet<>();
+		if(game.roomManager.hasRooms())
+			for(com.theprogrammingturkey.comz.game.Room r : game.roomManager.reachableFrom(game.roomManager.roomsOf(player)))
+				pool.addAll(game.roomManager.barriersOf(r));
+		if(pool.isEmpty())
+			pool.addAll(barriers);
+		Location to = player.getLocation();
+		List<Barrier> ranked = new ArrayList<>();
+		for(Barrier b : pool)
+			if(!b.getBlocks().isEmpty() && b.getBlocks().get(0).getWorld().equals(to.getWorld()) && isOpenToPlayers(b)
+					&& entryFor(b, mob.getLocation()))
+				ranked.add(b);
+		ranked.sort(java.util.Comparator.comparingDouble(b -> toBarrier(to, b)));
+		int tried = 0;
+		for(Barrier b : ranked)
+		{
+			if(tried++ >= 4)
+				break;
+			if(canWalkUpTo(mob, b))
+				return b;
+		}
+		return null;
+	}
+
 	/** Is there a route for the mob to a spot beside the barrier (MZ's planner, the one it walks with)? */
 	private boolean canWalkUpTo(org.bukkit.entity.Mob mob, Barrier barrier)
 	{

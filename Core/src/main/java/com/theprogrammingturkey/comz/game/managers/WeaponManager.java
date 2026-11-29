@@ -39,6 +39,12 @@ public class WeaponManager
 		return weapons.stream().filter(weapon -> weapon instanceof BaseGun).map(weapon -> (BaseGun) weapon).collect(Collectors.toList());
 	}
 
+	/** Every weapon that can be given: the guns (Pack-a-Punched ones too) and the throwables (grenade, monkey bomb, Molotov). */
+	public static List<Weapon> getGivable()
+	{
+		return weapons.stream().filter(weapon -> weapon instanceof BaseGun || weapon.getWeaponType().isThrowable()).collect(Collectors.toList());
+	}
+
 	/**
 	 * Gets a gun based off of the name given
 	 *
@@ -119,6 +125,10 @@ public class WeaponManager
 		monkeyBomb.totalAmmo = 4;
 		monkeyBomb.itemModel = new org.bukkit.NamespacedKey("mzguns", "monkey_bomb");
 		WeaponManager.registerWeapon(monkeyBomb);
+		Weapon molotov = new Weapon("Molotov", WeaponType.MOLOTOV);
+		molotov.totalAmmo = 4;
+		molotov.itemModel = new org.bukkit.NamespacedKey("mzguns", "molotov");
+		WeaponManager.registerWeapon(molotov);
 
 		JsonElement jsonElement = ConfigManager.getConfig(COMZConfig.GUNS).getJson();
 		if(jsonElement.isJsonNull())

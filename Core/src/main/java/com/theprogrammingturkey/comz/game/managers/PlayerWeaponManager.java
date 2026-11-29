@@ -47,6 +47,7 @@ public class PlayerWeaponManager
 		{
 			case GRENADE:
 			case MONKEY_BOMB:
+			case MOLOTOV:
 				slot = 8;
 				break;
 			case ASSAULT_RIFLES:
@@ -213,28 +214,32 @@ public class PlayerWeaponManager
 		return false;
 	}
 
-	/** Gives the player up to {@code count} more grenades, never more than a full set (the grenade weapon's total ammo). */
+	/**
+	 * Gives the player up to {@code count} more of the throwable they have (grenades, monkey bombs or Molotovs), never more
+	 * than a full set (its total ammo). With none at all, grenades.
+	 */
 	public void addGrenades(int count)
 	{
-		Weapon grenade = WeaponManager.getWeapon("grenade");
-		if(grenade == null)
-			return;
 		WeaponInstance mine = null;
 		for(WeaponInstance weapon : weapons)
-			if(weapon.getBaseWeapon().getWeaponType().equals(WeaponType.GRENADE))
+			if(weapon.getBaseWeapon().getWeaponType().isThrowable())
 				mine = weapon;
+		Weapon kind = mine != null ? mine.getBaseWeapon() : WeaponManager.getWeapon("grenade");
+		if(kind == null || !kind.getWeaponType().isThrowable())
+			return;
+		Material material = kind.getWeaponType().getMaterial();
 		int have = 0;
 		for(ItemStack stack : player.getInventory().getStorageContents())
-			if(stack != null && stack.getType() == Material.SLIME_BALL)
+			if(stack != null && stack.getType() == material)
 				have += stack.getAmount();
-		int now = Math.min(grenade.totalAmmo, have + count);
+		int now = Math.min(kind.totalAmmo, have + count);
 		if(now <= have)
 			return;
 		if(mine == null)
 		{
-			addWeapon(grenade);
+			addWeapon(kind);
 			for(WeaponInstance weapon : weapons)
-				if(weapon.getBaseWeapon().getWeaponType().equals(WeaponType.GRENADE))
+				if(weapon.getBaseWeapon() == kind)
 					mine = weapon;
 			if(mine == null)
 				return;

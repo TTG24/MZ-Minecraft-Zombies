@@ -2007,6 +2007,54 @@ public class Game
 		damageMob(mob, player, damageAmount, false);
 	}
 
+	/** Monkey bombs going off in this match (their thrown items): zombies go for the nearest one instead of the players. */
+	private final List<org.bukkit.entity.Entity> lures = new ArrayList<>();
+
+	public void addLure(org.bukkit.entity.Entity lure)
+	{
+		lures.add(lure);
+	}
+
+	public void removeLure(org.bukkit.entity.Entity lure)
+	{
+		lures.remove(lure);
+	}
+
+	/** Where the nearest monkey bomb going off is (in the mob's world), or null when there is none. */
+	public Location lureFor(Entity mob)
+	{
+		lures.removeIf(e -> !e.isValid());
+		Location best = null;
+		double bestD = Double.MAX_VALUE;
+		for(org.bukkit.entity.Entity e : lures)
+		{
+			if(e.getWorld() != mob.getWorld())
+				continue;
+			double d = e.getLocation().distanceSquared(mob.getLocation());
+			if(d < bestD)
+			{
+				bestD = d;
+				best = e.getLocation();
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Fire (a Molotov) hurting a zombie: kills like any other damage (kill points to the player, Insta-Kill kills at once),
+	 * but a burn that doesn't kill gives no hit points, so standing zombies in fire is not a points farm.
+	 */
+	public void burnMob(Mob mob, Player player, float damageAmount)
+	{
+		if(isInstaKill() || mob.getHealth() - damageAmount < 1)
+		{
+			damageMob(mob, player, damageAmount);
+			return;
+		}
+		mob.setHealth(mob.getHealth() - damageAmount);
+		mob.getWorld().playSound(mob.getLocation(), mob instanceof Zombie ? Sound.ENTITY_ZOMBIE_HURT : Sound.ENTITY_GENERIC_HURT, 0.5f, 1f);
+	}
+
 	/** A zombie's death: the headshot sound when it died to a headshot, otherwise the death sound (both from the pack). */
 	private void playZombieDeath(Mob mob, boolean headshot, Player killer)
 	{

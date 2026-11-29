@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -62,7 +63,24 @@ public final class ZombieBrain
 		boolean walking;
 		Location lastGood;
 		long lastRecover = Long.MIN_VALUE / 2;
+		/** Hunting a player it has no route to, by way of a door on the walk from room to room: the point just past that door,
+		 *  the room it leads into, and since when. */
+		Location via;
+		Room viaRoom;
+		long viaSince;
+		/** The rooms it was last in (between rooms, in a doorway, it is in none). */
+		java.util.Set<Room> lastRooms = java.util.Set.of();
+		/** Since when it has had no route all the way to its player and no door to go by (-1: it has one); when it may next be
+		 *  sent elsewhere (a window into the player's area, or respawned near them). */
+		long unreachableSince = -1;
+		long nextRedirect;
 	}
+
+	/** Going by a door for this long at most before it looks again (doors open, the player moves on). */
+	private static final int VIA_TICKS = 200;
+	/** No way to its player for this long (and no door to go by): it goes for a window into their area, or is respawned. */
+	private static final int REDIRECT_TICKS = 60;
+	private static final int REDIRECT_GAP_TICKS = 200;
 
 	/** A mob's AI as /zombies debug zombies shows it. {@code route} null: none (straight to its goal, or no way there). */
 	public record View(String job, Location goal, List<int[]> route, int index, boolean noRoute, long stuckTicks) {}
@@ -140,21 +158,44 @@ public final class ZombieBrain
 		}
 
 		Barrier held = game.barrierManager.heldBy(mob);
-		Player player = held == null ? game.spawnManager.getNearestPlayer(mob) : null;
-		Location goal = held != null ? held.approachFor(mob) : player != null ? player.getLocation() : null;
+		// A monkey bomb going off: every zombie that is in (not held at a window: those break in first) goes for it and
+		// leaves the players alone
+		Location lure = held == null ? game.lureFor(mob) : null;
+		Player player = held == null && lure == null ? game.spawnManager.getNearestPlayer(mob) : null;
+		Location goal = held != null ? held.approachFor(mob) : lure != null ? lure : player != null ? player.getLocation() : null;
 		if(goal == null || goal.getWorld() != mob.getWorld())
 			return;
 		Location at = mob.getLocation();
 		s.job = held != null ? (held.getStage() >= 5 && held.getZombieSide() != null ? "climbing in at " : "window ") + held.getID()
-				: player != null ? "hunting " + player.getName() : "idle";
+				: lure != null ? "after the monkey bomb" : player != null ? "hunting " + player.getName() : "idle";
+		// Who is at the goal, for "is it in reach from there": the player's real size (crouched, prone), or a zombie's at
+		// a window spot
+		double[] goalBody = player != null ? new double[] {player.getHeight(), player.getEyeHeight()} : ZombiePathing.ZOMBIE;
+		Set<Room> here = roomsHere(game, s, at);
+		if(player == null)
+			s.via = null;
+		else if(s.via != null)
+		{
+			// Going by a door to a player it has no route to: until it is through (in the room past the door), or it has taken
+			// too long
+			if(tick - s.viaSince > VIA_TICKS || s.via.getWorld() != at.getWorld() || at.distanceSquared(s.via) < 2.25
+					|| here.contains(s.viaRoom))
+			{
+				s.via = null;
+				s.route = null;
+			}
+			else
+			{
+				goal = s.via;
+				goalBody = ZombiePathing.ZOMBIE;
+				s.job += " by way of a door";
+			}
+		}
 		s.goal = goal;
 		watchProgress(mob, s, at, goal, held, player, tick);
 
 		boolean walkedBefore = s.walking;
 		s.walking = false;
-		// Who is at the goal, for "is it in reach from there": the player's real size (crouched, prone), or a zombie's at
-		// a window spot
-		double[] goalBody = player != null ? new double[] {player.getHeight(), player.getEyeHeight()} : ZombiePathing.ZOMBIE;
 
 		if(player != null)
 		{
@@ -165,6 +206,19 @@ public final class ZombieBrain
 			if(ZombiePathing.inReach(mob, player) && ZombiePathing.canHit(mob, player, null))
 			{
 				s.route = null;
+				return;
+			}
+		}
+		else if(lure != null)
+		{
+			// Crowded round it: stands there facing it (the ones behind get as near as they can)
+			double fx = at.getX() - goal.getX(), fz = at.getZ() - goal.getZ();
+			if(fx * fx + fz * fz <= 2.25 && Math.abs(at.getY() - goal.getY()) < 1.5)
+			{
+				s.route = null;
+				s.progressFrom = at.clone();
+				s.progressSince = tick;
+				mob.lookAt(goal.getX(), goal.getY() + 0.3, goal.getZ());
 				return;
 			}
 		}
@@ -207,6 +261,14 @@ public final class ZombieBrain
 			int maxDrop = Math.max(3, Math.min(32, COMZombies.getPlugin().getConfig().getInt("config.gameSettings.zombieSafeFallDistance", 16)));
 			List<int[]> route = ZombiePathing.search(mob.getWorld(), at.getBlockX(), ZombiePathing.feetCell(at), at.getBlockZ(), at,
 					goal.getBlockX(), ZombiePathing.feetCell(goal), goal.getBlockZ(), maxDrop, goal, goalBody, true);
+			boolean reached = ZombiePathing.lastReached;
+			// No route all the way to its player (walled off by bars, or the way round is longer than the planner looks): the
+			// next door on the walk from room to room, or failing that a window into their area, not the spot nearest them
+			// through the wall
+			if(player != null && !reached && unreachable(game, mob, s, player, here, tick))
+				return;
+			if(reached)
+				s.unreachableSince = -1;
 			s.routeTick = tick;
 			s.routeGoal = goal.clone();
 			s.stuckFrom = null;
@@ -270,6 +332,122 @@ public final class ZombieBrain
 		int[] next = s.route.get(aim);
 		// to its real floor: Minecraft's movement jumps when that is more than a step above its feet, and only then
 		walkTo(mob, s, next[0] + 0.5, ZombiePathing.floorOf(next), next[2] + 0.5);
+	}
+
+	/** The rooms the mob is in, or (in none: a doorway, a gap) the ones it was last in. */
+	private static Set<Room> roomsHere(Game game, State s, Location at)
+	{
+		if(!game.roomManager.hasRooms())
+			return Set.of();
+		List<Room> now = game.roomManager.roomsAt(at);
+		if(!now.isEmpty())
+			s.lastRooms = new java.util.HashSet<>(now);
+		return s.lastRooms;
+	}
+
+	/**
+	 * A hunting mob found no route all the way to its player. If the rooms say the way there is through an open door, it
+	 * goes to just past the next door on that walk (and on from there). With none, after {@link #REDIRECT_TICKS} still
+	 * without a way it goes for a window into the player's area that it can walk up to (zombies only), and failing that is
+	 * respawned near the player.
+	 *
+	 * @return true if it was sent somewhere else (nothing more to do this tick)
+	 */
+	private static boolean unreachable(Game game, Mob mob, State s, Player player, Set<Room> here, long tick)
+	{
+		if(s.via == null)
+		{
+			com.theprogrammingturkey.comz.game.managers.RoomManager.DoorStep step = game.roomManager.hasRooms()
+					? game.roomManager.firstDoorTowards(here, game.roomManager.roomsOf(player)) : null;
+			Location past = step == null ? null : pastDoor(mob.getWorld(), step, mob.getLocation());
+			if(past != null)
+			{
+				s.via = past;
+				s.viaRoom = step.into();
+				s.viaSince = tick;
+				s.route = null;
+				s.unreachableSince = -1;
+				return true; // (it plans the way to the door next tick)
+			}
+		}
+		// (with a door to go by that it has no route to either: it walks as near it as it can, and is sent elsewhere after
+		// twice as long)
+		int wait = s.via == null ? REDIRECT_TICKS : 2 * REDIRECT_TICKS;
+		if(s.unreachableSince < 0)
+		{
+			s.unreachableSince = tick;
+			return false;
+		}
+		if(tick - s.unreachableSince < wait || tick < s.nextRedirect)
+			return false;
+		s.nextRedirect = tick + REDIRECT_GAP_TICKS;
+		s.unreachableSince = -1;
+		s.via = null;
+		Location at = mob.getLocation();
+		if(!(mob instanceof org.bukkit.entity.Wolf))
+		{
+			Barrier window = game.barrierManager.windowTowards(mob, player);
+			if(window != null)
+			{
+				for(Barrier b : game.barrierManager.getBarriers())
+					b.forget(mob);
+				window.initBarrier(mob);
+				forget(mob);
+				COMZombies.log.info(String.format("[ZombieBrain] %s at %.1f %.1f %.1f has no way to %s: going for window %s",
+						mob.getType().name().toLowerCase(), at.getX(), at.getY(), at.getZ(), player.getName(), window.getID()));
+				return true;
+			}
+		}
+		if(game.spawnManager.respawnTowards(mob, player))
+		{
+			COMZombies.log.info(String.format("[ZombieBrain] %s at %.1f %.1f %.1f has no way to %s, nor to a window: respawned near them",
+					mob.getType().name().toLowerCase(), at.getX(), at.getY(), at.getZ(), player.getName()));
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * A place to stand just past an open door, in the room it leads into (two blocks out from the doorway, so walking there
+	 * takes it all the way through): of those, the one nearest the mob. Null if there is none.
+	 */
+	private static Location pastDoor(org.bukkit.World world, com.theprogrammingturkey.comz.game.managers.RoomManager.DoorStep step, Location from)
+	{
+		Map<Long, Double> floors = new HashMap<>();
+		Location best = null, fallback = null;
+		double bestD = Double.MAX_VALUE, fallbackD = Double.MAX_VALUE;
+		int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+		for(Location door : step.door().getDoorwayLocations())
+		{
+			if(door.getWorld() != null && door.getWorld() != world)
+				continue;
+			for(int[] d : dirs)
+				for(int dy = -1; dy <= 1; dy++)
+				{
+					int x = door.getBlockX() + 2 * d[0], y = door.getBlockY() + dy, z = door.getBlockZ() + 2 * d[1];
+					if(!step.into().contains(x, y, z))
+						continue;
+					double floor = ZombiePathing.floorAt(world, x, y, z, floors);
+					if(Double.isNaN(floor))
+						continue;
+					Location c = new Location(world, x + 0.5, floor, z + 0.5);
+					double dist = c.distanceSquared(from);
+					if(!step.from().contains(x, y, z))
+					{
+						if(dist < bestD)
+						{
+							bestD = dist;
+							best = c;
+						}
+					}
+					else if(dist < fallbackD)
+					{
+						fallbackD = dist;
+						fallback = c;
+					}
+				}
+		}
+		return best != null ? best : fallback;
 	}
 
 	/**

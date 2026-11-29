@@ -58,6 +58,10 @@ SWATCH = {
     'pu_black': ((34, 20, 14), 0.10, 'noise'),
     'pu_red': ((200, 30, 26), 0.08, 'noise'),
     'pu_ivory': ((246, 234, 196), 0.06, 'noise'),
+    # the Molotov: green bottle glass, a dirty rag, its flame
+    'molotov_glass': ((62, 96, 50), 0.10, 'noise'),
+    'rag': ((196, 180, 140), 0.16, 'noise'),
+    'flame': ((255, 150, 40), 0.12, 'noise'),
 }
 NAMES = list(SWATCH)
 
@@ -981,6 +985,19 @@ def _():
             B(10, 12, 8, 9, 1.0, 'steel'), B(11.6, 12.2, 7, 10, 2.6, 'steel')]  # wind-up key
 
 
+@gun('molotov', 'Molotov', 1.0, 'prop', grip=(8, 7))
+def _():
+    """A bottle with a rag stuffed in its neck, lit."""
+    return [B(5, 11, 0, 13, 6.0, 'molotov_glass'),             # body
+            B(4.8, 11.2, 5, 7, 6.4, 'rag'),                     # a strip of rag tied round it
+            B(6, 10, 13, 15.5, 4.4, 'molotov_glass'),           # shoulder
+            B(6.8, 9.2, 15.5, 20, 2.4, 'molotov_glass'),        # neck
+            B(6.6, 9.4, 19, 22, 2.8, 'rag'),                    # the rag in the neck
+            B(9.2, 9.9, 14, 21, 1.6, 'rag'),                    #   and hanging down its back
+            B(6.9, 9.1, 22, 25, 2.2, 'flame', glow=True),       # the flame
+            B(7.4, 8.6, 25, 26.5, 1.2, 'flame', glow=True)]
+
+
 @gun('teddy_bear', 'Teddy Bear', 2.2, 'prop', grip=(8, 9))
 def _():
     """The mystery box's teddy bear, sitting up, its face to +z (south: what a billboarded display turns to the viewer)."""
@@ -1119,7 +1136,7 @@ def _():
             G(f0, f1, 5.0, 6.0, 4.0, 'pu_red'), G(f0, f1, 3.0, 5.0, 1.0, 'pu_red', x=-1.5),
             G(f0, f1, 2.0, 3.0, 4.0, 'pu_red'), G(f0, f1, 1.0, 10.0, 0.8, 'pu_red')]
 
-for _g in ('frag_grenade', 'monkey_bomb', 'teddy_bear'):
+for _g in ('frag_grenade', 'monkey_bomb', 'molotov', 'teddy_bear'):
     GUNS[_g]['fp_rot'] = UPRIGHT
     GUNS[_g]['tp_rot'] = UPRIGHT
 

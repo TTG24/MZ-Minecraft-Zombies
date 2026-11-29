@@ -450,10 +450,21 @@ public class SpawnManager
 		List<Player> players = game.getPlayersInGame();
 		if(players.isEmpty())
 			return;
-		Player player = players.get(COMZombies.rand.nextInt(players.size()));
+		respawnTowards(mob, players.get(COMZombies.rand.nextInt(players.size())));
+	}
+
+	/**
+	 * Moves the zombie to a spawn near this player (one that feeds the rooms the player can walk to), where it rises again
+	 * and picks its barrier afresh: for a zombie that has no way at all to the player from where it is.
+	 *
+	 * @return whether it was moved
+	 */
+	public boolean respawnTowards(Mob mob, Player player)
+	{
 		SpawnPoint point = nearOpenSpawn(player.getLocation(), allowedFor(player));
 		if(point == null || point.getLocation().getWorld() == null)
-			return;
+			return false;
+		lastRespawn.put(mob, System.currentTimeMillis());
 		Barrier held = game.barrierManager.heldBy(mob);
 		if(held != null)
 			held.forget(mob);
@@ -468,6 +479,7 @@ public class SpawnManager
 			b.initBarrier(mob);
 		if(mob instanceof org.bukkit.entity.Zombie z)
 			com.theprogrammingturkey.comz.game.ZombieRise.start(z, getNearestPlayer(mob));
+		return true;
 	}
 
 	public Player getNearestPlayer(Entity e)

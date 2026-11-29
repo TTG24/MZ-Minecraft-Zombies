@@ -1,3 +1,32 @@
+# MinecraftZombies 1.6.3
+
+The Molotov, Monkey Bombs that work, and zombies that find their way round to a player. Goes with MZ-Movement 1.3.7 (no
+mod update needed).
+
+## New
+- **The Molotov:** from the mystery box, 4 at a time, in the grenade slot. Thrown lit, it bursts where it lands (or on the
+  first zombie or wall it hits) into a pool of fire about 2.5 blocks round, over floor a zombie could walk on (not through
+  walls, bars or windows). The fire burns for 8 seconds and hurts every zombie in it (2 + 7% of its full health each half
+  second: round 1 zombies burn in about a second, round 30's in about five); a zombie that walks out burns a moment longer.
+  Fire kills pay the usual kill points; burning gives no hit points. The flames are shown to players only, so nothing in
+  the map really burns, and players are not hurt by it. Its model and sounds (lighting, shattering, burning, made with
+  Stable Audio Open) are in the guns pack (`tools/gun_models/guns.py`, `tools/gun_models/ai/install_molotov.py`).
+- **`/z givegun` gives throwables too:** `/z givegun grenade`, `monkey_bomb` or `molotov` gives a full set in the grenade
+  slot (or tops it up).
+
+## Fixed
+- **Monkey Bombs distract zombies again.** MZ's zombie AI took no notice of them: every zombie inside now goes for the
+  nearest Monkey Bomb while it plays and leaves the players alone (zombies still at a window break in first).
+- **Zombies find their way round to a player they can't walk straight to.** A zombie that found no route (on Der Riese,
+  a player in the power room behind its iron bars before the power is on) walked to the spot nearest the player and stood
+  at the bars. Now, with rooms set up, it goes through the open doors from room to room towards the player's room; with
+  no such way, it goes for a window into the player's area that it can walk to, and failing that it is respawned near
+  the player (both logged).
+- **The round's grenades no longer replace Monkey Bombs:** the 2 given back each round are of the kind you have
+  (grenades, Monkey Bombs or Molotovs), up to 4.
+- **The mystery box's beam shows from the start of a match.** Created while a player was still loading in, it was never
+  sent to them; it is now sent again to any nearby player who doesn't have it.
+
 # MinecraftZombies 1.6.2
 
 Power-up fixes, hip fire, faster pistols, even bursts and new gun sounds. Goes with MZ-Movement 1.3.7 (scopes, aiming

@@ -10,9 +10,11 @@ A fork of [Call of Minecraft: Zombies](https://github.com/TheTurkeyDev/Call_Of_M
 ## Features
 
 - **Zombie AI.** Arena zombies and hellhounds use MZ's own route planner: they pick barriers past opened doors,
-  hold at a barrier until it breaks, and never hit through fences, walls or slabs.
+  hold at a barrier until it breaks, and never hit through fences, walls or slabs. A zombie with no route to its player
+  goes room to room through open doors, or for a window into the player's area.
 - **Crawlers, grenades and gore.** Grenades can blow a zombie's legs off and leave it crawling. Players start with
-  4 grenades and get 2 more each round.
+  4 grenades and get 2 more each round (of the kind they have: grenades, Monkey Bombs or Molotovs). Monkey Bombs draw
+  every zombie to them; a Molotov leaves a pool of fire that burns zombies.
 - **COD-style guns.** Shots from the hip spread in a cone (wider for heavier guns); aimed (sneaking, or aiming down the
   sights with the client mod) they go where you look. Semi-automatic pistols fire as fast as you click; burst guns fire
   evenly spaced bursts with a short pause between. The Ray Gun and Wunderwaffe are always on target.

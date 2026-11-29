@@ -291,6 +291,15 @@ public class Door
 		return locations;
 	}
 
+	/** The locations of all the door's blocks, open (air) or not: where its doorway is. */
+	public List<Location> getDoorwayLocations()
+	{
+		List<Location> locations = new ArrayList<>();
+		for(Block block : blocks.keySet())
+			locations.add(block.getLocation());
+		return locations;
+	}
+
 	/**
 	 * Loads all the blocks to the block list
 	 *

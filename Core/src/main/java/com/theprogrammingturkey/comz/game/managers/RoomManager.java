@@ -242,6 +242,48 @@ public class RoomManager
 		return seen;
 	}
 
+	/** The first leg of a walk from room to room: through this open door into that room. */
+	public record DoorStep(Door door, Room from, Room into) {}
+
+	/**
+	 * The first door on the shortest walk (fewest doors) from any of the rooms {@code from} to any of {@code to}, through
+	 * open doors only; null when they are not joined that way, or already share a room.
+	 */
+	public DoorStep firstDoorTowards(Collection<Room> from, Collection<Room> to)
+	{
+		if(from.isEmpty() || to.isEmpty())
+			return null;
+		for(Room r : from)
+			if(to.contains(r))
+				return null;
+		Map<Door, Set<Room>> doors = doorRooms();
+		// (each room reached remembers the first step that led to it)
+		Map<Room, DoorStep> first = new HashMap<>();
+		Deque<Room> todo = new ArrayDeque<>();
+		Set<Room> seen = new HashSet<>(from);
+		todo.addAll(from);
+		while(!todo.isEmpty())
+		{
+			Room room = todo.poll();
+			for(Map.Entry<Door, Set<Room>> e : doors.entrySet())
+			{
+				if(!e.getKey().isOpened() || !e.getValue().contains(room))
+					continue;
+				for(Room other : e.getValue())
+				{
+					if(!seen.add(other))
+						continue;
+					DoorStep step = first.containsKey(room) ? first.get(room) : new DoorStep(e.getKey(), room, other);
+					first.put(other, step);
+					if(to.contains(other))
+						return step;
+					todo.add(other);
+				}
+			}
+		}
+		return null;
+	}
+
 	/** The rooms each door touches (a door between two rooms joins them once it is open). */
 	public Set<Room> roomsOf(Door door)
 	{

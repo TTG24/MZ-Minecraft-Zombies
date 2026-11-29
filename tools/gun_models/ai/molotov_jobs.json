@@ -1,0 +1,11 @@
+[
+  {"name": "molotov_light", "seconds": 1.5, "takes": 3,
+   "prompt": "lighting a cloth rag on a glass bottle with a match, a quick match strike and a soft whoosh of fire catching, close up, high quality sound effect",
+   "negative": "music, speech, voice, explosion, gunshot, low quality, muffled"},
+  {"name": "molotov_shatter", "seconds": 2.0, "takes": 3,
+   "prompt": "glass bottle smashing on concrete and bursting into flames, sharp glass shatter followed by a big whoosh of fire igniting, close up, high quality sound effect",
+   "negative": "music, speech, voice, gunshot, explosion boom, low quality, muffled"},
+  {"name": "molotov_burn", "seconds": 4.0, "takes": 3,
+   "prompt": "fire burning on the ground, loud crackling and roaring flames, steady, close up, high quality sound effect",
+   "negative": "music, speech, voice, wind, rain, low quality, muffled"}
+]

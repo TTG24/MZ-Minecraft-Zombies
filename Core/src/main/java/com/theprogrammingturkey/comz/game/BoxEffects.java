@@ -52,6 +52,8 @@ public final class BoxEffects
 	private static final double[] BEAM_FADE = {20, 15, 11, 7};
 	/** Players this far away (blocks) don't get a beam (or the smashed look) sent at all. */
 	private static final double RANGE = 192;
+	/** Within this (blocks) a player should be sent their beam (the server sends display entities up to 128 blocks away). */
+	private static final double RESEND_RANGE = 112;
 
 	private static final class Active
 	{
@@ -223,10 +225,20 @@ public final class BoxEffects
 					a.beams.put(p.getUniqueId(), beam);
 					a.beamLevels.put(p.getUniqueId(), level);
 				}
-				else if(a.beamLevels.get(p.getUniqueId()) != level)
+				else
 				{
-					beam.setItemStack(item("fx_beam_" + level));
-					a.beamLevels.put(p.getUniqueId(), level);
+					if(a.beamLevels.get(p.getUniqueId()) != level)
+					{
+						beam.setItemStack(item("fx_beam_" + level));
+						a.beamLevels.put(p.getUniqueId(), level);
+					}
+					// Shown, but not sent: shown just as the match started, before the player's client had the chunk (they had
+					// only just been teleported in), the server never tries again and the beam never appeared. Shown afresh.
+					if(d < RESEND_RANGE && ticks % 20 == 0 && !beam.getTrackedBy().contains(p))
+					{
+						p.hideEntity(plugin, beam);
+						p.showEntity(plugin, beam);
+					}
 				}
 				// shimmering: its width wavers
 				float w = (a.twoWide ? 1.6f : 1.3f) * (1 + 0.12f * (float) Math.sin(t * 0.21) + 0.05f * (float) Math.sin(t * 0.53));
