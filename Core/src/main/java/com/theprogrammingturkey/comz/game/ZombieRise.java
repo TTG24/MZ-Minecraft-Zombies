@@ -22,7 +22,7 @@ import java.io.IOException;
  * <ul>
  *     <li>players with the tactical client mod are sent a "tacticalmovement:rise" message and play the animation on the
  *     real zombie model;</li>
- *     <li>players without it see the BetterModel "zombie_rise" model, which the Tactical Movement plugin puts on any
+ *     <li>players without it see the BetterModel "zombie_rise" model, which MZMovementPlugin puts on any
  *     zombie carrying the {@link #META} marker;</li>
  *     <li>everyone sees dirt bursting up from the ground and hears it.</li>
  * </ul>
@@ -31,7 +31,7 @@ import java.io.IOException;
 public final class ZombieRise
 {
 	public static final String CHANNEL = "tacticalmovement:rise";
-	/** Metadata on a rising zombie: the tick count of its rise (read by the Tactical Movement plugin). */
+	/** Metadata on a rising zombie: the tick count of its rise (read by MZMovementPlugin). */
 	public static final String META = "mz_rise_ticks";
 	public static final int TICKS = 50;
 	private static final double RANGE = 96;

@@ -39,7 +39,7 @@ import com.theprogrammingturkey.comz.game.GameManager;
  *       posture after the thrust (default 1).</li>
  * </ul>
  *
- * <p>The dive does not apply to spectators. (Stamina is handled by the Tactical Movement plugin.)
+ * <p>The dive does not apply to spectators. (Stamina is handled by MZMovementPlugin.)
  */
 public class DiveListener implements Listener
 {
@@ -138,11 +138,11 @@ public class DiveListener implements Listener
 	public DiveListener()
 	{
 		INSTANCE = this;
-		// No per-tick task: the old dive/prone system is superseded by the Tactical Movement plugin.
+		// No per-tick task: the old dive/prone system is superseded by MZMovementPlugin.
 	}
 
 	/**
-	 * The bullet/tracer origin follows the client camera height. The stance comes from the TacticalMovementPlugin
+	 * The bullet/tracer origin follows the client camera height. The stance comes from the MZMovementPlugin
 	 * (published as the "tacticalmovement_stance" player metadata: 0 standing, 1 prone, 2 diving, 3 crouching);
 	 * the eye heights match the Tactical Movement client mod's hitboxes (prone 0.48, crouch 1.08).
 	 */

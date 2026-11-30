@@ -30,14 +30,14 @@ import java.util.UUID;
 /**
  * How every zombie in a match looks, tick by tick, for the last second or so: where it stood and what it was doing, so a
  * shot can be tested against it as the shooter saw it (a moment ago, over the network). The model is the one BetterModel
- * draws (plugins/BetterModel/models), posed the way TacticalMovementPlugin plays it: that plugin says which animation
+ * draws (plugins/BetterModel/models), posed the way MZMovementPlugin plays it: that plugin says which animation
  * is playing and how far in ("mz_anim"); without it, the same choice is made here.
  */
 public final class ZombiePoses
 {
 	/** The ticks of history kept. */
 	static final int HISTORY = 24;
-	/** The metadata TacticalMovementPlugin keeps on a zombie: {String[] {anim, overlay}, float[] {time, overlay time, weight}}. */
+	/** The metadata MZMovementPlugin keeps on a zombie: {String[] {anim, overlay}, float[] {time, overlay time, weight}}. */
 	public static final String ANIM_META = "mz_anim";
 
 	/** One zombie at one tick. */
@@ -140,7 +140,7 @@ public final class ZombiePoses
 		return model != null ? model : model("mz_zombie");
 	}
 
-	/** Which of an animation's styles a zombie uses (1..count), as the mod and TacticalMovementPlugin choose. */
+	/** Which of an animation's styles a zombie uses (1..count), as the mod and MZMovementPlugin choose. */
 	static int variant(int entityId, int count, int salt)
 	{
 		return Math.floorMod(entityId * 31 + salt * 17, count) + 1;
@@ -209,7 +209,7 @@ public final class ZombiePoses
 		snap.overlay = null;
 		snap.overlayTime = 0;
 		snap.overlayWeight = 0;
-		// what TacticalMovementPlugin is playing on it, when it says
+		// what MZMovementPlugin is playing on it, when it says
 		for(MetadataValue value : zombie.getMetadata(ANIM_META))
 		{
 			if(value.value() instanceof Object[] held && held.length >= 2 && held[0] instanceof String[] names

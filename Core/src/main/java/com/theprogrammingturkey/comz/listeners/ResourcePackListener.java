@@ -20,7 +20,7 @@ public class ResourcePackListener implements Listener
 
 	public static boolean hasPack(Player player)
 	{
-		// Packs applied while joining (before the world loads) are reported by TacticalMovementPlugin with this metadata
+		// Packs applied while joining (before the world loads) are reported by MZMovementPlugin with this metadata
 		return LOADED.contains(player.getUniqueId()) || player.hasMetadata("tactical_pack_loaded");
 	}
 

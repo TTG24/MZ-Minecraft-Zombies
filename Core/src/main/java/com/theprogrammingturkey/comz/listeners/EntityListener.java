@@ -162,7 +162,7 @@ public class EntityListener implements Listener
 		{
 			Game game = GameManager.INSTANCE.getGame(mob);
 
-			// Another plugin (e.g. the melee cooldown in TacticalMovementPlugin) already cancelled this hit.
+			// Another plugin (e.g. the melee cooldown in MZMovementPlugin) already cancelled this hit.
 			if(e.isCancelled())
 				return;
 

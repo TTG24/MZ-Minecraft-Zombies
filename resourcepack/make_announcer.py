@@ -91,7 +91,7 @@ MUFFLE = 0.5      # how muffled the words start (1 = fully: that hides the first
 FLICKER_DEPTH = 0.5   # how far the waver dips at the start
 FLICKER_END = 0.5     # the share of the words by which the waver has settled
 VOICE_GAIN = 1.0  # the clean(er) voice under it, for the words
-GROANS = os.environ.get('MZ_GROANS') or r'Z:\plugins\TacticalMovementPlugin\packs\zombie-sounds\assets\mz\sounds'
+GROANS = os.environ.get('MZ_GROANS') or r'Z:\plugins\MZMovementPlugin\packs\zombie-sounds\assets\mz\sounds'
 DRIVE = 2.4       # distortion
 ROUGH = 0.16      # how much the throat rattle shakes the voice
 # Tone and space

@@ -23,7 +23,7 @@ public class ZombieSpawner extends RoundSpawner
 		{
 			PeacefulArenaMobs.prepare(z);
 			// Adult from the start (Minecraft rolls some zombies as babies), and marked as an arena zombie for good, so
-			// TacticalMovementPlugin gives it the zombie model for players without the mod
+			// MZMovementPlugin gives it the zombie model for players without the mod
 			z.setAdult();
 			z.setMetadata("mz_zombie", new org.bukkit.metadata.FixedMetadataValue(COMZombies.getPlugin(), true));
 			z.setMetadata(com.theprogrammingturkey.comz.game.ZombieRise.META, new org.bukkit.metadata.FixedMetadataValue(COMZombies.getPlugin(), com.theprogrammingturkey.comz.game.ZombieRise.TICKS));

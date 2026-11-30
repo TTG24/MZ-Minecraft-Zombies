@@ -142,7 +142,7 @@ public class SpawnManager
 	/**
 	 * The Nuke: every zombie now out dies (no points for them: the power-up pays its own). They die as killed zombies do,
 	 * not just vanish: the client mod is told each was killed (it leaves a body), and each is marked for the death
-	 * animation players without the mod see (TacticalMovementPlugin reads mz_killed as it is removed).
+	 * animation players without the mod see (MZMovementPlugin reads mz_killed as it is removed).
 	 */
 	public void nuke()
 	{

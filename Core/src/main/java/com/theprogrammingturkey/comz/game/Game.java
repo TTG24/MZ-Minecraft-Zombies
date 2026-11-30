@@ -2234,7 +2234,7 @@ public class Game
 	/** A zombie's death: the headshot sound when it died to a headshot, otherwise the death sound (both from the pack). */
 	private void playZombieDeath(Mob mob, boolean headshot, Player killer)
 	{
-		// Read by TacticalMovementPlugin when the zombie is removed (right after this), to play the matching BetterModel
+		// Read by MZMovementPlugin when the zombie is removed (right after this), to play the matching BetterModel
 		// death animation for players without the client mod: "headshot" or "body", and who shot it (which way it falls).
 		org.bukkit.plugin.Plugin plugin = COMZombies.getPlugin();
 		mob.setMetadata("mz_killed", new org.bukkit.metadata.FixedMetadataValue(plugin, headshot ? "headshot" : "body"));

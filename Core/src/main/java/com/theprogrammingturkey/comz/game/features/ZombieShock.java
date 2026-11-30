@@ -18,7 +18,7 @@ import java.nio.ByteBuffer;
  * <ul>
  * <li>players with the client mod: "tacticalmovement:shock" (entity id int, animation 1-3 byte, ticks short): the mod plays
  * the zombie model's shock_N and draws arcs crawling over it;</li>
- * <li>players without it: the "mz_shock" metadata ("shock_N"), which TacticalMovementPlugin plays on the BetterModel zombie,
+ * <li>players without it: the "mz_shock" metadata ("shock_N"), which MZMovementPlugin plays on the BetterModel zombie,
  * and sparks and little arcs of particles around it.</li>
  * </ul>
  */

@@ -28,7 +28,7 @@ import java.nio.ByteBuffer;
  * The chance grows with how much of its health the blast took: under 15 % never, then about 1.2x the share taken, at
  * most 90 %. Zombie health goes up every round, so crawlers come mostly from early rounds and close blasts.
  *
- * Marked with the "mz_crawler" metadata, which TacticalMovementPlugin reads to play the crawler animations to players
+ * Marked with the "mz_crawler" metadata, which MZMovementPlugin reads to play the crawler animations to players
  * without the client mod; players with it are sent {@link #CHANNEL} (the zombie's entity id, and whether it just
  * happened), now and whenever they start seeing that zombie.
  */

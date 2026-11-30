@@ -41,11 +41,11 @@ import java.util.UUID;
  * <li><b>soldier</b>: an ordinary zombie in armour: body hits do soldierBodyArmor of their damage, headshots the full.
  * May sprint like any zombie.</li>
  * </ul>
- * How each looks: its kind is the "mz_kind" metadata (TacticalMovementPlugin gives players without the mod the BetterModel
+ * How each looks: its kind is the "mz_kind" metadata (MZMovementPlugin gives players without the mod the BetterModel
  * mz_&lt;kind&gt; model) and an item in its head slot whose model is mz:special_&lt;kind&gt; (empty in the pack, never seen;
  * the client mod reads it, as equipment reaches every client by itself). Their own animations (scream, spit): the
  * "tacticalmovement:zombie_act" message to players with the mod (entity id int, action byte: 1 scream, 2 spit), and the
- * "mz_act" metadata ("scream@tick") for TacticalMovementPlugin.
+ * "mz_act" metadata ("scream@tick") for MZMovementPlugin.
  */
 public final class SpecialZombies
 {
@@ -54,7 +54,7 @@ public final class SpecialZombies
 	public static final String ACT_META = "mz_act";
 	public static final String CHANNEL = "tacticalmovement:zombie_act";
 	private static final String[] KINDS = {GIANT, SCREAMER, SOLDIER};
-	/** The giant is drawn this much bigger than its body (the mod's ZombieKinds.scale, TacticalMovementPlugin's scaleFor). */
+	/** The giant is drawn this much bigger than its body (the mod's ZombieKinds.scale, MZMovementPlugin's scaleFor). */
 	public static final double GIANT_SIZE = 1.2;
 	private static final double SEND_RANGE = 96;
 	private static final int SCREAM_TICKS = 36, SPIT_TICKS = 14, SPIT_LAUNCH = 6;

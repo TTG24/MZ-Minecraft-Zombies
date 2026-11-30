@@ -29,7 +29,7 @@ import java.util.UUID;
  * the boards of windows that are still up). ZombiePathing plans for standing zombies only.
  *
  * How it looks: players with the client mod see its scale (exactly {@link #SCALE}, which the mod knows to mean ducking:
- * it draws it full size in the duck animation); for the rest, TacticalMovementPlugin reads the {@link #META} metadata.
+ * it draws it full size in the duck animation); for the rest, MZMovementPlugin reads the {@link #META} metadata.
  * Drawn, it is hunched over on its feet, about a block and a half tall: taller than its real body, so that it looks like
  * a crouch and not a crawl. Shots are checked against the body as drawn.
  */

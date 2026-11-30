@@ -68,7 +68,7 @@ public class DownedPlayer implements Listener
 
 	// Last stand: a sting, then a heartbeat loop at once and the last-stand loop once the sting has finished; both
 	// repeat until the player is revived or dies. Minecraft cannot loop a sound, so each is replayed at its own length
-	// (heartbeat 1.54 s, last-stand loop 17.32 s). The Tactical Movement plugin reads the "mz_downed" marker to switch its
+	// (heartbeat 1.54 s, last-stand loop 17.32 s). MZMovementPlugin reads the "mz_downed" marker to switch its
 	// low-health sounds off and show the grey screen.
 	private void publishDownTime()
 	{
@@ -196,7 +196,7 @@ public class DownedPlayer implements Listener
 		fireWorksTask = COMZombies.scheduleTask(0, 20, () ->
 		{
 			downTime++;
-			// Fireworks used to mark a downed player; the Tactical Movement plugin now draws a glow that shifts from green
+			// Fireworks used to mark a downed player; MZMovementPlugin now draws a glow that shifts from green
 			// through yellow to red as the time to be revived runs out. It reads these markers.
 			publishDownTime();
 			player.setHealth(1);

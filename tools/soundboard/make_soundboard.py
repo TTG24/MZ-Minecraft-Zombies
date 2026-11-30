@@ -3,7 +3,7 @@ variants, and a volume slider, plus a master volume, search and stop-all. It pla
 
     python tools/soundboard/make_soundboard.py [pack dir ...] [-o out.html]
 
-Default packs: the TacticalMovementPlugin packs on the server (Z:/plugins/TacticalMovementPlugin/packs/*), which hold the
+Default packs: the MZMovementPlugin packs on the server (Z:/plugins/MZMovementPlugin/packs/*), which hold the
 zombie sounds (mz:*, and the vanilla zombie sounds they replace) and the gun sounds (mzguns:*). Default output:
 tools/soundboard/soundboard.html (not committed: it points at this machine's files). Run it again after changing a pack.
 Preview packs in tools/soundboard/previews/<name>/ (same layout as a pack) are added too, as their own group.
@@ -18,7 +18,7 @@ import sys
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_PACKS = [r'Z:\plugins\TacticalMovementPlugin\packs\zombie-sounds', r'Z:\plugins\TacticalMovementPlugin\packs\guns']
+DEFAULT_PACKS = [r'Z:\plugins\MZMovementPlugin\packs\zombie-sounds', r'Z:\plugins\MZMovementPlugin\packs\guns']
 
 
 def file_url(path):

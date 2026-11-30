@@ -1005,7 +1005,7 @@ public class Barrier
 		if(ents.stream().anyMatch(this::isClawing))
 		{
 			// The zombies at it claw at the boards: an arm swing for everyone, and "mz_swing" (the tick) tells
-			// TacticalMovementPlugin to play the claw animation on the BetterModel zombie for players without the mod.
+			// MZMovementPlugin to play the claw animation on the BetterModel zombie for players without the mod.
 			if(stage < 5)
 				for(Entity entity : ents)
 					if(entity instanceof org.bukkit.entity.LivingEntity living && isClawing(entity))

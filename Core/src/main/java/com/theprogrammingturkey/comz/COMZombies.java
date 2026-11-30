@@ -215,7 +215,7 @@ public class COMZombies extends JavaPlugin
 		m.registerEvents(new DoorProximityListener(), this);
 		m.registerEvents(new com.theprogrammingturkey.comz.listeners.ResourcePackListener(), this);
 		m.registerEvents(new com.theprogrammingturkey.comz.listeners.HurtSoundListener(), this);
-		// Sprint stamina and the sneak-jump dive/prone are now provided by the TacticalMovementPlugin + client mod,
+		// Sprint stamina and the sneak-jump dive/prone are now provided by the MZMovementPlugin + client mod,
 		// so MZ's own copy of stamina was removed and the DiveListener events are no longer registered.
 		// DiveListener is still constructed because WeaponListener / CrouchCommand reference it.
 		DiveListener dive = new DiveListener();

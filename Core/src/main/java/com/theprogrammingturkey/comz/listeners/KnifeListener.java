@@ -38,7 +38,7 @@ import java.util.UUID;
  * legs included, wherever Minecraft's own hitbox is; with no zombie there, it leaves a cut on the block it meets.
  * <p>
  * Every left click swings the arm, whether it was aimed at a zombie, a block or the air, so the swing is what counts;
- * Minecraft's own attack on a mob is called off. A swing another plugin cancels (TacticalMovementPlugin's cooldown)
+ * Minecraft's own attack on a mob is called off. A swing another plugin cancels (MZMovementPlugin's cooldown)
  * does nothing.
  */
 public class KnifeListener implements Listener
