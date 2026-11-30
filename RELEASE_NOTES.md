@@ -1,8 +1,9 @@
 # MinecraftZombies 1.7.1
 
-Extraction (a way out of a match with bonus money) and zombies that duck through low windows. Goes with MZ-Movement
-1.3.11 and the matching TacticalMovementPlugin and BetterModel zombie models. The new sounds come from the server
-resource pack (`mz:extract_start`, `mz:extract_music`, `mz:extract_success`, `mz:extract_fail`).
+Extraction (a way out of a match with bonus money), special zombies, and zombies that duck through low windows. Goes
+with MZ-Movement 1.3.11 and the matching TacticalMovementPlugin and BetterModel zombie models. The new sounds come from
+the server resource pack (the extraction's: `mz:extract_start`, `mz:extract_music`, `mz:extract_success`,
+`mz:extract_fail`).
 
 ## New
 - **Extraction points**, drawn like rooms: `/z extractadd [arena] <name>` (`exa`), `/z editextract` (`exe`),
@@ -18,13 +19,19 @@ resource pack (`mz:extract_start`, `mz:extract_music`, `mz:extract_success`, `mz
   plays, then go home (`/z leave` goes at once). Those who stay play on from the next round. Who extracted can only
   watch the rest of that match.
 - Settings in `config.gameSettings.extraction`, prompts in `config.interaction.extraction`.
+- **Special zombies**, mixed in with the ordinary ones, each with its own sounds:
+  **soldiers** from round 5 (armoured: body shots do half damage, headshots the full), **screamers** from round 7 (their
+  scream sets nearby zombies sprinting, and they spit bile that hurts and turns your vision green and blurry) and
+  **giants** from round 10 (bigger, with 1.5 times the health). `config.gameSettings.specialZombies` sets them up;
+  `/z debug zombie [soldier|screamer|giant]` spawns one.
 - **Zombies duck through low windows.** Climbing through a broken window where one would hit its head but fits low down
   (a gap at least a block tall), it crouches, scuttles through a bit slower and stands up again.
   `config.gameSettings.zombiesDuck` turns it off.
 
+## Changed
+- The mystery box's beam of light is much taller (`config.gameSettings.boxBeaconHeight`).
+
 ## Fixed
-- **The screamer's spit turns the screen green at once.** Minecraft fades nausea in over longer than the effect lasted,
-  so it never got much past half strength.
 - **A zombie stuck while walking straight at its goal follows the route it then plans** instead of dropping it the next
   tick and walking straight into the same thing again.
 - A revive still counting down no longer finishes after the player has bled out.
