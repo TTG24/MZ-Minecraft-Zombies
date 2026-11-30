@@ -159,7 +159,8 @@ public class RoomCommand extends SubCommand
 				}
 				// Someone drawing or changing this room saves it under its name on "done": that would bring the old name back
 				for(var entry : plugin.activeActions.entrySet())
-					if(entry.getValue() instanceof RoomSetupAction setup && setup.getGame() == game && setup.getRoomName().equalsIgnoreCase(oldName))
+					if(entry.getValue() instanceof RoomSetupAction setup && setup.getKind() == RoomSetupAction.Kind.ROOM && setup.getGame() == game
+								&& setup.getRoomName().equalsIgnoreCase(oldName))
 					{
 						CommandUtil.sendMessageToPlayer(player, Colors.RED + entry.getKey().getName() + " is changing room " + oldName + ": rename it once they type done or cancel.");
 						return true;

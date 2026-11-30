@@ -111,6 +111,11 @@ public class MenuCommand extends SubCommand
 					e("roomspawns", "[arena] [name]", "Pick a room's zombie spawns by hand (no name: the one you are in); alias rs", COMZPermission.EDIT_ARENA),
 					e("renameroom", "[arena] [name] <new name>", "Rename a room (one name: the one you are in); alias rn", COMZPermission.EDIT_ARENA),
 					e("roomremove", "[arena] [name]", "Remove a room (no name: the one you are in, run twice); alias rr", COMZPermission.EDIT_ARENA))),
+			new Section("extraction", "Extraction", "Where players can leave with bonus money (round 5, 10...)", List.of(
+					e("extracts", "[arena]", "List and outline the extraction points; alias exs", COMZPermission.EDIT_ARENA),
+					e("extractadd", "[arena] <name>", "Draw an extraction point by its corners (or //sel poly); alias exa", COMZPermission.EDIT_ARENA),
+					e("editextract", "[arena] [name]", "Change a point's corners and height (no name: the one you are in); alias exe", COMZPermission.EDIT_ARENA),
+					e("extractremove", "[arena] <name>", "Remove an extraction point; alias exr", COMZPermission.EDIT_ARENA))),
 			new Section("features", "Boxes, signs & power", "Mystery boxes, game signs and power", List.of(
 					e("mysterybox", "<arena> [cost]", "Add or remove chest mystery boxes by clicking chests", COMZPermission.EDIT_ARENA),
 					e("showmysterybox", "[arena]", "Outline every mystery box", COMZPermission.EDIT_ARENA),

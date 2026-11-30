@@ -91,7 +91,7 @@ public final class BoxEffects
 	private static void tick()
 	{
 		ticks += PERIOD;
-		float height = (float) COMZombies.getPlugin().getConfig().getDouble("config.gameSettings.boxBeaconHeight", 40);
+		float height = (float) COMZombies.getPlugin().getConfig().getDouble("config.gameSettings.boxBeaconHeight", 150);
 		Set<RandomBox> active = new HashSet<>();
 		Set<RandomBox> broken = new HashSet<>();
 		for(Game game : GameManager.INSTANCE.getGames())

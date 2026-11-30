@@ -144,6 +144,8 @@ public class RayTrace
 				if(!hit.containsKey(ent) && (ent instanceof org.bukkit.entity.LivingEntity living
 						&& com.theprogrammingturkey.comz.game.Crawlers.isCrawler(ent)
 						? com.theprogrammingturkey.comz.game.Crawlers.contains(living, position)
+						: ent instanceof org.bukkit.entity.LivingEntity low && com.theprogrammingturkey.comz.game.ZombieDuck.isDucking(ent)
+						? com.theprogrammingturkey.comz.game.ZombieDuck.contains(low, position)
 						: inModel(ent, position)))
 					hit.put(ent, new RayEntityIntersection(ent, position));
 		}
@@ -161,7 +163,10 @@ public class RayTrace
 		if(ent instanceof org.bukkit.entity.Zombie z && z.isAdult())
 		{
 			Location at = ent.getLocation();
-			box = new org.bukkit.util.BoundingBox(at.getX() - 0.45, at.getY(), at.getZ() - 0.45, at.getX() + 0.45, at.getY() + 2.05, at.getZ() + 0.45);
+			// (a giant is drawn bigger than its body: as drawn)
+			double k = com.theprogrammingturkey.comz.game.SpecialZombies.size(ent);
+			box = new org.bukkit.util.BoundingBox(at.getX() - 0.45 * k, at.getY(), at.getZ() - 0.45 * k, at.getX() + 0.45 * k,
+					at.getY() + 2.05 * k, at.getZ() + 0.45 * k);
 		}
 		return intersects(position, box.getMin(), box.getMax());
 	}

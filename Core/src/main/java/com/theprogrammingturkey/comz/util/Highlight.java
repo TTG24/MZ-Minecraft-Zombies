@@ -199,6 +199,75 @@ public final class Highlight
 		startCleanup();
 	}
 
+	/**
+	 * The outline of a room's part: a box at each corner ({@code corners}), and lines in {@code color} round its floor and
+	 * ceiling and up each corner.
+	 */
+	public static void outline(Player player, org.bukkit.World world, com.theprogrammingturkey.comz.game.Room.Part p, Color color, Color corners)
+	{
+		double floor = p.minY + 0.05, ceiling = p.maxY + 1;
+		int n = p.corners();
+		for(int i = 0; i < n; i++)
+		{
+			int j = (i + 1) % n;
+			double x = p.x(i) + 0.5, z = p.z(i) + 0.5, nx = p.x(j) + 0.5, nz = p.z(j) + 0.5;
+			box(player, new Location(world, p.x(i), p.minY, p.z(i)), corners, 1);
+			line(player, new Location(world, x, floor, z), new Location(world, nx, floor, nz), color);
+			line(player, new Location(world, x, ceiling, z), new Location(world, nx, ceiling, nz), color);
+			line(player, new Location(world, x, floor, z), new Location(world, x, ceiling, z), color);
+		}
+	}
+
+	/** Only the lines round a room's part, lying on the floor at height {@code floor}. */
+	public static void floorOutline(Player player, org.bukkit.World world, com.theprogrammingturkey.comz.game.Room.Part p, double floor, Color color)
+	{
+		// (a line is 0.12 thick and centred on its height)
+		double y = floor + 0.07;
+		int n = p.corners();
+		for(int i = 0; i < n; i++)
+		{
+			int j = (i + 1) % n;
+			line(player, new Location(world, p.x(i) + 0.5, y, p.z(i) + 0.5), new Location(world, p.x(j) + 0.5, y, p.z(j) + 0.5), color);
+		}
+	}
+
+	/**
+	 * The height of the floor in a room's part: what most of its columns are stood on, looking from just under the part
+	 * upwards. A part is often drawn with its bottom in the floor blocks, or reaching under them. The part's bottom when
+	 * no column has anything to stand on.
+	 */
+	public static double floor(org.bukkit.World world, com.theprogrammingturkey.comz.game.Room.Part p)
+	{
+		// A few hundred columns are enough to tell, however big the part is
+		int step = Math.max(1, (int) Math.sqrt((p.maxX - p.minX + 1.0) * (p.maxZ - p.minZ + 1.0) / 400));
+		Map<Double, Integer> heights = new java.util.TreeMap<>();
+		for(int x = p.minX; x <= p.maxX; x += step)
+			for(int z = p.minZ; z <= p.maxZ; z += step)
+			{
+				if(!p.contains(x, p.minY, z))
+					continue;
+				for(int y = p.minY - 1; y < p.maxY; y++)
+				{
+					Block under = world.getBlockAt(x, y, z);
+					if(!under.isPassable() && world.getBlockAt(x, y + 1, z).isPassable())
+					{
+						// (the top of what is there: lower than a whole block for a slab or a carpet)
+						heights.merge(under.getBoundingBox().getMaxY(), 1, Integer::sum);
+						break;
+					}
+				}
+			}
+		double floor = p.minY;
+		int most = 0;
+		for(Map.Entry<Double, Integer> e : heights.entrySet())
+			if(e.getValue() > most)
+			{
+				floor = e.getKey();
+				most = e.getValue();
+			}
+		return floor;
+	}
+
 	private static void startCleanup()
 	{
 		if(cleanupTask != -1)

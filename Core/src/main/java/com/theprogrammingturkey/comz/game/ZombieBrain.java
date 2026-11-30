@@ -74,6 +74,10 @@ public final class ZombieBrain
 		 *  sent elsewhere (a window into the player's area, or respawned near them). */
 		long unreachableSince = -1;
 		long nextRedirect;
+		/** Following a route planned because it was stuck: no walking straight at the goal until then. */
+		long followUntil;
+		/** At a broken window, so it may duck to get through (ZombieDuck). */
+		boolean mayDuck;
 	}
 
 	/** Going by a door for this long at most before it looks again (doors open, the player moves on). */
@@ -128,7 +132,10 @@ public final class ZombieBrain
 					think(game, mob, tick);
 		}
 		if(tick % 100 == 0)
+		{
 			STATES.keySet().removeIf(id -> !(Bukkit.getEntity(id) instanceof Mob m) || !m.isValid());
+			ZombieDuck.prune(id -> !STATES.containsKey(id));
+		}
 		if(tick % 5 == 0)
 			ZombieDebug.update(tick);
 	}
@@ -148,6 +155,12 @@ public final class ZombieBrain
 			mob.setTarget(null);
 		if(!mob.hasAI())
 			return; // digging itself up (ZombieRise)
+		// A special zombie busy with its own act (screaming, spitting): stands still, facing who it is at
+		if(SpecialZombies.isBusy(mob))
+		{
+			s.route = null;
+			return;
+		}
 		// Never riding anything (e.g. a chicken jockey Minecraft rolled): off it, and the mount goes
 		if(mob.getVehicle() != null)
 		{
@@ -157,6 +170,10 @@ public final class ZombieBrain
 				mount.remove();
 		}
 
+		// Standing still (at a window, in reach of its player, nowhere to go): it stands up once there is room
+		if(!s.walking)
+			ZombieDuck.update(mob, null, false);
+
 		Barrier held = game.barrierManager.heldBy(mob);
 		// A monkey bomb going off: every zombie that is in (not held at a window: those break in first) goes for it and
 		// leaves the players alone
@@ -164,7 +181,10 @@ public final class ZombieBrain
 		Player player = held == null && lure == null ? game.spawnManager.getNearestPlayer(mob) : null;
 		Location goal = held != null ? held.approachFor(mob) : lure != null ? lure : player != null ? player.getLocation() : null;
 		if(goal == null || goal.getWorld() != mob.getWorld())
+		{
+			s.walking = false;
 			return;
+		}
 		Location at = mob.getLocation();
 		s.job = held != null ? (held.getStage() >= 5 && held.getZombieSide() != null ? "climbing in at " : "window ") + held.getID()
 				: lure != null ? "after the monkey bomb" : player != null ? "hunting " + player.getName() : "idle";
@@ -196,6 +216,7 @@ public final class ZombieBrain
 
 		boolean walkedBefore = s.walking;
 		s.walking = false;
+		s.mayDuck = held != null && held.getStage() >= 5;
 
 		if(player != null)
 		{
@@ -247,7 +268,7 @@ public final class ZombieBrain
 		// Right there with nothing in between: straight to it (a player is a moving target; a barrier spot is just reached)
 		// ...unless it has stopped moving: the line was clear but its body is caught on something, so it plans a way round
 		boolean stuck = isStuck(s, at, tick) && at.distanceSquared(goal) > 1.0;
-		if(!stuck && at.distanceSquared(goal) < 6.25 && ZombiePathing.arrivesAt(at, goal, goalBody))
+		if(!stuck && tick >= s.followUntil && at.distanceSquared(goal) < 6.25 && ZombiePathing.arrivesAt(at, goal, goalBody))
 		{
 			s.route = null;
 			walkTo(mob, s, goal.getX(), goal.getY(), goal.getZ());
@@ -282,6 +303,9 @@ public final class ZombieBrain
 			{
 				s.route = route;
 				s.index = 1;
+				// (walking straight at it got it stuck: the route gets a while, or the next tick would drop it again)
+				if(stuck)
+					s.followUntil = tick + REPLAN_TICKS;
 				if(mob.isOnGround())
 					s.lastGood = at.clone();
 			}
@@ -652,6 +676,8 @@ public final class ZombieBrain
 	private static void walkTo(Mob mob, State s, double x, double y, double z)
 	{
 		s.walking = true;
+		// (first: a low gap it can duck under is no wall to slide along)
+		ZombieDuck.update(mob, new Location(mob.getWorld(), x, y, z), s.mayDuck);
 		double[] slid = alongWall(mob, x, y, z);
 		x = slid[0];
 		z = slid[1];

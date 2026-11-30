@@ -47,7 +47,14 @@ public class OnInventoryChangeEvent implements Listener
 		if(game == null || game.getStatus() != GameStatus.INGAME)
 			return;
 
+		// Accepting an extraction comes first (it has seconds); starting or agreeing to one only when F did nothing else
+		if(game.extractionManager.onAcceptKey(event.getPlayer()))
+			return;
+
 		if(DoorProximityManager.INSTANCE.interactNearby(event.getPlayer()))
+			return;
+
+		if(game.extractionManager.onVoteKey(event.getPlayer()))
 			return;
 
 		if(game.getPlayersWeapons(event.getPlayer()) != null)

@@ -50,6 +50,8 @@ public class SpawnManager
 	private final double spawnDelayFactor;
 	private int mobsSpawned = 0;
 	private int mobsToSpawn = 0;
+	/** An extraction fight: zombies keep coming this often (ticks), whatever the round's count; 0 = the round as usual. */
+	private long extractionDelay = 0;
 
 	public SpawnManager(Game game)
 	{
@@ -144,14 +146,47 @@ public class SpawnManager
 	 */
 	public void nuke()
 	{
+		int killed = 0;
 		for(Mob mob : new java.util.ArrayList<>(mobs))
 		{
 			if(!(mob instanceof org.bukkit.entity.Zombie) || !mob.isValid())
 				continue;
 			com.theprogrammingturkey.comz.util.BloodMessages.hit(mob, true);
 			mob.setMetadata("mz_killed", new org.bukkit.metadata.FixedMetadataValue(com.theprogrammingturkey.comz.COMZombies.getPlugin(), "body"));
+			killed++;
 		}
 		killAll(false);
+		game.extractionManager.zombiesNuked(killed);
+	}
+
+	/**
+	 * An extraction fight starts: ordinary zombies come every {@code seconds} for as long as it lasts, up to the usual
+	 * number alive at once. The round's own count is left alone.
+	 */
+	public void startExtraction(double seconds)
+	{
+		spawnGen++; // the round's own spawn loop stops
+		extractionDelay = Math.max(5L, Math.round(seconds * 20));
+		roundSpawner = roundSpawnerMap.get(RoundSpawnType.REGULAR);
+		canSpawn = true;
+		smartSpawn(game.getWave());
+	}
+
+	/** No zombies come for now (the extraction's accept time). */
+	public void pauseExtraction()
+	{
+		spawnGen++;
+		canSpawn = false;
+	}
+
+	/** The extraction is over, and with it the round: nothing of it is left to spawn. */
+	public void endExtraction()
+	{
+		spawnGen++;
+		extractionDelay = 0;
+		canSpawn = false;
+		mobsSpawned = 0;
+		mobsToSpawn = 0;
 	}
 
 	public void killAll(boolean nextWave)
@@ -254,6 +289,7 @@ public class SpawnManager
 		double base = COMZombies.getPlugin().getConfig().getInt("config.gameSettings.zombieSpawnDelay");
 		spawnInterval = Math.max(0.5, base / Math.pow(spawnDelayFactor, Math.max(0, round - 1)));
 		spawnGen++;
+		extractionDelay = 0;
 		canSpawn = false;
 		mobsSpawned = 0;
 		mobsToSpawn = 0;
@@ -265,6 +301,8 @@ public class SpawnManager
 	 */
 	private long spawnDelayTicks()
 	{
+		if(extractionDelay > 0)
+			return extractionDelay;
 		if(spawnInterval >= 1)
 			return (int) spawnInterval * 20L;
 		return Math.max(1L, (long) (spawnInterval * 20));
@@ -279,7 +317,7 @@ public class SpawnManager
 			return;
 		if(game.getStatus() != GameStatus.INGAME)
 			return;
-		if(this.mobsSpawned >= this.mobsToSpawn)
+		if(extractionDelay == 0 && this.mobsSpawned >= this.mobsToSpawn)
 			return;
 
 		if(mobs.size() >= ConfigManager.getMainConfig().maxZombies)
@@ -350,7 +388,8 @@ public class SpawnManager
 			Mob ent = roundSpawner.spawnEntity(game, finalPoint, wave);
 			mobs.add(ent);
 
-			mobsSpawned++;
+			if(extractionDelay == 0)
+				mobsSpawned++;
 			smartSpawn(wave);
 		});
 	}
@@ -480,6 +519,20 @@ public class SpawnManager
 		if(mob instanceof org.bukkit.entity.Zombie z)
 			com.theprogrammingturkey.comz.game.ZombieRise.start(z, getNearestPlayer(mob));
 		return true;
+	}
+
+	/**
+	 * /z debug zombie: a zombie (of this kind, "" for an ordinary one) right here, rising out of the ground like any other.
+	 * It is extra: the round's counts are left as they are (the round still waits for it to die).
+	 */
+	public Mob spawnDebug(Location at, String kind)
+	{
+		com.theprogrammingturkey.comz.game.SpecialZombies.forceNext = kind;
+		Mob ent = new ZombieSpawner().spawnEntity(game, new SpawnPoint(at, game, org.bukkit.Material.AIR, "debug"), Math.max(1, game.getWave()));
+		com.theprogrammingturkey.comz.game.SpecialZombies.forceNext = null;
+		if(ent != null)
+			mobs.add(ent);
+		return ent;
 	}
 
 	public Player getNearestPlayer(Entity e)
@@ -648,6 +701,7 @@ public class SpawnManager
 		lastActive.clear();
 		lastRespawn.clear();
 		noOpenSpawnWarned = false;
+		extractionDelay = 0;
 		this.canSpawn = false;
 		this.mobsSpawned = 0;
 		this.mobsToSpawn = 0;

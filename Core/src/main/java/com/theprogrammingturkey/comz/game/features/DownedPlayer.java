@@ -113,6 +113,8 @@ public class DownedPlayer implements Listener
 		isPlayerDown = false;
 		isBeingRevived = false;
 		Bukkit.getScheduler().cancelTask(reviveWatchTask);
+		// A revive still counting down must not finish later (it used to "revive" a player who had bled out, or twice)
+		Bukkit.getScheduler().cancelTask(reviveTask);
 		Bukkit.getScheduler().cancelTask(fireWorksTask);
 		stopDownedAudio();
 		player.setGameMode(com.theprogrammingturkey.comz.game.Game.playGameMode());

@@ -195,11 +195,19 @@ public class DoorProximityManager
 
 
 				RepairSession session = repairs.get(player);
-				NearbyTarget target = findTarget(player);
+				// An urgent extraction prompt (accept it now) goes before any door or machine; the others only show without one
+				ExtractionManager.Prompt extraction = game.extractionManager.prompt(player);
+				NearbyTarget target = extraction != null && extraction.urgent() ? null : findTarget(player);
 				if(target == null)
 				{
 					nearDoors.remove(player);
-					clearActionbar(player);
+					if(extraction == null)
+						clearActionbar(player);
+					else
+					{
+						lastActionbar.put(player, extraction.text());
+						sendActionbar(player, extraction.text());
+					}
 					continue;
 				}
 

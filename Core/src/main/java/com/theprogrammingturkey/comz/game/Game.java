@@ -138,6 +138,10 @@ public class Game
 
 	/** Players held in spectator mode after a match ends, waiting to be sent home. */
 	private final List<Player> gameOverSpectators = new ArrayList<>();
+	/** Who extracted and is still watching the arena before going home, with the task that sends them. */
+	private final Map<Player, Integer> extractionLeavers = new HashMap<>();
+	/** The records of who has extracted from this match, for the board the next one to leave sees. */
+	private final List<PlayerMatchStats> extractedStats = new ArrayList<>();
 
 	/** Task id that returns {@link #gameOverSpectators} to their pre-match location. */
 	private int gameOverReturnTask = -1;
@@ -163,7 +167,10 @@ public class Game
 	/** Players pinned in place by the no-lobby spawn freeze, and the spot they are anchored to. */
 	private final Map<Player, Location> frozenPlayers = new HashMap<>();
 
-	public void retire() { retired = true; matchGeneration++; starter.endTimer(); powerUpManager.clear(); }
+	public void retire() { retired = true; matchGeneration++; starter.endTimer(); powerUpManager.clear(); extractionManager.reset();
+		// Anyone still watching after extracting goes home before this game (or its world) goes
+		for(Player player : new ArrayList<>(extractionLeavers.keySet()))
+			sendLeaverHome(player); }
 
 	/** Changes whenever a match ends (or the game is retired): delayed work checks it is still the same match. */
 	public long getMatchGeneration() { return retired ? -1 : matchGeneration; }
@@ -261,6 +268,8 @@ public class Game
 	public com.theprogrammingturkey.comz.game.managers.LinkManager linkManager;
 	/** The arena's rooms (/z roomadd): zombies spawn where they can reach the player's room. */
 	public com.theprogrammingturkey.comz.game.managers.RoomManager roomManager;
+	/** The arena's extraction points (/z extractadd) and any extraction going on. */
+	public com.theprogrammingturkey.comz.game.managers.ExtractionManager extractionManager;
 
 	/**
 	 * contains all of the downed players in the game
@@ -309,6 +318,7 @@ public class Game
 		teleporterManager = new TeleporterManager(this);
 		linkManager = new com.theprogrammingturkey.comz.game.managers.LinkManager(this);
 		roomManager = new com.theprogrammingturkey.comz.game.managers.RoomManager(this);
+		extractionManager = new com.theprogrammingturkey.comz.game.managers.ExtractionManager(this);
 		downedPlayerManager = new DownedPlayerManager();
 		signManager = new SignManager(this);
 
@@ -597,6 +607,8 @@ public class Game
 		changingRound = false;
 		// Doors, barriers and spawns may have been edited since the rooms last looked at them
 		roomManager.reset();
+		extractionManager.reset();
+		extractedStats.clear();
 		status = GameStatus.INGAME;
 		// Start the looping ambient track for everyone in the match (normal arenas and solo
 		// instances alike, since both route through startArena); it stops in endGame().
@@ -775,6 +787,9 @@ public class Game
 			return false;
 		changingRound = true; // keeps mob removals below from starting a round themselves
 		roundToken++;
+		if(extractionManager.isRunning())
+			resumeAmbientMusic();
+		extractionManager.reset();
 		// Going back to an earlier round (to retest) starts it with whole barriers, as a fresh game would
 		if(round <= waveNumber)
 			barrierManager.unloadAllBarriers();
@@ -800,12 +815,16 @@ public class Game
 			return;
 		}
 
+		// An extraction going on holds the round: it ends it when it is over
+		if(extractionManager.isRunning())
+			return;
 		if(spawnManager.getZombiesAlive() != 0 || spawnManager.getMobsToSpawn() > spawnManager.getMobsSpawned())
 			return;
 		if(changingRound)
 			return;
 
 		changingRound = true;
+		extractionManager.roundEnded();
 
 		// A wave is only requested again once the previous one was cleared, so the end
 		// stinger plays then. The first wave follows the arena start, so nothing ends.
@@ -886,6 +905,7 @@ public class Game
 			signManager.updateGame();
 			changingRound = false;
 			scoreboard.update();
+			extractionManager.roundStarted(waveNumber);
 		});
 
 	}
@@ -943,6 +963,123 @@ public class Game
 			Bukkit.getScheduler().cancelTask(ambientMusicTask);
 			ambientMusicTask = -1;
 		}
+	}
+
+	/** Silences the ambient track, what is playing of it too (an extraction has its own music). */
+	public void pauseAmbientMusic()
+	{
+		stopAmbientMusic();
+		for(Player pl : getAudience())
+			pl.stopSound("mz:ambient", org.bukkit.SoundCategory.MASTER);
+	}
+
+	/** Starts the ambient track again after {@link #pauseAmbientMusic}. */
+	public void resumeAmbientMusic()
+	{
+		if(status == GameStatus.INGAME)
+			startAmbientMusic();
+	}
+
+	/** The players still alive in the match, downed ones too: not the dead waiting for the next round, nor spectators. */
+	public List<Player> getActivePlayers()
+	{
+		return gamePlayers.values().stream().filter(GamePlayer::isInGame).map(GamePlayer::getPlayer).collect(Collectors.toList());
+	}
+
+	/** Everyone online who is in the match in any way: alive, dead or spectating. */
+	public List<Player> getAudience()
+	{
+		return gamePlayers.values().stream().filter(gp -> gp.isInGame() || gp.isDead() || gp.isSpectating())
+				.map(GamePlayer::getPlayer).filter(Player::isOnline).collect(Collectors.toList());
+	}
+
+	/**
+	 * A successful extraction: the player's match is recorded as at a match end and they are paid the bonus. They are out
+	 * of the match at once, but watch the arena with its leaderboard for {@code stayTicks} before they are sent home (0 =
+	 * at once). They can only watch the rest of this match.
+	 */
+	public void extractPlayer(Player player, int bonus, int stayTicks)
+	{
+		if(!gamePlayers.containsKey(player))
+			return;
+		// The board as it stands, taken before their points are cleared
+		Map<UUID, PlayerMatchStats> standing = buildGameOverStats();
+		List<PlayerMatchStats> board = new ArrayList<>(extractedStats);
+		board.addAll(standing.values());
+		PlayerMatchStats own = standing.get(player.getUniqueId());
+		if(own != null)
+			extractedStats.add(own);
+
+		removePlayerActions(player);
+		PointManager.INSTANCE.playerLeaveGame(player);
+		gamePlayers.remove(player);
+		leftAt.remove(player.getUniqueId());
+		COMZombies.getPlugin().vault.addMoney(player, bonus);
+		if(stayTicks <= 0)
+			resetPlayer(player);
+		else
+		{
+			com.theprogrammingturkey.comz.game.managers.DoorProximityManager.INSTANCE.clearPlayer(player);
+			scoreboard.removePlayer(player);
+			player.setGameMode(GameMode.SPECTATOR);
+			player.teleport(arena.getSpectateLocation());
+			player.setScoreboard(statsBoard(Colors.GREEN + "Extracted", waveNumber, board));
+			extractionLeavers.put(player, COMZombies.scheduleTask(stayTicks, () -> sendExtractedHome(player)));
+		}
+		GameManager.INSTANCE.refreshVisibility();
+		scoreboard.update();
+	}
+
+	/** Sends a player who is watching after extracting home now. False when they are not one. */
+	public boolean sendExtractedHome(Player player)
+	{
+		if(!sendLeaverHome(player))
+			return false;
+		disposeSoloIfEmpty();
+		return true;
+	}
+
+	private boolean sendLeaverHome(Player player)
+	{
+		Integer task = extractionLeavers.remove(player);
+		if(task == null)
+			return false;
+		Bukkit.getScheduler().cancelTask(task);
+		resetPlayer(player);
+		player.setScoreboard(Bukkit.getScoreboardManager().getNewScoreboard());
+		GameManager.INSTANCE.refreshVisibility();
+		return true;
+	}
+
+	/** A solo copy whose match is over goes once nobody is watching in it any more. */
+	private void disposeSoloIfEmpty()
+	{
+		if(soloInstance && status != GameStatus.INGAME && !hasGameOverSpectators())
+			ArenaInstances.INSTANCE.onSoloMatchEnded(this);
+	}
+
+	/** A death that counts in the player's records (an extraction that failed). */
+	public void recordExtractionDeath(Player player)
+	{
+		PlayerStats stats = Leaderboard.getPlayerStatFromPlayer(player);
+		stats.setDeaths(stats.getDeaths() + 1);
+		recordDeath(player);
+	}
+
+	/** Left behind by an extraction: the player dies, as when bleeding out (back next round if the match goes on). */
+	public void dieInExtraction(Player player)
+	{
+		com.theprogrammingturkey.comz.game.features.DownedPlayer down = downedPlayerManager.getDownedPlayer(player);
+		if(down != null)
+		{
+			down.cancelRevive();
+			downedPlayerManager.removeDownedPlayer(player);
+		}
+		recordExtractionDeath(player);
+		setDead(player);
+		player.playSound(player, "mz:extract_fail", org.bukkit.SoundCategory.MASTER, 1f, 1f);
+		scoreboard.update();
+		signManager.updateGame();
 	}
 
 
@@ -1038,7 +1175,17 @@ public class Game
 			}
 			case INGAME ->
 			{
-				if(wasDisconnected(player))
+				if(extractionManager.hasExtracted(player))
+				{
+					gamePlayers.put(player, new GamePlayer(player));
+					addSpectator(player);
+					CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "You extracted from this match, so you can only watch the rest of it.");
+				}
+				else if(extractionManager.isRunning() && isPlayerDeath(player))
+				{
+					CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "An extraction is going on: you play again from the next round.");
+				}
+				else if(wasDisconnected(player))
 				{
 					if(rejoinMillisLeft(player) <= 0)
 					{
@@ -1060,7 +1207,7 @@ public class Game
 
 					sendMessageToPlayers(player.getName() + " can play again!");
 				}
-				else if(canLateJoin() && waveNumber < ConfigManager.getMainConfig().lateJoinRound)
+				else if(canLateJoin() && waveNumber < ConfigManager.getMainConfig().lateJoinRound && !extractionManager.isRunning())
 				{
 					gamePlayers.put(player, new GamePlayer(player));
 					internalAddPlayer(player, 500 * waveNumber);
@@ -1417,8 +1564,10 @@ public class Game
 		// Only a match that was actually in progress gets the game-over treatment (sound +
 		// post-match spectate); admin/reload/remove ends just send players home.
 		boolean realGameOver = this.status == GameStatus.INGAME;
+		// (a match lost during an extraction ends on the extraction's death music)
+		boolean extractionFailed = extractionManager.endMatch(realGameOver);
 		if(realGameOver)
-			playRoundMusic("game_over");
+			playRoundMusic(extractionFailed ? "extract_fail" : "game_over");
 
 		// The final round is the same for everyone and is reset below.
 		finalRoundReached = waveNumber;
@@ -1485,6 +1634,11 @@ public class Game
 		clearArena();
 		clearArenaItems();
 		PointManager.INSTANCE.clearGamePoints(this);
+
+		// (the leaderboard of a match nobody stays to see is not carried into the next one)
+		if(keepSpectating.isEmpty())
+			matchStats.clear();
+		extractedStats.clear();
 
 		if(!keepSpectating.isEmpty())
 			// Hold the players in the arena to hear the ending and see the leaderboard;
@@ -1555,16 +1709,16 @@ public class Game
 			ArenaInstances.INSTANCE.onSoloMatchEnded(this);
 	}
 
-	/** True while players are still watching the post-match board; the solo world must not be unloaded then. */
+	/** True while players are still watching a board (the match's end, or their extraction); the solo world must not be unloaded then. */
 	public boolean hasGameOverSpectators()
 	{
-		return !gameOverSpectators.isEmpty();
+		return !gameOverSpectators.isEmpty() || !extractionLeavers.isEmpty();
 	}
 
-	/** True if the player is currently watching the post-match board (not counted as "in a game"). */
+	/** True if the player is currently watching such a board (not counted as "in a game"). */
 	public boolean isGameOverSpectator(Player player)
 	{
-		return gameOverSpectators.contains(player);
+		return gameOverSpectators.contains(player) || extractionLeavers.containsKey(player);
 	}
 
 	/** Sends one lingering post-match spectator home immediately, e.g. via {@code /z l}. */
@@ -1575,6 +1729,14 @@ public class Game
 	 */
 	public void releaseGameOverSpectator(Player player)
 	{
+		Integer leaving = extractionLeavers.remove(player);
+		if(leaving != null)
+		{
+			Bukkit.getScheduler().cancelTask(leaving);
+			player.setScoreboard(Bukkit.getScoreboardManager().getNewScoreboard());
+			disposeSoloIfEmpty();
+			return;
+		}
 		if(!gameOverSpectators.remove(player))
 			return;
 		com.theprogrammingturkey.comz.util.GameOverMessages.stop(player);
@@ -1592,6 +1754,8 @@ public class Game
 
 	public void skipGameOverSpectate(Player player)
 	{
+		if(sendExtractedHome(player))
+			return;
 		if(!gameOverSpectators.remove(player))
 			return;
 		resetPlayer(player);
@@ -1641,19 +1805,27 @@ public class Game
 		if(matchStats.isEmpty() || gameOverSpectators.isEmpty())
 			return;
 
-		List<PlayerMatchStats> ranked = new ArrayList<>(matchStats.values());
+		Scoreboard board = statsBoard(Colors.RED + "Game Over", finalRoundReached, matchStats.values());
+		for(Player player : gameOverSpectators)
+			if(player.isOnline())
+				player.setScoreboard(board);
+	}
+
+	/** A sidebar with the round reached and the players, best first (most kills, then points). */
+	private static Scoreboard statsBoard(String title, int round, java.util.Collection<PlayerMatchStats> players)
+	{
+		List<PlayerMatchStats> ranked = new ArrayList<>(players);
 		ranked.sort(Comparator
 				.comparingInt(PlayerMatchStats::getKills).reversed()
 				.thenComparing(PlayerMatchStats::getPoints, Comparator.reverseOrder()));
 
 		Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
-		Objective objective = board.registerNewObjective(
-				"mz_game_over", Criteria.DUMMY, Colors.legacy(Colors.RED + "Game Over"));
+		Objective objective = board.registerNewObjective("mz_game_over", Criteria.DUMMY, Colors.legacy(title));
 		objective.setDisplaySlot(DisplaySlot.SIDEBAR);
 
 		// Sidebar shows the highest score at the top: the round header sits above the
 		// players, and rank 1 gets the highest player score.
-		objective.getScore(Colors.RED + "Round " + finalRoundReached).setScore(ranked.size() + 2);
+		objective.getScore(Colors.RED + "Round " + round).setScore(ranked.size() + 2);
 		int score = ranked.size();
 		for(PlayerMatchStats stats : ranked)
 		{
@@ -1664,10 +1836,7 @@ public class Game
 					+ Colors.GRAY + "  " + Colors.RED + stats.getDeaths() + " deaths";
 			objective.getScore(line).setScore(score--);
 		}
-
-		for(Player player : gameOverSpectators)
-			if(player.isOnline())
-				player.setScoreboard(board);
+		return board;
 	}
 
 	/** Adds a per-match kill to {@code player}'s leaderboard entry. */
@@ -1766,6 +1935,9 @@ public class Game
 		if(arenaSaveJson.has("rooms") && arenaSaveJson.get("rooms").isJsonArray())
 			roomManager.load(arenaSaveJson.getAsJsonArray("rooms"));
 
+		if(arenaSaveJson.has("extraction_points") && arenaSaveJson.get("extraction_points").isJsonArray())
+			extractionManager.load(arenaSaveJson.getAsJsonArray("extraction_points"));
+
 		signManager.updateGame();
 
 		return true;
@@ -1803,6 +1975,8 @@ public class Game
 		arenaSaveJson.add("link_regions", linkManager.save());
 		if(roomManager.hasRooms())
 			arenaSaveJson.add("rooms", roomManager.save());
+		if(extractionManager.hasPoints())
+			arenaSaveJson.add("extraction_points", extractionManager.save());
 
 		return gamejson;
 	}
@@ -2046,6 +2220,7 @@ public class Game
 	 */
 	public void burnMob(Mob mob, Player player, float damageAmount)
 	{
+		damageAmount = SpecialZombies.armoured(mob, damageAmount, false);
 		if(isInstaKill() || mob.getHealth() - damageAmount < 1)
 		{
 			damageMob(mob, player, damageAmount);
@@ -2089,6 +2264,8 @@ public class Game
 
 	public void damageMob(Mob mob, Player player, float damageAmount, boolean headshot, boolean knife)
 	{
+		// A soldier's armour takes part of a body hit
+		damageAmount = SpecialZombies.armoured(mob, damageAmount, headshot);
 		boolean popHead = popNextHead;
 		popNextHead = false;
 		double mobHealth = mob.getHealth() - damageAmount;
@@ -2232,6 +2409,7 @@ public class Game
 	{
 		Leaderboard.getPlayerStatFromPlayer(player).incKills();
 		recordKill(player);
+		extractionManager.zombieKilled();
 
 		if(COMZombies.getPlugin().vault != null)
 		{

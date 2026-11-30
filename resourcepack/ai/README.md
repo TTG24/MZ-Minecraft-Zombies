@@ -26,3 +26,9 @@ The generators (`sao_batch.py`) and the Python environments live outside the rep
 | `powerup_grab_fire_sale` | `fire_sale_ghost_bell` take 2, third batch | `prepare_takes.py` |
 
 `prepare_takes.py` ran with its defaults (`--grit 0.25 --dark 9000`).
+
+## Extraction sounds
+
+`mz:extract_start`, `mz:extract_music`, `mz:extract_success` and `mz:extract_fail` come from `extraction_jobs.json` and
+`extraction_jobs_2.json`, finished with `finish_extraction.py <takes 1> <takes 2> <sounds dir>` (which takes it uses is
+written at its top).

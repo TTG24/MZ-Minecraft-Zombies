@@ -142,8 +142,12 @@ public class EntityListener implements Listener
 				}
 				if(damage > 0 && damager instanceof org.bukkit.entity.Zombie)
 				{
-					// The zombie's attack growl where it stands, and the sound of the hit on the player.
-					damager.getWorld().playSound(damager.getLocation(), "mz:zombie_attack", org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
+					// The zombie's attack growl where it stands (a giant's roar; none for a screamer's spit), and the sound of
+					// the hit on the player.
+					String kind = com.theprogrammingturkey.comz.game.SpecialZombies.kindOf(damager);
+					if(!com.theprogrammingturkey.comz.game.SpecialZombies.spitting)
+						damager.getWorld().playSound(damager.getLocation(), "giant".equals(kind) ? "mz:giant_attack" : "mz:zombie_attack",
+								org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
 					player.getWorld().playSound(player.getLocation(), "mz:zombie_hit_player", org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
 				}
 

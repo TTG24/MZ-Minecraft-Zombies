@@ -58,7 +58,7 @@ public class ShowAllCommand extends SubCommand
 		UUID id = player.getUniqueId();
 		boolean wasOn = SHOWING.remove(id) | BarriersCommand.stopShowing(id) | ShowDoorsCommand.stopShowing(id)
 				| ShowMysteryBoxCommand.stopShowing(id) | ShowSpawnsCommand.stopShowing(id) | AlwaysSpawnCommand.stopShowing(id)
-				| LinkCommand.stopShowing(id) | RoomCommand.stopShowing(id);
+				| LinkCommand.stopShowing(id) | RoomCommand.stopShowing(id) | ExtractCommand.stopShowing(id);
 		if(wasOn)
 		{
 			Highlight.clear(player);
@@ -93,6 +93,8 @@ public class ShowAllCommand extends SubCommand
 				+ (game.linkManager.getMainframe() == null ? "not set" : "set") + ")");
 		player.sendMessage(Colors.GRAY + " - " + Colors.GREEN + "Rooms" + Colors.GRAY + " (" + game.roomManager.getRooms().size()
 				+ "): green outline, orange corners; the ones you are in white (details: /z rooms)");
+		player.sendMessage(Colors.GRAY + " - " + Colors.GOLD + "Extraction points" + Colors.GRAY + " (" + game.extractionManager.getPoints().size()
+				+ "): gold outline with a post (details: /z extracts)");
 		player.sendMessage(Colors.GRAY + " - " + Colors.YELLOW + "Warps" + Colors.GRAY + " (" + warps + "): pale yellow (player spawn, spectator, lobby)");
 		player.sendMessage(Colors.GRAY + " - " + Colors.GREEN + "Arena corners" + Colors.GRAY + ": blue box");
 		SHOWING.add(player.getUniqueId());
@@ -148,6 +150,7 @@ public class ShowAllCommand extends SubCommand
 			bounds(player, a.getMin(), a.getMax());
 		LinkCommand.drawLinks(player, game);
 		RoomCommand.drawRooms(player, game);
+		ExtractCommand.drawPoints(player, game);
 		COMZombies.scheduleTask(10, () -> loop(player, game));
 	}
 

@@ -88,6 +88,10 @@ public class PlayerListener implements Listener
 			player.removePotionEffect(PotionEffectType.BLINDNESS);
 			player.removePotionEffect(PotionEffectType.SLOWNESS);
 		}
+		// Someone watching after extracting goes home now, not when their time is up (they may be back by then)
+		Game watching = GameManager.INSTANCE.getGameOverSpectatingGame(player);
+		if(watching != null)
+			watching.sendExtractedHome(player);
 		// Also covers post-match spectators (no longer in the game's player map): whatever state they are in, they leave
 		// the arena immediately, so the location saved with their player data is outside it.
 		if(com.theprogrammingturkey.comz.game.CachedPlayerInfo.hasSavedInfo(player.getUniqueId()))

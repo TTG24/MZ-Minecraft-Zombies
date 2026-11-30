@@ -346,5 +346,38 @@
         "volume": 1.0
       }
     ]
+  },
+  "extract_start": {
+    "sounds": [
+      {
+        "name": "mz:extract_start",
+        "volume": 1.0
+      }
+    ]
+  },
+  "extract_music": {
+    "sounds": [
+      {
+        "name": "mz:extract_music",
+        "volume": 1.0,
+        "stream": true
+      }
+    ]
+  },
+  "extract_success": {
+    "sounds": [
+      {
+        "name": "mz:extract_success",
+        "volume": 1.0
+      }
+    ]
+  },
+  "extract_fail": {
+    "sounds": [
+      {
+        "name": "mz:extract_fail",
+        "volume": 1.0
+      }
+    ]
   }
 }

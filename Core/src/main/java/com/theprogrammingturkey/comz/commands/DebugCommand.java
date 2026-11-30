@@ -35,6 +35,31 @@ public class DebugCommand extends SubCommand
 			return true;
 		}
 
+		// /zombies debug zombie [screamer|giant|soldier]: a zombie of that kind 3 blocks in front of you, in a game that is running
+		if(args.length > 1 && (args[1].equalsIgnoreCase("zombie") || args[1].equalsIgnoreCase("special")))
+		{
+			Game in = GameManager.INSTANCE.getGame(player);
+			if(in == null || in.getStatus() != Game.GameStatus.INGAME)
+			{
+				player.sendRawMessage(Colors.RED + "Join a game that has started first.");
+				return true;
+			}
+			String kind = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+			if(!kind.isEmpty() && !kind.equals("normal") && !com.theprogrammingturkey.comz.game.SpecialZombies.ALL.contains(kind))
+			{
+				player.sendRawMessage(Colors.RED + "Usage: /z debug zombie [" + String.join("|", com.theprogrammingturkey.comz.game.SpecialZombies.ALL) + "|normal]");
+				return true;
+			}
+			org.bukkit.util.Vector ahead = player.getLocation().getDirection().setY(0);
+			if(ahead.lengthSquared() < 1.0E-4)
+				ahead = new org.bukkit.util.Vector(0, 0, 1);
+			Location at = player.getLocation().add(ahead.normalize().multiply(3));
+			at.setY(player.getLocation().getBlockY());
+			in.spawnManager.spawnDebug(at, kind.equals("normal") ? "" : kind);
+			player.sendRawMessage(Colors.GREEN + "Spawned " + (kind.isEmpty() || kind.equals("normal") ? "a zombie" : "a " + kind) + ".");
+			return true;
+		}
+
 		// /zombies debug powerup <type|all>: drops power-ups in front of you, in a game that is running
 		if(args.length > 1 && (args[1].equalsIgnoreCase("powerup") || args[1].equalsIgnoreCase("pu")))
 		{
@@ -115,8 +140,16 @@ public class DebugCommand extends SubCommand
 		List<String> out = new ArrayList<>();
 		if(args.length == 2)
 		{
-			for(String s : List.of("zombies", "status", "powerup"))
+			for(String s : List.of("zombies", "status", "powerup", "zombie"))
 				if(s.startsWith(args[1].toLowerCase(Locale.ROOT)))
+					out.add(s);
+		}
+		else if(args.length == 3 && (args[1].equalsIgnoreCase("zombie") || args[1].equalsIgnoreCase("special")))
+		{
+			List<String> all = new ArrayList<>(com.theprogrammingturkey.comz.game.SpecialZombies.ALL);
+			all.add("normal");
+			for(String s : all)
+				if(s.startsWith(args[2].toLowerCase(Locale.ROOT)))
 					out.add(s);
 		}
 		else if(args.length == 3 && (args[1].equalsIgnoreCase("powerup") || args[1].equalsIgnoreCase("pu")))

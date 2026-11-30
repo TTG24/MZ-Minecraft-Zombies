@@ -87,17 +87,26 @@ public final class ZombieSounds
 				if(!anyoneNear(players, loc))
 					continue;
 
-				// Footsteps: one per stride walked (a teleport or knockback is not walking).
+				// Footsteps: one per stride walked (a teleport or knockback is not walking). A giant's are heavy and far apart.
+				String kind = SpecialZombies.kindOf(mob);
+				boolean giant = SpecialZombies.GIANT.equals(kind);
+				double stride = giant ? STRIDE * 1.5 : STRIDE;
 				if(moved < 3)
 					track.walked += moved;
-				if(track.walked >= STRIDE)
+				if(track.walked >= stride)
 				{
-					track.walked -= STRIDE;
+					track.walked -= stride;
 					float pitch = 0.9F + COMZombies.rand.nextFloat() * 0.2F;
-					loc.getWorld().playSound(loc, "mz:zombie_step", SoundCategory.HOSTILE, 0.7F, pitch);
+					loc.getWorld().playSound(loc, giant ? "mz:giant_step" : "mz:zombie_step", SoundCategory.HOSTILE, giant ? 1.0F : 0.7F, pitch);
 				}
 
-				if(mob.hasMetadata(SPRINTER) && now >= track.nextGrowl)
+				if(kind != null && now >= track.nextGrowl)
+				{
+					// A special zombie's own sound now and then: the screamer's rasping, the giant's growl, the soldier's mask
+					track.nextGrowl = now + 70 + COMZombies.rand.nextInt(110);
+					loc.getWorld().playSound(loc, "mz:" + kind + "_ambient", SoundCategory.HOSTILE, 1.0F, 0.95F + COMZombies.rand.nextFloat() * 0.1F);
+				}
+				else if(mob.hasMetadata(SPRINTER) && now >= track.nextGrowl)
 				{
 					track.nextGrowl = now + 80 + COMZombies.rand.nextInt(140);
 					loc.getWorld().playSound(loc, "mz:zombie_sprint", SoundCategory.HOSTILE, 1.0F, 1.0F);

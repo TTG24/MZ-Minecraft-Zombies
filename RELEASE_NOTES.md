@@ -1,3 +1,35 @@
+# MinecraftZombies 1.7.1
+
+Extraction (a way out of a match with bonus money) and zombies that duck through low windows. Goes with MZ-Movement
+1.3.11 and the matching TacticalMovementPlugin and BetterModel zombie models. The new sounds come from the server
+resource pack (`mz:extract_start`, `mz:extract_music`, `mz:extract_success`, `mz:extract_fail`).
+
+## New
+- **Extraction points**, drawn like rooms: `/z extractadd [arena] <name>` (`exa`), `/z editextract` (`exe`),
+  `/z extractremove` (`exr`), `/z extracts` (`exs`, lists and outlines them). An arena without one has no extraction.
+  Arena copies get new or changed points after `/z reload`.
+- **Extraction rounds** (5, 10, 15...): for the first minute the points light up as an outline on their floor. A player
+  in one presses F, and more than half of the players alive have to agree within 15 seconds (alone it starts at once).
+- **The extraction:** more zombies, with 80% of the round's health, and music until it ends. Kill the number asked for
+  and be in the point within two minutes. It succeeds as soon as everyone alive is in the point, or when the time runs
+  out with whoever is in it (the others die). Otherwise everyone dies. The round does not end meanwhile.
+- **Leaving:** after succeeding (a short chime), press F in the point within 15 seconds to leave the match with bonus
+  money (50 + 10 per round). You watch the arena for 13 seconds with an "Extracted" leaderboard while the success music
+  plays, then go home (`/z leave` goes at once). Those who stay play on from the next round. Who extracted can only
+  watch the rest of that match.
+- Settings in `config.gameSettings.extraction`, prompts in `config.interaction.extraction`.
+- **Zombies duck through low windows.** Climbing through a broken window where one would hit its head but fits low down
+  (a gap at least a block tall), it crouches, scuttles through a bit slower and stands up again.
+  `config.gameSettings.zombiesDuck` turns it off.
+
+## Fixed
+- **The screamer's spit turns the screen green at once.** Minecraft fades nausea in over longer than the effect lasted,
+  so it never got much past half strength.
+- **A zombie stuck while walking straight at its goal follows the route it then plans** instead of dropping it the next
+  tick and walking straight into the same thing again.
+- A revive still counting down no longer finishes after the player has bled out.
+- A match that ended with nobody watching its end no longer carries its kills into the next match's leaderboard.
+
 # MinecraftZombies 1.6.3
 
 The Molotov, Monkey Bombs that work, and zombies that find their way round to a player. Goes with MZ-Movement 1.3.7 (no

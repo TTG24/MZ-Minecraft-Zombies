@@ -31,6 +31,8 @@ import java.util.List;
  * room in several shapes, e.g. two floors), "parts" lists them, "edit &lt;n&gt;" opens a finished part again to change its
  * corners, "delete &lt;n&gt;" removes one, "y &lt;min&gt; &lt;max&gt;" sets the height, "expand|contract &lt;blocks&gt;
  * up|down [part|all]" grows or shrinks it, "undo", "done", "cancel". Nothing is saved before "done".
+ * <p>
+ * Extraction points (/z extractadd, /z editextract) are drawn the same way ({@link Kind#EXTRACTION}).
  */
 public class RoomSetupAction extends BaseAction
 {
@@ -40,6 +42,22 @@ public class RoomSetupAction extends BaseAction
 	/** Height of a part whose corners were all clicked on one level: the floor and the 3 blocks above it. */
 	private static final int DEFAULT_HEIGHT = 3;
 
+	/** What is being drawn: its name in messages and the command that removes one. */
+	public enum Kind
+	{
+		ROOM("room", "Room", "roomremove"), EXTRACTION("extraction point", "Extraction point", "extractremove");
+
+		private final String noun, title, removeCommand;
+
+		Kind(String noun, String title, String removeCommand)
+		{
+			this.noun = noun;
+			this.title = title;
+			this.removeCommand = removeCommand;
+		}
+	}
+
+	private final Kind kind;
 	private final String name;
 	private final boolean editing;
 	private final List<Room.Part> parts = new ArrayList<>();
@@ -47,6 +65,12 @@ public class RoomSetupAction extends BaseAction
 	private Integer minY, maxY;
 	private boolean heightSet;
 	private boolean finished = false;
+
+	/** Whether a room or an extraction point is being drawn. */
+	public Kind getKind()
+	{
+		return kind;
+	}
 
 	/** The name of the room being drawn or changed. */
 	public String getRoomName()
@@ -63,7 +87,14 @@ public class RoomSetupAction extends BaseAction
 	/** Changes an existing room: its parts are loaded, and saved again on "done". */
 	public RoomSetupAction(Player player, Game game, String name, Room existing)
 	{
+		this(player, game, name, existing, Kind.ROOM);
+	}
+
+	/** Draws (existing null) or changes a room or an extraction point. */
+	public RoomSetupAction(Player player, Game game, String name, Room existing, Kind kind)
+	{
 		super(player, game);
+		this.kind = kind;
 		this.name = name;
 		this.editing = existing != null;
 		if(existing != null)
@@ -71,7 +102,7 @@ public class RoomSetupAction extends BaseAction
 		if(!player.getInventory().contains(Material.WOODEN_SWORD))
 			player.getInventory().addItem(new ItemStack(Material.WOODEN_SWORD));
 
-		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "" + Colors.STRIKETHROUGH + "-----" + Colors.RED + (editing ? "Editing room " : "Room ") + name + Colors.DARK_GREEN + "" + Colors.STRIKETHROUGH + "-----");
+		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "" + Colors.STRIKETHROUGH + "-----" + Colors.RED + (editing ? "Editing " + kind.noun + " " : kind.title + " ") + name + Colors.DARK_GREEN + "" + Colors.STRIKETHROUGH + "-----");
 		if(editing)
 		{
 			listParts();
@@ -79,7 +110,7 @@ public class RoomSetupAction extends BaseAction
 					+ Colors.RED + "expand|contract <blocks> up|down [n|all]" + Colors.GRAY + " to change the height, or click corners to add a new part.");
 		}
 		else
-			CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "With the wooden sword, " + Colors.RED + "left-click" + Colors.GRAY + " the floor at each corner of the room, in order around it. "
+			CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "With the wooden sword, " + Colors.RED + "left-click" + Colors.GRAY + " the floor at each corner of the " + kind.noun + ", in order around it. "
 					+ Colors.RED + "Right-click" + Colors.GRAY + " a corner to take it out (anywhere else: the last one). Click a block right above the last corner to set the ceiling.");
 		CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "Also: " + Colors.RED + "we" + Colors.GRAY + " (your //sel poly or box), " + Colors.RED + "part" + Colors.GRAY + " (another shape), "
 				+ Colors.RED + "parts" + Colors.GRAY + ", " + Colors.RED + "y <min> <max>" + Colors.GRAY + ", " + Colors.RED + "expand|contract <blocks> up|down" + Colors.GRAY + ", "
@@ -91,7 +122,7 @@ public class RoomSetupAction extends BaseAction
 	public void cancelAction()
 	{
 		finished = true;
-		CommandUtil.sendMessageToPlayer(player, Colors.RED + (editing ? "Room edit canceled, room " + name + " unchanged." : "Room setup canceled."));
+		CommandUtil.sendMessageToPlayer(player, Colors.RED + (editing ? kind.title + " edit canceled, " + name + " unchanged." : kind.title + " setup canceled."));
 	}
 
 	@Override
@@ -245,10 +276,21 @@ public class RoomSetupAction extends BaseAction
 					return;
 				if(parts.isEmpty())
 				{
-					CommandUtil.sendMessageToPlayer(player, Colors.RED + (editing ? "The room has no parts left. Add one, or remove the room with /z roomremove " + name + "." : "Set the room's corners first (or type we)."));
+					CommandUtil.sendMessageToPlayer(player, Colors.RED + (editing ? "No parts left. Add one, or remove the " + kind.noun + " with /z " + kind.removeCommand + " " + name + "." : "Set the " + kind.noun + "'s corners first (or type we)."));
 					return;
 				}
 				Room room = new Room(name, parts);
+				if(kind == Kind.EXTRACTION)
+				{
+					boolean was = game.extractionManager.getPoint(name) != null;
+					game.extractionManager.setPoint(room);
+					GameManager.INSTANCE.saveAllGames();
+					finished = true;
+					CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Extraction point " + name + (was ? " updated" : " saved") + " (" + parts.size() + " part"
+							+ (parts.size() == 1 ? "" : "s") + "). " + Colors.GRAY + "It lights up in extraction rounds. See /z extracts.");
+					COMZombies.scheduleTask(1, () -> COMZombies.getPlugin().activeActions.remove(player));
+					return;
+				}
 				boolean replaced = game.roomManager.getRoom(name) != null;
 				game.roomManager.setRoom(room);
 				GameManager.INSTANCE.saveAllGames();
@@ -425,7 +467,7 @@ public class RoomSetupAction extends BaseAction
 		}
 		if(corners.size() == 1)
 		{
-			CommandUtil.sendMessageToPlayer(player, Colors.RED + "One corner is not a room: click at least one more (two make a box).");
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "One corner is not enough: click at least one more (two make a box).");
 			return false;
 		}
 		int top = effectiveMaxY();
@@ -544,15 +586,6 @@ public class RoomSetupAction extends BaseAction
 	/** Outlines a part: its corners (orange), its outline at the floor and at the ceiling, and a post at each corner. */
 	public static void drawPart(Player player, World world, Room.Part p, Color color)
 	{
-		double floor = p.minY + 0.05, ceiling = p.maxY + 1;
-		int n = p.corners();
-		for(int i = 0; i < n; i++)
-		{
-			int j = (i + 1) % n;
-			Highlight.box(player, new Location(world, p.x(i), p.minY, p.z(i)), CORNER, 1);
-			Highlight.line(player, centre(world, p.x(i), floor, p.z(i)), centre(world, p.x(j), floor, p.z(j)), color);
-			Highlight.line(player, centre(world, p.x(i), ceiling, p.z(i)), centre(world, p.x(j), ceiling, p.z(j)), color);
-			Highlight.line(player, centre(world, p.x(i), floor, p.z(i)), centre(world, p.x(i), ceiling, p.z(i)), color);
-		}
+		Highlight.outline(player, world, p, color, CORNER);
 	}
 }

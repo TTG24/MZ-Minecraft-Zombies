@@ -88,8 +88,77 @@ config:
     idleKillSeconds: 120
     # How far (in blocks) zombies and hellhounds will drop down a ledge while chasing (Minecraft's default is 3).
     zombieSafeFallDistance: 16
+    # Zombies duck to get through a broken window with something low in the way (a gap at least a block tall).
+    zombiesDuck: true
     # Zombies and hellhounds take fall damage.
     zombieFallDamage: false
+
+    # ---- Special zombies ----
+    # Mixed in with the ordinary zombies from a round on. Each kind: from fromRound, a zombie is that kind with a chance
+    # (in %) of chance + chancePerRound for every round after, at most maxChance; maxAlive = at most that many at once (0 = no limit).
+    #   screamer: screams when it sees a player, and the zombies within screamRange sprint for alertSeconds; spits at
+    #             players within spitRange (damage, and blurred vision for spitBlurSeconds). Never sprints.
+    #   giant:    drawn 1.2x as big, giantHealth times the health. Never sprints.
+    #   soldier:  armoured: body hits do soldierBodyArmor of their damage, headshots the full.
+    specialZombies:
+      enabled: true
+      soldier:
+        fromRound: 5
+        chance: 4
+        chancePerRound: 1.0
+        maxChance: 20
+        maxAlive: 0
+      screamer:
+        fromRound: 7
+        chance: 3
+        chancePerRound: 0.5
+        maxChance: 10
+        maxAlive: 2
+      giant:
+        fromRound: 10
+        chance: 2
+        chancePerRound: 0.5
+        maxChance: 8
+        maxAlive: 3
+      giantHealth: 1.5
+      soldierBodyArmor: 0.5
+      screamRange: 16
+      screamCooldownSeconds: 20
+      alertSeconds: 15
+      spitRange: 5
+      spitCooldownSeconds: 4
+      spitBlurSeconds: 5
+
+    # ---- Extraction ----
+    # A way out of a match with bonus money, in arenas with extraction points (/z extractadd). In an extraction round the
+    # points light up for the first windowSeconds; a player in one presses the interact key, and more than half of the
+    # players alive have to agree within voteSeconds (alone it starts at once). Then, within timeSeconds, they have to kill
+    # the zombies asked for and be in the point: otherwise they die. After succeeding they have acceptSeconds to press the
+    # key in the point, leaving the match with the bonus.
+    extraction:
+      enabled: true
+      # The first extraction round, and how many rounds apart the next ones are (0 = only the first).
+      firstRound: 5
+      everyRounds: 5
+      windowSeconds: 60
+      voteSeconds: 15
+      timeSeconds: 120
+      # Zombies to kill: kills with one player, plus killsPerExtraPlayer for every other one.
+      kills: 20
+      killsPerExtraPlayer: 10
+      # Seconds between zombie spawns during the extraction with one player (a quarter faster for every other one).
+      spawnSeconds: 2.0
+      # Health of those zombies, as a share of the round's (at most 1).
+      zombieHealth: 0.8
+      acceptSeconds: 15
+      # Seconds a player who extracted watches the arena, with the leaderboard, before going home (0 = at once). The
+      # success music is 13 seconds long.
+      leaveSeconds: 13
+      # Server money for extracting: bonusMoney plus bonusMoneyPerRound for every round reached.
+      bonusMoney: 50
+      bonusMoneyPerRound: 10
+      # Volume of the extraction music from the server resource pack (mz:extract_music, mz:extract_success). 0 = off.
+      musicVolume: 1.0
 
     # ---- Barriers ----
     # How far (in blocks) a new zombie looks for a barrier to break. It goes to the nearest one in range and breaks it
@@ -136,7 +205,7 @@ config:
     # true = every mystery box location is active at once. false = one box at a time, moving around.
     MultipleMysteryBoxes: false
     # Height in blocks of the light beam above the active mystery box. 0 = no beam.
-    boxBeaconHeight: 40
+    boxBeaconHeight: 150
     # Perk machine signs disappear once set up (perks are still bought with the interact key). /z perksigns <arena>
     # show|hide puts them back or removes them; other signs: /z signs.
     hidePerkSigns: true
@@ -290,6 +359,15 @@ config:
         use: '&aPress {key} to teleport to {destination} &7- {price} points'
         no_funds: '&cNeed {missing} more points &7- {price} points'
         no_power: '&cRequires power'
+    # Extraction (see gameSettings.extraction). {votes} / {needed} = players agreeing, {bonus} = the money.
+    extraction:
+      tooltip:
+        start: '&6Press {key} to start extraction &7- if it fails, you die'
+        vote: '&6Press {key} to agree to extract ({votes}/{needed}) &7- if it fails, you die'
+        voted: '&7Waiting for the others to agree ({votes}/{needed})'
+        go: '&aGet to the extraction point!'
+        accept: '&aPress {key} to extract &7- &6Ƶ{bonus} &7bonus'
+        return: '&eGo back to the extraction point to leave'
     pack_a_punch:
       enabled: true
       radius: 1

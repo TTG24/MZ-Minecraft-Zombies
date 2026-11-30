@@ -316,6 +316,22 @@ public class CommandManager implements TabExecutor
 		commandList.put("roomrename", commandList.get("renameroom"));
 		commandList.put("rn", commandList.get("renameroom"));
 
+		// Extraction points: where a match can be left with bonus money in extraction rounds
+		// Perm
+		// - zombies.editarena
+		commandList.put("extractadd", new ExtractCommand(COMZPermission.EDIT_ARENA, ExtractCommand.Mode.ADD));
+		commandList.put("addextract", commandList.get("extractadd"));
+		commandList.put("exa", commandList.get("extractadd"));
+		commandList.put("editextract", new ExtractCommand(COMZPermission.EDIT_ARENA, ExtractCommand.Mode.EDIT));
+		commandList.put("extractedit", commandList.get("editextract"));
+		commandList.put("exe", commandList.get("editextract"));
+		commandList.put("extractremove", new ExtractCommand(COMZPermission.EDIT_ARENA, ExtractCommand.Mode.REMOVE));
+		commandList.put("removeextract", commandList.get("extractremove"));
+		commandList.put("exr", commandList.get("extractremove"));
+		commandList.put("extracts", new ExtractCommand(COMZPermission.EDIT_ARENA, ExtractCommand.Mode.SHOW));
+		commandList.put("showextracts", commandList.get("extracts"));
+		commandList.put("exs", commandList.get("extracts"));
+
 		// Lists and highlights the spawns a door unlocks:
 		// Perm
 		// - zombies.editzspawns
@@ -362,7 +378,8 @@ public class CommandManager implements TabExecutor
 			"mysterybox", "mb", "showmysterybox", "showmysteryboxes", "smb", "doorspawns", "barriers", "showbarriers", "sb", "disablepower", "dp", "setregion", "region", "info", "information",
 			"d", "disable", "e", "enable", "enablearena",
 			"linkadd", "addlink", "mainlink", "linkremove", "removelink", "links", "showlinks", "linkdest", "perksigns", "ps", "signs",
-			"roomadd", "addroom", "ar", "editroom", "roomedit", "er", "roomremove", "removeroom", "rr", "rooms", "showrooms", "sr", "roomspawns", "rs", "renameroom", "roomrename", "rn");
+			"roomadd", "addroom", "ar", "editroom", "roomedit", "er", "roomremove", "removeroom", "rr", "rooms", "showrooms", "sr", "roomspawns", "rs", "renameroom", "roomrename", "rn",
+			"extractadd", "addextract", "exa", "editextract", "extractedit", "exe", "extractremove", "removeextract", "exr", "extracts", "showextracts", "exs");
 
 	/**
 	 * When the arena name is left out of a setup command, puts in the arena the player is standing in (its WorldGuard

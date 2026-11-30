@@ -138,6 +138,7 @@ public class COMZombies extends JavaPlugin
 		com.theprogrammingturkey.comz.game.ArenaWeather.start(this);
 		com.theprogrammingturkey.comz.game.ZombieSounds.start(this);
 		com.theprogrammingturkey.comz.game.BoxEffects.start(this);
+		com.theprogrammingturkey.comz.game.SpecialZombies.start(this);
 		com.theprogrammingturkey.comz.game.TeleporterLinks.start(this);
 		com.theprogrammingturkey.comz.game.ZombieBrain.start(this);
 		getServer().getMessenger().registerOutgoingPluginChannel(this, com.theprogrammingturkey.comz.util.BloodMessages.CHANNEL);

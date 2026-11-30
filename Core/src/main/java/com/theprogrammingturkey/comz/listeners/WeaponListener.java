@@ -396,10 +396,14 @@ public class WeaponListener implements Listener
 										pl.playSound(pl.getLocation(), Sound.BLOCK_LAVA_POP, 1.0F, 0.0F);
 
 									boolean headshot = false;
-									double zombieHitLocY = toDamageIntesect.intersection.getY() - entToDamage.getLocation().getY();
+									// (measured on the body as drawn: a giant's is bigger)
+									double drawn = com.theprogrammingturkey.comz.game.SpecialZombies.size(entToDamage);
+									double zombieHitLocY = (toDamageIntesect.intersection.getY() - entToDamage.getLocation().getY()) / drawn;
 									double eyeHeight = ((Mob) entToDamage).getEyeHeight();
 									boolean crawler = com.theprogrammingturkey.comz.game.Crawlers.isCrawler(mob);
 									if(crawler ? com.theprogrammingturkey.comz.game.Crawlers.isHeadshot(mob, toDamageIntesect.intersection)
+											: com.theprogrammingturkey.comz.game.ZombieDuck.isDucking(mob)
+											? com.theprogrammingturkey.comz.game.ZombieDuck.isHeadshot(mob, toDamageIntesect.intersection)
 											: zombieHitLocY > eyeHeight - (entToDamage.getHeight() - eyeHeight))
 									{
 										headshot = true;
@@ -458,7 +462,10 @@ public class WeaponListener implements Listener
 			float damage = type.damage;
 			boolean headshot = com.theprogrammingturkey.comz.game.Crawlers.isCrawler(mob)
 					? com.theprogrammingturkey.comz.game.Crawlers.isHeadshot(mob, first.intersection)
-					: first.intersection.getY() - mob.getLocation().getY() > mob.getEyeHeight() - (mob.getHeight() - mob.getEyeHeight());
+					: com.theprogrammingturkey.comz.game.ZombieDuck.isDucking(mob)
+					? com.theprogrammingturkey.comz.game.ZombieDuck.isHeadshot(mob, first.intersection)
+					: (first.intersection.getY() - mob.getLocation().getY()) / com.theprogrammingturkey.comz.game.SpecialZombies.size(mob)
+							> mob.getEyeHeight() - (mob.getHeight() - mob.getEyeHeight());
 			if(headshot)
 				damage *= 1.5f;
 			com.theprogrammingturkey.comz.util.BloodMessages.nextHit(first.intersection.clone(), unit.clone(),

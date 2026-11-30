@@ -1,0 +1,14 @@
+[
+  {"name": "extract_start", "seconds": 4.0, "takes": 5,
+   "prompt": "a military radio signal beep followed by a huge deep cinematic boom hit and a rising warning siren, extraction alarm, dramatic game sound effect, high quality",
+   "negative": "music, speech, voice, talking, low quality, muffled"},
+  {"name": "extract_music", "seconds": 46.0, "takes": 5,
+   "prompt": "low dark cinematic tension music, slow pulsing low strings, deep war drums like a heartbeat, ominous synth drone, suspenseful military film score, steady slow tempo, instrumental, high quality",
+   "negative": "vocals, singing, speech, voice, cheerful, pop, high pitched, low quality, lo-fi"},
+  {"name": "extract_success", "seconds": 14.0, "takes": 5,
+   "prompt": "triumphant cinematic orchestral theme, swelling brass and strings with big drums resolving to a hopeful final chord, heroic escape and victory, film score, instrumental, high quality",
+   "negative": "vocals, singing, speech, voice, cheerful pop, chiptune, low quality, lo-fi"},
+  {"name": "extract_fail", "seconds": 14.0, "takes": 5,
+   "prompt": "somber death theme, slow mournful low strings and cellos with one deep tolling bell, dark cinematic game over music, tragic, fading away, instrumental, high quality",
+   "negative": "vocals, singing, speech, voice, cheerful, drums, upbeat, low quality, lo-fi"}
+]

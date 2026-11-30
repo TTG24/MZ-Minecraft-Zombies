@@ -32,15 +32,26 @@ public class ZombieSpawner extends RoundSpawner
 		{
 			if(zomb.getEquipment() != null)
 				zomb.getEquipment().clear();
+			// (a special zombie's kind marker goes back on)
+			com.theprogrammingturkey.comz.game.SpecialZombies.mark(zomb);
 		});
 		zomb.setAdult();
 		setFallTolerance(zomb);
 
 		float strength = ((wave * 100f) + 50) / 50f;
+		// An extraction's extra zombies are a little weaker, to make up for their number
+		if(game.extractionManager.isFighting())
+			strength *= com.theprogrammingturkey.comz.game.managers.ExtractionManager.zombieHealth();
 		setMaxHealth(zomb, strength);
 		zomb.setHealth(strength);
 
-		if(game.getWave() > 4 && COMZombies.rand.nextInt(100) < 20 + (15 * (game.getWave() - 5)))
+		// Now and then (from a round on) a special one: a screamer, a giant or a soldier
+		String special = com.theprogrammingturkey.comz.game.SpecialZombies.roll(game, wave);
+		if(special != null)
+			com.theprogrammingturkey.comz.game.SpecialZombies.apply(zomb, special, strength);
+
+		if(game.getWave() > 4 && com.theprogrammingturkey.comz.game.SpecialZombies.maySprint(zomb)
+				&& COMZombies.rand.nextInt(100) < 20 + (15 * (game.getWave() - 5)))
 		{
 			setSpeed(zomb, 1.25f);
 			com.theprogrammingturkey.comz.game.ZombieSounds.markSprinter(zomb);

@@ -1,0 +1,8 @@
+[
+  {"name": "extract_music_strings", "seconds": 46.0, "takes": 5,
+   "prompt": "dark cinematic film score, low cello and double bass ostinato playing a tense minor melody, sustained brooding string chords, deep synth bass pulse, soft taiko drums, suspense, orchestral, 90 BPM, high quality",
+   "negative": "vocals, singing, speech, voice, drum solo, percussion only, cheerful, low quality, lo-fi"},
+  {"name": "extract_start_hit", "seconds": 4.0, "takes": 6,
+   "prompt": "huge cinematic braam, deep brass horn blast with a heavy sub bass impact and a metallic hit, movie trailer sound effect, ominous, high quality",
+   "negative": "music melody, speech, voice, white noise, hiss, high pitched, ringing, low quality"}
+]
