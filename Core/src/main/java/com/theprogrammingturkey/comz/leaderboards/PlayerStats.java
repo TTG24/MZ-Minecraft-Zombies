@@ -21,6 +21,7 @@ public class PlayerStats
 	private int gamesPlayed;
 	private int highestRound;
 	private int mostPoints;
+	private int extractions;
 
 	private PlayerStats(String playerUUID, JsonObject playerStats)
 	{
@@ -38,6 +39,7 @@ public class PlayerStats
 		this.gamesPlayed = CustomConfig.getInt(playerStats, "games_played", 0);
 		this.highestRound = CustomConfig.getInt(playerStats, "highest_round", 0);
 		this.mostPoints = CustomConfig.getInt(playerStats, "most_points", 0);
+		this.extractions = CustomConfig.getInt(playerStats, "extractions", 0);
 	}
 
 	public String getPlayerUUID()
@@ -61,6 +63,7 @@ public class PlayerStats
 			case GAMES_PLAYED -> gamesPlayed;
 			case HIGHEST_ROUND -> highestRound;
 			case MOST_POINTS -> mostPoints;
+			case EXTRACTIONS -> extractions;
 			default -> 0;
 		};
 	}
@@ -142,6 +145,17 @@ public class PlayerStats
 		Leaderboard.saveLeaderboard();
 	}
 
+	public int getExtractions()
+	{
+		return extractions;
+	}
+
+	public void incExtractions()
+	{
+		this.extractions++;
+		Leaderboard.saveLeaderboard();
+	}
+
 	public JsonObject save()
 	{
 		JsonObject playerStatsJson = new JsonObject();
@@ -152,6 +166,7 @@ public class PlayerStats
 		playerStatsJson.addProperty("games_played", gamesPlayed);
 		playerStatsJson.addProperty("highest_round", highestRound);
 		playerStatsJson.addProperty("most_points", mostPoints);
+		playerStatsJson.addProperty("extractions", extractions);
 
 		return playerStatsJson;
 	}

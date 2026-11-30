@@ -263,6 +263,7 @@ public class PlaceholderHook extends PlaceholderExpansion
 			case GAMES_PLAYED -> String.valueOf(stats.getGamesPlayed());
 			case HIGHEST_ROUND -> String.valueOf(stats.getHighestRound());
 			case MOST_POINTS -> String.valueOf(stats.getMostPoints());
+			case EXTRACTIONS -> String.valueOf(stats.getExtractions());
 			default -> "";
 		};
 	}
@@ -278,6 +279,7 @@ public class PlaceholderHook extends PlaceholderExpansion
 			case "gamesPlayed" -> { return StatsCategory.GAMES_PLAYED; }
 			case "highestRound" -> { return StatsCategory.HIGHEST_ROUND; }
 			case "mostPoints" -> { return StatsCategory.MOST_POINTS; }
+			case "extractions" -> { return StatsCategory.EXTRACTIONS; }
 			default -> { return StatsCategory.KILLS; }
 		}
 	}

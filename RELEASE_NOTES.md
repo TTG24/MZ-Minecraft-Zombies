@@ -1,3 +1,19 @@
+# MinecraftZombies 1.8.2
+
+Zombies no longer stall far from the players, and extractions are counted.
+
+## New since 1.8.0
+- **Extractions are counted** for each player: `/z leaderboard extractions` and the placeholder
+  `%comz_leaderboard_extractions%`. Counting starts with this version.
+
+## Fixed
+- **Zombies waiting at broken windows.** A zombie more than 32 blocks from every player could stand at a broken window
+  for around 15 seconds before going through, and past the simulation distance it stopped altogether: the server saves
+  work on far monsters. Zombies of a running match are now kept active wherever they are
+  (`config.gameSettings.keepZombiesActive`).
+- A zombie still on its way when its window broke now walks to the window before climbing in, instead of heading for the
+  inside from afar and sometimes losing its way.
+
 # MinecraftZombies 1.8.0
 
 Shoot and knife zombies exactly where they are drawn, and mark the walls. Goes with MZ-Movement 1.4.0,

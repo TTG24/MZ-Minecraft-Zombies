@@ -123,6 +123,17 @@ public final class ZombieBrain
 	private static void tick()
 	{
 		long tick = Bukkit.getCurrentTick();
+		// Zombies far from every player are kept running too (the server would barely update them)
+		if(tick % ZombieAwake.EVERY == 0)
+		{
+			List<Mob> live = new ArrayList<>();
+			for(Game game : GameManager.INSTANCE.getGames())
+				if(game.getStatus() == Game.GameStatus.INGAME)
+					for(Mob mob : game.spawnManager.getEntities())
+						if(mob.isValid())
+							live.add(mob);
+			ZombieAwake.keep(live);
+		}
 		for(Game game : GameManager.INSTANCE.getGames())
 		{
 			if(game.getStatus() != Game.GameStatus.INGAME)

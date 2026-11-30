@@ -9,4 +9,5 @@ public enum StatsCategory
 	GAMES_PLAYED,
 	HIGHEST_ROUND,
 	MOST_POINTS,
+	EXTRACTIONS,
 }

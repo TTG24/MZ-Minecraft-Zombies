@@ -644,14 +644,18 @@ public class Barrier
 	/** How near its spot (blocks) a zombie has to come to take its place in the line there. */
 	private static final double ARRIVED = 2.5;
 
+	/** How near the window (blocks) a zombie has to be before it heads through a broken one. */
+	private static final double CLIMB_FROM = 3.0;
+
 	/**
-	 * Where the zombie is walking to at this window. Broken, with its zombie side known: through it, to the inside cell
-	 * nearest it (once past the middle of the wall it is released to hunt). Otherwise its spot beside the window on its
-	 * own side, and its place in the line there.
+	 * Where the zombie is walking to at this window. Broken, with its zombie side known, and the zombie at it: through it,
+	 * to the inside cell nearest it (once past the middle of the wall it is released to hunt). Otherwise its spot beside
+	 * the window on its own side, and its place in the line there. (One still on its way when the window broke walks to the
+	 * window first: heading for the inside from afar, a zombie whose route didn't lead through the window was lost.)
 	 */
 	public Location approachFor(Mob mob)
 	{
-		if(zombieSide != null && stage >= 5)
+		if(zombieSide != null && stage >= 5 && isNear(mob, CLIMB_FROM))
 		{
 			Location in = climbTarget(mob);
 			if(in != null)

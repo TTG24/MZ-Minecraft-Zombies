@@ -1014,6 +1014,7 @@ public class Game
 		PointManager.INSTANCE.playerLeaveGame(player);
 		gamePlayers.remove(player);
 		leftAt.remove(player.getUniqueId());
+		com.theprogrammingturkey.comz.leaderboards.Leaderboard.getPlayerStatFromPlayer(player).incExtractions();
 		COMZombies.getPlugin().vault.addMoney(player, bonus);
 		if(stayTicks <= 0)
 			resetPlayer(player);

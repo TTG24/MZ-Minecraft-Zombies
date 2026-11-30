@@ -90,6 +90,9 @@ config:
     zombieSafeFallDistance: 16
     # Zombies crouch to get through a broken window with something low in the way (a gap at least a block tall).
     zombiesDuck: true
+    # Keep a match's zombies running wherever the players are. Without it, ones far from every player (past spigot.yml's
+    # entity-activation-range) stall at windows, and past the simulation distance they stop.
+    keepZombiesActive: true
     # Zombies and hellhounds take fall damage.
     zombieFallDamage: false
 
