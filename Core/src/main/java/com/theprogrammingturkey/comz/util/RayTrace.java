@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.util.Vector;
@@ -78,6 +79,21 @@ public class RayTrace
 	 */
 	public double blockStop(World world, double blocksAway, Game game)
 	{
+		BlockHit hit = blockHit(world, blocksAway, game, false);
+		return hit == null ? blocksAway : hit.distance;
+	}
+
+	/** Where a ray touched a block: how far along, which block, and the side of it that was hit. */
+	public record BlockHit(double distance, Block block, BlockFace face)
+	{
+	}
+
+	/**
+	 * The first block the ray touches within blocksAway (see {@link #blockStop}), or null. The knife is stopped by the
+	 * barrier blocks and the arena's boards too, as a hand would be (as Minecraft stops a click).
+	 */
+	public BlockHit blockHit(World world, double blocksAway, Game game, boolean knife)
+	{
 		Vector dir = direction.clone().normalize();
 		java.util.Set<Long> seen = new java.util.HashSet<>();
 		// Small steps just to find the cells along the ray; the hit inside each cell is exact
@@ -88,22 +104,54 @@ public class RayTrace
 			if(!seen.add(((long) (bx & 0x3FFFFFF) << 38) | ((long) (bz & 0x3FFFFFF) << 12) | (by & 0xFFF)))
 				continue;
 			if(!world.isChunkLoaded(bx >> 4, bz >> 4))
-				return Math.min(d, blocksAway);
+				return null;
 			Block block = world.getBlockAt(bx, by, bz);
-			if(block.isPassable() || block.getType() == Material.BARRIER || game.barrierManager.getBarrier(block.getLocation()) != null)
+			if(block.isPassable() || !knife && (block.getType() == Material.BARRIER
+					|| game.barrierManager.getBarrier(block.getLocation()) != null))
 				continue;
 			double best = Double.MAX_VALUE;
+			BlockFace face = null;
 			for(org.bukkit.util.BoundingBox box : block.getCollisionShape().getBoundingBoxes())
 			{
-				double t = enter(dir, bx + box.getMinX(), by + box.getMinY(), bz + box.getMinZ(),
-						bx + box.getMaxX(), by + Math.min(1.0, box.getMaxY()), bz + box.getMaxZ());
+				double[] lo = {bx + box.getMinX(), by + box.getMinY(), bz + box.getMinZ()};
+				double[] hi = {bx + box.getMaxX(), by + Math.min(1.0, box.getMaxY()), bz + box.getMaxZ()};
+				double t = enter(dir, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]);
 				if(t >= 0 && t < best)
+				{
 					best = t;
+					face = side(dir, t, lo, hi);
+				}
 			}
 			if(best <= blocksAway)
-				return best;
+				return new BlockHit(best, block, face);
 		}
-		return blocksAway;
+		return null;
+	}
+
+	/** Which side of the box the ray came in by, t along it. */
+	private BlockFace side(Vector dir, double t, double[] lo, double[] hi)
+	{
+		double[] o = {origin.getX(), origin.getY(), origin.getZ()}, v = {dir.getX(), dir.getY(), dir.getZ()};
+		int axis = 1;
+		double nearest = Double.MAX_VALUE;
+		for(int i = 0; i < 3; i++)
+		{
+			if(Math.abs(v[i]) < 1.0E-9)
+				continue;
+			double off = Math.abs(o[i] + v[i] * t - (v[i] > 0 ? lo[i] : hi[i]));
+			if(off < nearest)
+			{
+				nearest = off;
+				axis = i;
+			}
+		}
+		boolean positive = v[axis] <= 0; // it came in from the far side of that axis
+		return switch(axis)
+		{
+			case 0 -> positive ? BlockFace.EAST : BlockFace.WEST;
+			case 1 -> positive ? BlockFace.UP : BlockFace.DOWN;
+			default -> positive ? BlockFace.SOUTH : BlockFace.NORTH;
+		};
 	}
 
 	/** Where along the ray (from the origin, unit direction) it enters the box; -1 if it misses. */

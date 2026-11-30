@@ -88,7 +88,7 @@ config:
     idleKillSeconds: 120
     # How far (in blocks) zombies and hellhounds will drop down a ledge while chasing (Minecraft's default is 3).
     zombieSafeFallDistance: 16
-    # Zombies duck to get through a broken window with something low in the way (a gap at least a block tall).
+    # Zombies crouch to get through a broken window with something low in the way (a gap at least a block tall).
     zombiesDuck: true
     # Zombies and hellhounds take fall damage.
     zombieFallDamage: false
@@ -180,7 +180,7 @@ config:
       repairLoopVolume: 0.8
 
     # ---- Weapons, power-ups and the mystery box ----
-    # Knife reach in blocks (at most 6, the vanilla reach).
+    # Knife reach in blocks, from the eyes to the spot cut on the zombie.
     MeleeRange: 2
     # Seconds a gun takes to reload.
     reloadTime: 3

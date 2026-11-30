@@ -220,6 +220,7 @@ public class COMZombies extends JavaPlugin
 		// DiveListener is still constructed because WeaponListener / CrouchCommand reference it.
 		DiveListener dive = new DiveListener();
 		m.registerEvents(new WeaponListener(dive), this);
+		m.registerEvents(new com.theprogrammingturkey.comz.listeners.KnifeListener(), this);
 		com.theprogrammingturkey.comz.game.features.ZombieShock.register(this);
 		m.registerEvents(new com.theprogrammingturkey.comz.game.features.PerkDrink(), this);
 		// R-to-reload: the Tactical Movement client mod sends this empty plugin message when R is pressed.
@@ -235,6 +236,8 @@ public class COMZombies extends JavaPlugin
 		getServer().getMessenger().registerIncomingPluginChannel(this, "tacticalmovement:aim",
 			(channel, player, message) -> WeaponListener.onAim(player, message));
 		com.theprogrammingturkey.comz.game.Crawlers.register(this);
+		com.theprogrammingturkey.comz.hit.HitResolver.register(this);
+		com.theprogrammingturkey.comz.util.ImpactMessages.register(this);
 		com.theprogrammingturkey.comz.util.GunAnimMessages.register(this);
 		com.theprogrammingturkey.comz.util.Backups.start();
 	}

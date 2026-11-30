@@ -3,6 +3,7 @@ package com.theprogrammingturkey.comz.game.features;
 import com.theprogrammingturkey.comz.COMZombies;
 import com.theprogrammingturkey.comz.game.Game;
 import com.theprogrammingturkey.comz.game.weapons.BaseGun;
+import com.theprogrammingturkey.comz.hit.HitResolver;
 import com.theprogrammingturkey.comz.util.GunAnimMessages;
 import com.theprogrammingturkey.comz.util.RayTrace;
 import org.bukkit.Location;
@@ -14,7 +15,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,37 +36,29 @@ public final class ChainLightning
 	public static void fire(Player player, Game game, BaseGun gun, Location origin)
 	{
 		World world = player.getWorld();
-		Vector dir = origin.getDirection();
+		Vector dir = origin.getDirection().normalize();
 		RayTrace ray = new RayTrace(origin.toVector(), dir);
-		List<RayTrace.RayEntityIntersection> hits = ray.getZombieIntersects(world, game.spawnManager.getEntities(), gun.distance, game);
-		if(hits.isEmpty())
+		double reach = ray.blockStop(world, gun.distance, game);
+		long match = game.getMatchGeneration();
+		HitResolver.resolve(player, game, java.util.List.of(new HitResolver.Ray(origin.toVector(), dir, reach)), met ->
 		{
-			// nothing in its path: it strikes whatever it reaches (the wall as a shot sees it: through barrier blocks and
-			// BlockBlocker's barriers)
-			Vector end = ray.stopPosition();
-			GunAnimMessages.arc(player, origin.toVector(), end, gun.particleColor, true);
-			world.spawnParticle(Particle.ELECTRIC_SPARK, end.getX(), end.getY(), end.getZ(), 20, 0.2, 0.2, 0.2, 0.3);
-			return;
-		}
-		Mob first = null;
-		double best = Double.MAX_VALUE;
-		for(RayTrace.RayEntityIntersection hit : hits)
-		{
-			double d = hit.hitEnt.getLocation().distanceSquared(origin);
-			if(hit.hitEnt instanceof Mob m && d < best)
+			Mob first = met.get(0).stream().map(HitResolver.Hit::mob).filter(m -> m.isValid() && !m.isDead()).findFirst().orElse(null);
+			if(first == null)
 			{
-				best = d;
-				first = m;
+				// nothing in its path: it strikes whatever it reaches (the wall as a shot sees it: through barrier blocks and
+				// BlockBlocker's barriers)
+				Vector end = origin.toVector().add(dir.clone().multiply(reach));
+				GunAnimMessages.arc(player, origin.toVector(), end, gun.particleColor, true);
+				world.spawnParticle(Particle.ELECTRIC_SPARK, end.getX(), end.getY(), end.getZ(), 20, 0.2, 0.2, 0.2, 0.3);
+				return;
 			}
-		}
-		if(first == null)
-			return;
-		GunAnimMessages.arc(player, origin.toVector(), centre(first), gun.particleColor, true);
-		Set<UUID> struck = new HashSet<>();
-		struck.add(first.getUniqueId());
-		Vector at = centre(first);
-		strike(player, game, gun, first);
-		jump(player, game, gun, at, struck, Math.max(0, gun.chain - 1), game.getMatchGeneration());
+			GunAnimMessages.arc(player, origin.toVector(), centre(first), gun.particleColor, true);
+			Set<UUID> struck = new HashSet<>();
+			struck.add(first.getUniqueId());
+			Vector at = centre(first);
+			strike(player, game, gun, first);
+			jump(player, game, gun, at, struck, Math.max(0, gun.chain - 1), match);
+		});
 	}
 
 	/** The next jump: from `from` (where the last zombie was) to the nearest one it can see. */

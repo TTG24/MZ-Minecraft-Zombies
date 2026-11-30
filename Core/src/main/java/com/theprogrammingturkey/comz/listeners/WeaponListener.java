@@ -7,7 +7,9 @@ import com.theprogrammingturkey.comz.game.GameManager;
 import com.theprogrammingturkey.comz.game.managers.PlayerWeaponManager;
 import com.theprogrammingturkey.comz.game.weapons.GunInstance;
 import com.theprogrammingturkey.comz.game.weapons.WeaponType;
+import com.theprogrammingturkey.comz.hit.HitResolver;
 import com.theprogrammingturkey.comz.util.BlockUtils;
+import com.theprogrammingturkey.comz.util.ImpactMessages;
 import com.theprogrammingturkey.comz.util.RayTrace;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -322,102 +324,36 @@ public class WeaponListener implements Listener
 						if(gun.getType().getWeaponType() == WeaponType.SHOTGUNS)
 							shots = 7;
 
+						// Each shot (or pellet): where it goes and the wall that would stop it; then what it meets on the way
+						com.theprogrammingturkey.comz.game.weapons.BaseGun type = gun.getType();
+						List<HitResolver.Ray> rays = new ArrayList<>(shots);
+						List<RayTrace.BlockHit> walls = new ArrayList<>(shots);
 						for(int shot = 0; shot < shots; shot++)
 						{
 							Location shotOrigin = dive.getWeaponOrigin(player);
-							Vector dirVec = hipFire(player, gun.getType(), shotOrigin.getDirection());
+							Vector dirVec = hipFire(player, type, shotOrigin.getDirection());
 
 							if(shots > 1)
 								dirVec.add(new Vector(COMZombies.rand.nextDouble(0.5) - 0.25, COMZombies.rand.nextDouble(0.5) - 0.25, COMZombies.rand.nextDouble(0.5) - 0.25));
+							dirVec.normalize();
 
-							RayTrace rayTrace = new RayTrace(shotOrigin.toVector(), dirVec);
-							double distance = gun.getType().distance;
-							List<RayTrace.RayEntityIntersection> hitEnts = rayTrace.getZombieIntersects(player.getWorld(), game.spawnManager.getEntities(), distance, game);
-							if(gun.getType().splashRadius > 0)
+							RayTrace.BlockHit wall = new RayTrace(shotOrigin.toVector(), dirVec)
+									.blockHit(player.getWorld(), type.distance, game, false);
+							walls.add(wall);
+							rays.add(new HitResolver.Ray(shotOrigin.toVector(), dirVec, wall == null ? type.distance : wall.distance()));
+						}
+						float damage = (float) type.damage / shots;
+						HitResolver.resolve(player, game, rays, met ->
+						{
+							for(int i = 0; i < rays.size(); i++)
 							{
 								// the Ray Gun: stops at what it hits and splashes round it
-								splashShot(player, game, gun.getType(), shotOrigin, dirVec, hitEnts);
-								continue;
+								if(type.splashRadius > 0)
+									splashShot(player, game, type, rays.get(i), walls.get(i), met.get(i));
+								else
+									bulletShot(player, game, type, damage, rays.get(i), walls.get(i), met.get(i));
 							}
-
-							if(hitEnts.isEmpty())
-							{
-								// to where it stopped: the block it hit, not on through it
-								com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, shotOrigin.toVector(), rayTrace.stopPosition(),
-										gun.getType().particleColor);
-								continue;
-							}
-
-							List<RayTrace.RayEntityIntersection> toDamage = new ArrayList<>();
-							double dist = distance;
-
-							if(gun.getType().multiHit)
-							{
-								toDamage.addAll(hitEnts);
-							}
-							else
-							{
-								RayTrace.RayEntityIntersection closest = hitEnts.get(0);
-								dist = player.getLocation().distance(closest.hitEnt.getLocation());
-								for(RayTrace.RayEntityIntersection ent : hitEnts)
-								{
-									double dist2 = ent.hitEnt.getLocation().distance(player.getLocation());
-									if(dist2 < dist)
-									{
-										closest = ent;
-										dist = dist2;
-									}
-								}
-								toDamage.add(closest);
-							}
-
-
-							// to the zombie it hit; a shot through several, to where it stopped (the client draws it to this point as it is)
-							com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, shotOrigin.toVector(),
-									gun.getType().multiHit ? rayTrace.stopPosition() : toDamage.get(0).intersection.clone(), gun.getType().particleColor);
-
-							float damage = (float) gun.getType().damage / shots;
-
-							for(RayTrace.RayEntityIntersection toDamageIntesect : toDamage)
-							{
-								Entity entToDamage = toDamageIntesect.hitEnt;
-								if(entToDamage instanceof Mob)
-								{
-									Mob mob = (Mob) entToDamage;
-									if(gun.getType().getName().equalsIgnoreCase("Zombie BFF"))
-									{
-										for(int i = 0; i < 30; i++)
-										{
-											Location loc = mob.getLocation();
-											player.getWorld().spawnParticle(Particle.HEART, loc.getX(), loc.getY(), loc.getZ(), 1, COMZombies.rand.nextFloat(), COMZombies.rand.nextFloat(), COMZombies.rand.nextFloat(), 1);
-										}
-									}
-									for(Player pl : game.getPlayersInGame())
-										pl.playSound(pl.getLocation(), Sound.BLOCK_LAVA_POP, 1.0F, 0.0F);
-
-									boolean headshot = false;
-									// (measured on the body as drawn: a giant's is bigger)
-									double drawn = com.theprogrammingturkey.comz.game.SpecialZombies.size(entToDamage);
-									double zombieHitLocY = (toDamageIntesect.intersection.getY() - entToDamage.getLocation().getY()) / drawn;
-									double eyeHeight = ((Mob) entToDamage).getEyeHeight();
-									boolean crawler = com.theprogrammingturkey.comz.game.Crawlers.isCrawler(mob);
-									if(crawler ? com.theprogrammingturkey.comz.game.Crawlers.isHeadshot(mob, toDamageIntesect.intersection)
-											: com.theprogrammingturkey.comz.game.ZombieDuck.isDucking(mob)
-											? com.theprogrammingturkey.comz.game.ZombieDuck.isHeadshot(mob, toDamageIntesect.intersection)
-											: zombieHitLocY > eyeHeight - (entToDamage.getHeight() - eyeHeight))
-									{
-										headshot = true;
-										damage *= 1.5f;
-										for(int i = 0; i < 20; i++)
-											player.getWorld().spawnParticle(Particle.ENCHANTED_HIT, entToDamage.getLocation().getX(), entToDamage.getLocation().getY() + eyeHeight, entToDamage.getLocation().getZ(), 0, COMZombies.rand.nextDouble(2d) - 1d, COMZombies.rand.nextDouble(2d) - 1d, COMZombies.rand.nextDouble(2d) - 1d, 1);
-									}
-
-									com.theprogrammingturkey.comz.util.BloodMessages.nextHit(toDamageIntesect.intersection.clone(), dirVec.clone(),
-											headshot ? com.theprogrammingturkey.comz.util.BloodMessages.HEADSHOT : com.theprogrammingturkey.comz.util.BloodMessages.SHOT);
-									game.damageMob(mob, player, damage, headshot);
-								}
-							}
-						}
+						});
 					}
 				}
 			}
@@ -425,52 +361,97 @@ public class WeaponListener implements Listener
 		return fired;
 	}
 
+	/** A zombie met on the way that is still there to be hit (an earlier pellet may have killed it). */
+	private static boolean standing(HitResolver.Hit hit)
+	{
+		return hit.mob().isValid() && !hit.mob().isDead();
+	}
+
+	/** One bullet: the first zombie it met (all of them for a gun that shoots through), else the wall it ends at. */
+	private static void bulletShot(Player player, Game game, com.theprogrammingturkey.comz.game.weapons.BaseGun type, float baseDamage,
+			HitResolver.Ray ray, RayTrace.BlockHit wall, List<HitResolver.Hit> met)
+	{
+		List<HitResolver.Hit> toDamage = new ArrayList<>();
+		for(HitResolver.Hit hit : met)
+		{
+			if(!standing(hit))
+				continue;
+			toDamage.add(hit);
+			if(!type.multiHit)
+				break;
+		}
+		Vector end = ray.origin().clone().add(ray.dir().clone().multiply(ray.max()));
+		boolean reachedWall = wall != null && (toDamage.isEmpty() || type.multiHit);
+		// to the zombie it hit; a shot through several, or into none, to where it stopped
+		com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, ray.origin(),
+				toDamage.isEmpty() || type.multiHit ? end : toDamage.get(0).point().clone(), type.particleColor);
+		if(reachedWall)
+			ImpactMessages.send(wall.block(), end, wall.face(), ImpactMessages.BULLET, ray.dir());
+
+		for(HitResolver.Hit hit : toDamage)
+		{
+			Mob mob = hit.mob();
+			float damage = baseDamage;
+			if(type.getName().equalsIgnoreCase("Zombie BFF"))
+			{
+				for(int i = 0; i < 30; i++)
+				{
+					Location loc = mob.getLocation();
+					player.getWorld().spawnParticle(Particle.HEART, loc.getX(), loc.getY(), loc.getZ(), 1, COMZombies.rand.nextFloat(), COMZombies.rand.nextFloat(), COMZombies.rand.nextFloat(), 1);
+				}
+			}
+			for(Player pl : game.getPlayersInGame())
+				pl.playSound(pl.getLocation(), Sound.BLOCK_LAVA_POP, 1.0F, 0.0F);
+
+			boolean headshot = hit.headshot();
+			if(headshot)
+			{
+				damage *= 1.5f;
+				for(int i = 0; i < 20; i++)
+					player.getWorld().spawnParticle(Particle.ENCHANTED_HIT, hit.point().getX(), hit.point().getY(), hit.point().getZ(), 0, COMZombies.rand.nextDouble(2d) - 1d, COMZombies.rand.nextDouble(2d) - 1d, COMZombies.rand.nextDouble(2d) - 1d, 1);
+			}
+
+			com.theprogrammingturkey.comz.util.BloodMessages.nextHit(hit.point().clone(), ray.dir().clone(),
+					headshot ? com.theprogrammingturkey.comz.util.BloodMessages.HEADSHOT : com.theprogrammingturkey.comz.util.BloodMessages.SHOT);
+			game.damageMob(mob, player, damage, headshot);
+		}
+	}
+
 	/**
 	 * A splash gun's shot (the Ray Gun): it flies until the first zombie, wall or floor in its way, hits a zombie there
 	 * (a headshot counts), then hurts every zombie within splashRadius of where it landed: splashDamage at the middle, a
-	 * third of that at the edge. Never players (no self-damage). Drawn as the gun's bolt; a burst and a zap where it lands.
+	 * third of that at the edge. Those it hurts but doesn't kill may lose their legs and crawl, as after a grenade. Never
+	 * players (no self-damage). Drawn as the gun's bolt; a burst and a zap where it lands.
 	 */
-	private static void splashShot(Player player, Game game, com.theprogrammingturkey.comz.game.weapons.BaseGun type, Location origin, Vector dir,
-			List<RayTrace.RayEntityIntersection> hits)
+	private static void splashShot(Player player, Game game, com.theprogrammingturkey.comz.game.weapons.BaseGun type,
+			HitResolver.Ray ray, RayTrace.BlockHit wall, List<HitResolver.Hit> met)
 	{
 		org.bukkit.World world = player.getWorld();
-		Vector from = origin.toVector();
-		Vector unit = dir.clone().normalize();
-		// the first wall as a shot sees it (RayTrace.blockStop: real shapes, through barrier blocks and BlockBlocker's barriers)
-		double stop = new RayTrace(from, unit).blockStop(world, type.distance, game);
-		Vector wallAt = stop < type.distance ? from.clone().add(unit.clone().multiply(stop)) : null;
-		double wallDist = wallAt == null ? Double.MAX_VALUE : stop;
-		RayTrace.RayEntityIntersection first = null;
-		double best = Double.MAX_VALUE;
-		for(RayTrace.RayEntityIntersection hit : hits)
-		{
-			double d = hit.intersection.distance(from);
-			if(d < best && d <= wallDist && hit.hitEnt instanceof Mob)
-			{
-				best = d;
-				first = hit;
-			}
-		}
-		Vector impact = first != null ? first.intersection.clone() : wallAt;
+		Vector from = ray.origin();
+		Vector unit = ray.dir();
+		HitResolver.Hit first = met.stream().filter(WeaponListener::standing).findFirst().orElse(null);
+		Vector impact = first != null ? first.point().clone()
+				: wall != null ? from.clone().add(unit.clone().multiply(wall.distance())) : null;
 		com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, from, impact != null ? impact : from.clone().add(unit.clone().multiply(type.distance)),
 				type.particleColor, "ray".equals(type.tracer));
 		if(impact == null)
 			return; // into the open air: nothing to burst on
+		if(first == null)
+			ImpactMessages.send(wall.block(), impact, wall.face(), ImpactMessages.SCORCH, unit);
+		// how healthy everything was before, to tell how much of it the burst took
+		java.util.Map<Mob, Double> before = new java.util.HashMap<>();
+		for(Mob m : game.spawnManager.getEntities())
+			if(m != null && m.isValid() && !m.isDead())
+				before.put(m, m.getHealth());
 		if(first != null)
 		{
-			Mob mob = (Mob) first.hitEnt;
 			float damage = type.damage;
-			boolean headshot = com.theprogrammingturkey.comz.game.Crawlers.isCrawler(mob)
-					? com.theprogrammingturkey.comz.game.Crawlers.isHeadshot(mob, first.intersection)
-					: com.theprogrammingturkey.comz.game.ZombieDuck.isDucking(mob)
-					? com.theprogrammingturkey.comz.game.ZombieDuck.isHeadshot(mob, first.intersection)
-					: (first.intersection.getY() - mob.getLocation().getY()) / com.theprogrammingturkey.comz.game.SpecialZombies.size(mob)
-							> mob.getEyeHeight() - (mob.getHeight() - mob.getEyeHeight());
+			boolean headshot = first.headshot();
 			if(headshot)
 				damage *= 1.5f;
-			com.theprogrammingturkey.comz.util.BloodMessages.nextHit(first.intersection.clone(), unit.clone(),
+			com.theprogrammingturkey.comz.util.BloodMessages.nextHit(first.point().clone(), unit.clone(),
 					headshot ? com.theprogrammingturkey.comz.util.BloodMessages.HEADSHOT : com.theprogrammingturkey.comz.util.BloodMessages.SHOT);
-			game.damageMob(mob, player, damage, headshot);
+			game.damageMob(first.mob(), player, damage, headshot);
 		}
 		// the splash
 		Location at = impact.toLocation(world);
@@ -499,6 +480,10 @@ public class WeaponListener implements Listener
 				continue;
 			com.theprogrammingturkey.comz.util.BloodMessages.nextHit(null, null, com.theprogrammingturkey.comz.util.BloodMessages.OTHER);
 			game.damageMob(m, player, type.splashDamage * (float) (1 - (2.0 / 3.0) * (d / r)), false);
+			// Survived the burst: it may have lost its legs
+			double was = before.getOrDefault(m, 0.0);
+			if(m.isValid() && !m.isDead())
+				com.theprogrammingturkey.comz.game.Crawlers.afterBlast(m, was - m.getHealth(), was);
 		}
 	}
 

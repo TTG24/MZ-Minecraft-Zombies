@@ -1,3 +1,22 @@
+# MinecraftZombies 1.8.0
+
+Shoot and knife zombies exactly where they are drawn, and mark the walls. Goes with MZ-Movement 1.4.0,
+TacticalMovementPlugin 0.3.0 and the matching BetterModel zombie models.
+
+## New
+- **Hits follow the model.** Guns, the knife, the Ray Gun and the Wunderwaffe hit a zombie's head, body, arms and legs
+  as they are posed, not Minecraft's box: you can shoot an arm sticking out, and a shot past its side misses. With the
+  client mod your own screen decides (checked by the server); without it the server uses the posed model. Zombie size,
+  paths and behaviour are unchanged.
+- **Marks on blocks.** Players with the mod see bullet holes, knife cuts and the Ray Gun's scorch that suit the block.
+  Players without it see a puff of the block.
+- **Ray Gun crawlers.** A zombie that survives a Ray Gun burst may lose its legs, as after a grenade.
+
+## Changed
+- **Knife reach** (`MeleeRange`) is now measured from your eyes to the spot you cut.
+- **Ducking looks like a crouch.** A zombie getting through a low window stays on its feet, knees bent and hunched over,
+  where it used to flatten itself and scuttle on its hands. It still fits the same gaps.
+
 # MinecraftZombies 1.7.1
 
 Extraction (a way out of a match with bonus money), special zombies, and zombies that duck through low windows. Goes

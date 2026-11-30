@@ -22,15 +22,16 @@ import java.util.UUID;
 
 /**
  * Zombies duck to get through broken windows: where one climbing through would hit something with its head, but would fit
- * low down, its body shrinks to {@link #SCALE} (under a block tall) and it scuttles through, then stands up once there is
- * room. config.gameSettings.zombiesDuck turns it off.
+ * low down, its body shrinks to {@link #SCALE} (under a block tall) and it goes through crouched, then stands up once
+ * there is room. config.gameSettings.zombiesDuck turns it off.
  *
  * Only at a broken window, on purpose: allowed everywhere, it opens up gaps all over the maps (out of buildings, and under
  * the boards of windows that are still up). ZombiePathing plans for standing zombies only.
  *
  * How it looks: players with the client mod see its scale (exactly {@link #SCALE}, which the mod knows to mean ducking:
  * it draws it full size in the duck animation); for the rest, TacticalMovementPlugin reads the {@link #META} metadata.
- * Shots are checked against the crouched body as drawn, which is longer and wider than its real one.
+ * Drawn, it is hunched over on its feet, about a block and a half tall: taller than its real body, so that it looks like
+ * a crouch and not a crawl. Shots are checked against the body as drawn.
  */
 public final class ZombieDuck
 {
@@ -49,8 +50,12 @@ public final class ZombieDuck
 	/** It stands up once there has been room for this many ticks (so it doesn't bob up between two beams). */
 	private static final int CLEAR_TICKS = 6;
 
-	// The crouched body as drawn (blocks): back and forward along its facing, half its width, its top; the head is the front.
-	private static final double BACK = 0.45, FRONT = 0.82, BODY_HALF_WIDTH = 0.4, TOP = 1.02, HEAD_FROM = 0.42, HEAD_ABOVE = 0.32;
+	// The crouched zombie as drawn (blocks, along its facing). Its body: legs, hunched back and the arms held out in front.
+	private static final double BACK = 0.55, FRONT = 0.85, BODY_HALF_WIDTH = 0.57, BODY_TOP = 1.1;
+	// Its head, forward of the back and above the arms
+	private static final double HEAD_BACK = 0.05, HEAD_FRONT = 0.78, HEAD_HALF_WIDTH = 0.4, HEAD_BOTTOM = 0.8, TOP = 1.55;
+	// Of the head's box, what can only be head: well forward, or over the top of the back
+	private static final double FACE_FROM = 0.35, OVER_BACK = 1.04;
 
 	/** Ducking zombies: how many ticks in a row each has had room to stand. */
 	private static final Map<UUID, Integer> CLEAR = new HashMap<>();
@@ -174,13 +179,18 @@ public final class ZombieDuck
 	public static boolean contains(LivingEntity zombie, Vector point)
 	{
 		double[] l = local(zombie, point);
-		return l[0] >= -BACK && l[0] <= FRONT && Math.abs(l[1]) <= BODY_HALF_WIDTH && l[2] >= -0.05 && l[2] <= TOP;
+		return inHead(l) || l[0] >= -BACK && l[0] <= FRONT && Math.abs(l[1]) <= BODY_HALF_WIDTH && l[2] >= -0.05 && l[2] <= BODY_TOP;
+	}
+
+	private static boolean inHead(double[] l)
+	{
+		return l[0] >= -HEAD_BACK && l[0] <= HEAD_FRONT && Math.abs(l[1]) <= HEAD_HALF_WIDTH && l[2] >= HEAD_BOTTOM && l[2] <= TOP;
 	}
 
 	/** Is a hit at the point (inside its body) on the ducking zombie's head? */
 	public static boolean isHeadshot(LivingEntity zombie, Vector point)
 	{
 		double[] l = local(zombie, point);
-		return l[0] >= HEAD_FROM && l[2] >= HEAD_ABOVE;
+		return inHead(l) && (l[0] >= FACE_FROM || l[2] >= OVER_BACK);
 	}
 }
