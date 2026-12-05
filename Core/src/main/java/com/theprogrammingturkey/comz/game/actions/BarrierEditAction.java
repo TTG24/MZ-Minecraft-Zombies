@@ -169,7 +169,10 @@ public class BarrierEditAction extends BaseAction
 		}
 		else if(msg.equals("side auto"))
 		{
-			boolean ok = game.barrierManager.detectSides(false, barrier).isEmpty();
+			// (With no player spawn to start from nothing is checked: the side is then left as it was, so look at the side itself)
+			barrier.setZombieSide(null);
+			game.barrierManager.detectSides(false, barrier);
+			boolean ok = barrier.getZombieSide() != null;
 			CommandUtil.sendMessageToPlayer(player, ok ? Colors.DARK_GREEN + "Zombie side worked out from the map: " + sideName(barrier.getZombieSide()) + Colors.DARK_GREEN + "."
 					: Colors.RED + "Could not tell from the map which side zombies come from (players can reach both sides, or neither). Stand on the zombie side and type side.");
 			draw();

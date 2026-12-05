@@ -1,3 +1,16 @@
+# MinecraftZombies 1.8.5
+
+New barriers know which side the zombies come from as soon as they are made.
+
+## New since 1.8.4
+- **Zombie side set automatically.** `/z addbarrier` works out each barrier's zombie side from the map when it is saved
+  (the side players can't walk to), and shows it as purple tiles. Before, a new barrier had no side, so in an arena
+  whose other barriers had one, zombies ignored it until it was edited. If the map can't tell, or the side is wrong,
+  stand on the zombie side and type `side`; it applies to the barrier saved last.
+
+## Fixed
+- **`side auto` in barrier edit** said it had worked out the side when the arena had no player spawn to check from.
+
 # MinecraftZombies 1.8.4
 
 Zombie spawns can be placed with a click, and rounds no longer stick on a missing zombie.

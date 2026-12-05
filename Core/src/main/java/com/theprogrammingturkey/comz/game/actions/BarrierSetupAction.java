@@ -2,12 +2,15 @@ package com.theprogrammingturkey.comz.game.actions;
 
 import com.theprogrammingturkey.comz.COMZombies;
 import com.theprogrammingturkey.comz.game.Game;
+import com.theprogrammingturkey.comz.game.GameManager;
+import com.theprogrammingturkey.comz.game.ZombiePathing;
 import com.theprogrammingturkey.comz.game.features.Barrier;
 import com.theprogrammingturkey.comz.util.CommandUtil;
 import com.theprogrammingturkey.comz.util.Highlight;
 import com.theprogrammingturkey.comz.util.Colors;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -15,6 +18,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -23,6 +27,8 @@ import java.util.List;
  * go: "done" saves the barrier and starts the next one, "finish" (or "done" with nothing selected) ends it, "cancel" drops
  * only the barrier being selected. Otherwise the reward is asked for after each barrier and the setup ends with it.
  * The barrier being selected is outlined yellow, the ones saved in this session green.
+ * Each barrier gets its zombie side (the side zombies come from) worked out from the map as it is saved, shown as purple
+ * tiles. When the map can't tell, "side" (standing on the zombie side) sets it for the barrier saved last.
  */
 public class BarrierSetupAction extends BaseAction
 {
@@ -32,7 +38,7 @@ public class BarrierSetupAction extends BaseAction
 	/** Toggled by typing "tall": each click also takes the block above. */
 	private boolean tall = false;
 
-	/** 0 = selecting blocks, 2 = waiting for the reward to be typed, 3 = finished */
+	/** 0 = selecting blocks, 2 = waiting for the reward to be typed, 3 = finished, 4 = ending, waiting for the last barrier's side */
 	private int state = 0;
 
 	public BarrierSetupAction(Player player, Game game, Barrier barrier)
@@ -59,6 +65,8 @@ public class BarrierSetupAction extends BaseAction
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Type cancel to cancel this operation.");
 		}
 		CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "Type " + Colors.RED + "tall" + Colors.GRAY + " to toggle selecting the block above each clicked block too.");
+		CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "The side zombies come from is worked out from the map when a barrier is saved (purple tiles). If it's wrong or can't be told, stand on the zombie side and type "
+				+ Colors.RED + "side" + Colors.GRAY + " to set it for the barrier saved last.");
 	}
 
 	@Override
@@ -68,8 +76,11 @@ public class BarrierSetupAction extends BaseAction
 		game.resetSpawnLocationBlocks();
 		for(Barrier b : game.barrierManager.getBarriers())
 			b.repairFull();
-		if(batch && !saved.isEmpty())
-			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Barrier setup ended. " + Colors.GRAY + saved.size() + " barrier(s) saved this session are kept; the one being selected was dropped.");
+		if(!saved.isEmpty())
+		{
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Barrier setup ended. " + Colors.GRAY + saved.size() + " barrier(s) saved this session are kept" + (batch ? "; the one being selected was dropped." : "."));
+			warnNoSide();
+		}
 		else
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Barrier setup operation has been canceled!");
 	}
@@ -118,6 +129,21 @@ public class BarrierSetupAction extends BaseAction
 			return;
 		String msg = message.trim();
 
+		if((state == 0 || state == 4) && msg.equalsIgnoreCase("side"))
+		{
+			setSideByStanding();
+			return;
+		}
+
+		if(state == 4)
+		{
+			if(msg.equalsIgnoreCase("finish") || msg.equalsIgnoreCase("done") || msg.equalsIgnoreCase("skip"))
+				end(true);
+			else
+				CommandUtil.sendMessageToPlayer(player, Colors.RED + "Stand on the side zombies come from and type side, or type finish to leave it without one.");
+			return;
+		}
+
 		if(state == 0 && msg.equalsIgnoreCase("tall"))
 		{
 			tall = !tall;
@@ -130,7 +156,7 @@ public class BarrierSetupAction extends BaseAction
 		{
 			if(!barrier.getBlocks().isEmpty())
 				save(Barrier.configReward());
-			end();
+			end(false);
 			return;
 		}
 
@@ -162,12 +188,78 @@ public class BarrierSetupAction extends BaseAction
 				return;
 			}
 			if(save(Integer.parseInt(msg)))
-				end();
+				end(false);
 		}
 		else if(state == 0)
 		{
-			CommandUtil.sendMessageToPlayer(player, Colors.RED + (batch ? "Type done, finish, tall or cancel." : "Type done, tall or cancel."));
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + (batch ? "Type done, finish, tall, side or cancel." : "Type done, tall, side or cancel."));
 		}
+	}
+
+	/** The barrier saved last, or null. */
+	private Barrier lastSaved()
+	{
+		return saved.isEmpty() ? null : saved.get(saved.size() - 1);
+	}
+
+	/** "side": the barrier saved last gets the side the player stands on as its zombie side. */
+	private void setSideByStanding()
+	{
+		Barrier last = lastSaved();
+		if(last == null)
+		{
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Save a barrier first (done); its side is then worked out from the map, and side changes it.");
+			return;
+		}
+		BlockFace face = last.faceTowards(player.getLocation());
+		if(face == null)
+		{
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Stand in front of barrier " + last.getID() + " on the side zombies come from (not level with it), then type side.");
+			return;
+		}
+		last.setZombieSide(face);
+		GameManager.INSTANCE.saveAllGames();
+		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Zombie side of barrier " + last.getID() + " set to " + Colors.YELLOW + face.name().toLowerCase() + Colors.DARK_GREEN + ".");
+		if(state == 4)
+			end(true);
+	}
+
+	/**
+	 * Works out the new barrier's zombie side from the map (BarrierManager.detectSides: the side players can't walk to is
+	 * the zombies'), and saves it.
+	 */
+	private void autoSide(Barrier b)
+	{
+		try
+		{
+			game.barrierManager.detectSides(false, b);
+		}
+		catch(RuntimeException e)
+		{
+			COMZombies.log.log(java.util.logging.Level.WARNING, "Could not work out the zombie side of barrier " + b.getID(), e);
+		}
+		if(b.getZombieSide() != null)
+		{
+			GameManager.INSTANCE.saveAllGames();
+			CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "Zombie side: " + Colors.YELLOW + b.getZombieSide().name().toLowerCase() + Colors.GRAY
+					+ " (purple tiles, worked out from the map). Wrong? Stand on the zombie side and type " + Colors.RED + "side" + Colors.GRAY + ".");
+		}
+		else
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Couldn't tell from the map which side zombies come from" + Colors.GRAY
+					+ " (players can walk to both sides, or neither, or the arena has no player spawn). Stand on the zombie side of it and type "
+					+ Colors.RED + "side" + Colors.GRAY + ".");
+	}
+
+	/** Lists the barriers saved this session that still have no zombie side (zombies don't use those). */
+	private void warnNoSide()
+	{
+		List<String> none = new ArrayList<>();
+		for(Barrier b : saved)
+			if(b.getZombieSide() == null)
+				none.add(b.getID());
+		if(!none.isEmpty())
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "No zombie side yet: barrier(s) " + String.join(", ", none) + Colors.GRAY
+					+ ". Zombies won't use them until it is set: /z eb <id>, stand on the zombie side, type side.");
 	}
 
 	private boolean save(int reward)
@@ -180,7 +272,8 @@ public class BarrierSetupAction extends BaseAction
 			return false;
 		}
 		saved.add(barrier);
-		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Barrier " + saved.size() + " saved (" + barrier.getBlocks().size() + " block(s), " + reward + " points per stage).");
+		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Barrier " + barrier.getID() + " saved (" + barrier.getBlocks().size() + " block(s), " + reward + " points per stage).");
+		autoSide(barrier);
 		return true;
 	}
 
@@ -190,10 +283,23 @@ public class BarrierSetupAction extends BaseAction
 		CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "Select the next barrier, or type " + Colors.RED + "finish" + Colors.GRAY + ".");
 	}
 
-	private void end()
+	/**
+	 * Ends the setup. When the barrier saved last has no zombie side, it first waits for "side" (or "finish" again), unless
+	 * {@code anyway}.
+	 */
+	private void end(boolean anyway)
 	{
+		Barrier last = lastSaved();
+		if(!anyway && last != null && last.getZombieSide() == null)
+		{
+			state = 4;
+			CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "Barrier " + last.getID() + " has no zombie side yet: stand on the side zombies come from and type "
+					+ Colors.RED + "side" + Colors.GRAY + ", or type " + Colors.RED + "finish" + Colors.GRAY + " to leave it without one.");
+			return;
+		}
 		state = 3;
 		CommandUtil.sendMessageToPlayer(player, Colors.RED + "Barrier setup complete!" + (batch ? Colors.GRAY + " " + saved.size() + " barrier(s) added." : ""));
+		warnNoSide();
 		COMZombies.scheduleTask(1, () -> COMZombies.getPlugin().activeActions.remove(player));
 	}
 
@@ -202,7 +308,17 @@ public class BarrierSetupAction extends BaseAction
 		if(state == 3 || !player.isOnline() || COMZombies.getPlugin().activeActions.get(player) != this)
 			return;
 		for(Barrier b : saved)
+		{
 			Highlight.blocks(player, b.getBlocks(), Highlight.INTACT);
+			// Its zombie side: where zombies wait and break it from
+			if(b.getZombieSide() != null)
+				for(int[] c : b.cellsBeside(b.getZombieSide()))
+				{
+					double floor = ZombiePathing.floorAt(player.getWorld(), c[0], c[1], c[2], new HashMap<>());
+					if(!Double.isNaN(floor))
+						Highlight.pad(player, player.getWorld(), c[0], floor, c[2], Highlight.ZOMBIE_SIDE);
+				}
+		}
 		Highlight.blocks(player, barrier.getBlocks(), Highlight.BARRIER);
 		COMZombies.scheduleTask(10, this::outline);
 	}
