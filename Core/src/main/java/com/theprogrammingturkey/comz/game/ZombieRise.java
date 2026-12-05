@@ -35,6 +35,8 @@ public final class ZombieRise
 	public static final String META = "mz_rise_ticks";
 	public static final int TICKS = 50;
 	private static final double RANGE = 96;
+	/** How long a zombie that is not in the world yet is waited for (ticks). */
+	private static final int MAX_WAIT = 200;
 
 	private ZombieRise()
 	{
@@ -59,13 +61,27 @@ public final class ZombieRise
 		BlockData dirt = ground.getType().isSolid() ? ground.getBlockData() : Material.DIRT.createBlockData();
 		final Location home = at.clone();
 		final int[] tick = {0};
+		final int[] waited = {0};
 		COMZombies.scheduleTask(1, new Runnable()
 		{
 			@Override
 			public void run()
 			{
-				if(!zombie.isValid() || zombie.isDead())
+				if(zombie.isDead())
 					return;
+				// Not in the world yet (its chunk is still loading): it starts climbing once it is. Never left marked as rising
+				// for good, which would spare it from being removed as idle.
+				if(!zombie.isValid())
+				{
+					if(++waited[0] < MAX_WAIT)
+						COMZombies.scheduleTask(1, this);
+					else
+					{
+						zombie.removeMetadata(META, COMZombies.getPlugin());
+						zombie.setAI(true);
+					}
+					return;
+				}
 				int t = ++tick[0];
 				if(t >= TICKS)
 				{

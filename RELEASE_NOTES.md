@@ -1,3 +1,20 @@
+# MinecraftZombies 1.8.4
+
+Zombie spawns can be placed with a click, and rounds no longer stick on a missing zombie.
+
+## New since 1.8.2
+- **Click to add a spawn.** In `/z es <arena>`, click a block with the wooden sword to add a zombie spawn on top of it.
+  Clicking a spawn's frame with the sword removes it. Typing `add` still works.
+- **Find the last zombie.** `/z debug tp` takes you to a zombie still alive in your match and outlines it; run it again
+  for the next one.
+
+## Fixed
+- **Rounds stuck on a zombie that is nowhere.** On large maps, a zombie spawned far from every player could land in an
+  unloaded chunk and never appear, while still being counted. Its chunk is now loaded first, and a counted zombie that
+  isn't in the world is brought in or replaced.
+- **Far zombies no longer vanish.** Minecraft removed zombies that were more than about 128 blocks from every player,
+  and the round counted them as gone.
+
 # MinecraftZombies 1.8.2
 
 Zombies no longer stall far from the players, and extractions are counted.

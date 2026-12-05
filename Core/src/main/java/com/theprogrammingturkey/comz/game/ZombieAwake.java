@@ -20,7 +20,7 @@ import java.util.UUID;
  * Every zombie of a match counts, so each one is marked active and the chunks around it are kept ticking.
  * config.gameSettings.keepZombiesActive turns it off.
  */
-final class ZombieAwake
+public final class ZombieAwake
 {
 	/** How often it is done (ticks), and for how long each mark lasts. */
 	static final int EVERY = 10;
@@ -74,6 +74,21 @@ final class ZombieAwake
 			if(world != null && TICKETS.add(kept))
 				world.addPluginChunkTicket(kept.x(), kept.z(), plugin);
 		}
+	}
+
+	/**
+	 * Loads the chunk at this spot and keeps it until the next {@link #keep}, which holds on to it if a mob is there. A mob
+	 * spawned (or moved) where no chunk is loaded never enters the world: it is counted, but is nowhere to be found.
+	 */
+	public static void load(Location at)
+	{
+		World world = at.getWorld();
+		if(world == null)
+			return;
+		Kept kept = new Kept(world.getUID(), at.getBlockX() >> 4, at.getBlockZ() >> 4);
+		// (added again even if held already: it costs nothing, and the world may have been replaced since)
+		world.addPluginChunkTicket(kept.x(), kept.z(), COMZombies.getPlugin());
+		TICKETS.add(kept);
 	}
 
 	/** The activation range: the server treats the mob as near a player until the mark runs out. */

@@ -44,6 +44,9 @@ public class SpawnManager
 	private final Map<Mob, Long> lastActive = new HashMap<>();
 	private final Map<Mob, Long> lastRespawn = new HashMap<>();
 	private int updatesSinceCrackRefresh;
+	// Mobs counted but not in the world, and for how many updates (see checkLost)
+	private final Map<Mob, Integer> lost = new HashMap<>();
+	private static final int LOST_UPDATES = 10;
 	private RoundSpawner roundSpawner = new ZombieSpawner();
 	private boolean canSpawn = false;
 	private double spawnInterval;
@@ -213,6 +216,7 @@ public class SpawnManager
 		mobs.remove(mob);
 		lastActive.remove(mob);
 		lastRespawn.remove(mob);
+		lost.remove(mob);
 
 		if(mobs.isEmpty() && mobsSpawned >= mobsToSpawn)
 			game.nextWave();
@@ -409,8 +413,13 @@ public class SpawnManager
 				Mob mob = mobs.get(i);
 				if(mob.isDead())
 					removeEntity(mob);
+				else if(!mob.isValid())
+					checkLost(mob);
 				else
+				{
+					lost.remove(mob);
 					checkIdle(mob); // (ZombieBrain walks it and does its hitting)
+				}
 				if(game.getStatus() != GameStatus.INGAME)
 					return;
 			}
@@ -424,6 +433,46 @@ public class SpawnManager
 
 			update();
 		});
+	}
+
+	/**
+	 * A mob that is counted but is not in the world (and not dead either) can't be found, shot or finished off, so the round
+	 * would never end. Its chunk is loaded, which usually brings it in; if it still is not there after about 5 seconds, it is
+	 * dropped and the round spawns another in its place.
+	 */
+	private void checkLost(Mob mob)
+	{
+		Location at = mob.getLocation();
+		int checks = lost.merge(mob, 1, Integer::sum);
+		if(checks < LOST_UPDATES)
+		{
+			if(checks == 1)
+				COMZombies.log.log(Level.INFO, "[MZ] {0}: a {1} at {2} is not in the world; loading its chunk", new Object[]{game.getName(), mob.getType().name().toLowerCase(), spot(at)});
+			com.theprogrammingturkey.comz.game.ZombieAwake.load(at);
+			return;
+		}
+		COMZombies.log.log(Level.WARNING, "[MZ] {0}: the {1} at {2} never got into the world; spawning another in its place", new Object[]{game.getName(), mob.getType().name().toLowerCase(), spot(at)});
+		lost.remove(mob);
+		mobs.remove(mob);
+		lastActive.remove(mob);
+		lastRespawn.remove(mob);
+		for(Barrier b : game.barrierManager.getBarriers())
+			b.forget(mob);
+		com.theprogrammingturkey.comz.game.ZombieBrain.forget(mob);
+		mob.remove();
+		// An extraction's zombies keep coming anyway; in a round, one more is owed
+		if(extractionDelay == 0)
+		{
+			mobsSpawned = Math.max(0, mobsSpawned - 1);
+			spawnGen++; // (one spawn loop only)
+			smartSpawn(game.getWave());
+		}
+		game.scoreboard.update();
+	}
+
+	private static String spot(Location at)
+	{
+		return at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ();
 	}
 
 	/** The zombie hit a player (or a barrier): it is not idle. */
@@ -511,6 +560,7 @@ public class SpawnManager
 			b.forget(mob);
 		Location at = point.getLocation().getBlock().getLocation().add(0.5, 0, 0.5);
 		mob.setTarget(null);
+		com.theprogrammingturkey.comz.game.ZombieAwake.load(at);
 		mob.teleport(at);
 		com.theprogrammingturkey.comz.game.ZombieBrain.forget(mob);
 		Barrier b = game.barrierManager.chooseBarrierFor(mob, point);
@@ -700,6 +750,7 @@ public class SpawnManager
 		// Per-zombie timers: a zombie that left the list another way would otherwise stay here (and keep its world loaded)
 		lastActive.clear();
 		lastRespawn.clear();
+		lost.clear();
 		noOpenSpawnWarned = false;
 		extractionDelay = 0;
 		this.canSpawn = false;

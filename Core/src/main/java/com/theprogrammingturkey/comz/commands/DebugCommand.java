@@ -1,5 +1,6 @@
 package com.theprogrammingturkey.comz.commands;
 
+import com.theprogrammingturkey.comz.COMZombies;
 import com.theprogrammingturkey.comz.economy.PointManager;
 import com.theprogrammingturkey.comz.game.Game;
 import com.theprogrammingturkey.comz.game.GameManager;
@@ -7,11 +8,15 @@ import com.theprogrammingturkey.comz.util.COMZPermission;
 import com.theprogrammingturkey.comz.util.Colors;
 import com.theprogrammingturkey.comz.game.features.PowerUp;
 import org.bukkit.Location;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 public class DebugCommand extends SubCommand
 {
@@ -32,6 +37,13 @@ public class DebugCommand extends SubCommand
 			boolean on = com.theprogrammingturkey.comz.game.ZombieDebug.toggle(player);
 			player.sendRawMessage(on ? "§a" + "Zombie AI debug on: labels show each zombie's job, particles its route "
 					+ "(green walk, yellow jump, blue drop, white goal, red no progress)." : Colors.GRAY + "Zombie AI debug off.");
+			return true;
+		}
+
+		// /zombies debug tp: to one of the mobs still alive in your match (run it again for the next one)
+		if(args.length > 1 && args[1].equalsIgnoreCase("tp"))
+		{
+			teleportToMob(player);
 			return true;
 		}
 
@@ -125,6 +137,47 @@ public class DebugCommand extends SubCommand
 		return true;
 	}
 
+	/** Which of the match's mobs each admin is sent to next. */
+	private final Map<UUID, Integer> nextMob = new HashMap<>();
+	private static final int GLOW_TICKS = 200;
+
+	private void teleportToMob(Player player)
+	{
+		Game game = GameManager.INSTANCE.getGame(player);
+		if(game == null || game.getStatus() != Game.GameStatus.INGAME)
+		{
+			player.sendRawMessage(Colors.RED + "Join a game that has started first.");
+			return;
+		}
+		List<Mob> alive = new ArrayList<>();
+		for(Mob mob : game.spawnManager.getEntities())
+			if(!mob.isDead())
+				alive.add(mob);
+		if(alive.isEmpty())
+		{
+			int toCome = Math.max(0, game.spawnManager.getMobsToSpawn() - game.spawnManager.getMobsSpawned());
+			player.sendRawMessage(Colors.RED + "No zombie is alive right now (" + toCome + " still to spawn this round).");
+			return;
+		}
+		int index = Math.floorMod(nextMob.getOrDefault(player.getUniqueId(), 0), alive.size());
+		nextMob.put(player.getUniqueId(), index + 1);
+		Mob mob = alive.get(index);
+		Location at = mob.getLocation();
+		boolean inWorld = mob.isValid();
+		com.theprogrammingturkey.comz.game.ZombieAwake.load(at);
+		player.teleport(at);
+		// Outlined for a while, so it is seen through walls and floors
+		if(!mob.isGlowing())
+		{
+			mob.setGlowing(true);
+			COMZombies.scheduleTask(GLOW_TICKS, () -> mob.setGlowing(false));
+		}
+		player.sendRawMessage(Colors.GREEN + String.format(Locale.ROOT, "Zombie %d of %d: %s at %d %d %d, health %.0f.", index + 1, alive.size(),
+				mob.getType().name().toLowerCase(Locale.ROOT), at.getBlockX(), at.getBlockY(), at.getBlockZ(), mob.getHealth()));
+		if(!inWorld)
+			player.sendRawMessage(Colors.RED + "It was not in the world: its chunk is being loaded. If it does not appear in a few seconds it is replaced.");
+	}
+
 	private static List<String> names()
 	{
 		List<String> out = new ArrayList<>();
@@ -140,7 +193,7 @@ public class DebugCommand extends SubCommand
 		List<String> out = new ArrayList<>();
 		if(args.length == 2)
 		{
-			for(String s : List.of("zombies", "status", "powerup", "zombie"))
+			for(String s : List.of("zombies", "status", "powerup", "zombie", "tp"))
 				if(s.startsWith(args[1].toLowerCase(Locale.ROOT)))
 					out.add(s);
 		}

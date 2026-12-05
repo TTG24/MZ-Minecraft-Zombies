@@ -130,7 +130,7 @@ public final class ZombieBrain
 			for(Game game : GameManager.INSTANCE.getGames())
 				if(game.getStatus() == Game.GameStatus.INGAME)
 					for(Mob mob : game.spawnManager.getEntities())
-						if(mob.isValid())
+						if(!mob.isDead()) // (one not in the world yet too: its chunk is what it is waiting for)
 							live.add(mob);
 			ZombieAwake.keep(live);
 		}
