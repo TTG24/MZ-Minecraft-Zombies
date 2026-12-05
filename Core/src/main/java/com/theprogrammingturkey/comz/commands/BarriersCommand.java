@@ -99,16 +99,29 @@ public class BarriersCommand extends SubCommand
 			int stage = b.getStage();
 			Color color = stage >= 5 ? Highlight.BROKEN : stage >= 0 ? Highlight.DAMAGED : Highlight.INTACT;
 			Highlight.blocks(player, b.getBlocks(), color, 2);
+		}
+		drawSides(player, game);
+		COMZombies.scheduleTask(10, () -> highlight(player, game));
+	}
+
+	/**
+	 * Each window's zombie side as purple tiles on the floor where zombies wait, and a white outline round a window that has
+	 * none. Also used by /z showall.
+	 */
+	public static void drawSides(Player player, Game game)
+	{
+		java.util.Map<Long, Double> floors = new java.util.HashMap<>();
+		for(Barrier b : game.barrierManager.getBarriers())
+		{
 			if(b.getZombieSide() == null)
 				Highlight.blocks(player, b.getBlocks(), Highlight.NO_SIDE, 1);
 			else
 				for(int[] c : b.cellsBeside(b.getZombieSide()))
 				{
-					double floor = com.theprogrammingturkey.comz.game.ZombiePathing.floorAt(game.getWorld(), c[0], c[1], c[2], new java.util.HashMap<>());
+					double floor = com.theprogrammingturkey.comz.game.ZombiePathing.floorAt(game.getWorld(), c[0], c[1], c[2], floors);
 					if(!Double.isNaN(floor))
 						Highlight.pad(player, game.getWorld(), c[0], floor, c[2], Highlight.ZOMBIE_SIDE);
 				}
 		}
-		COMZombies.scheduleTask(10, () -> highlight(player, game));
 	}
 }

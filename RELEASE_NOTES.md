@@ -1,3 +1,11 @@
+# MinecraftZombies 1.8.6
+
+`/z showall` shows each barrier's zombie side.
+
+## New since 1.8.5
+- **Zombie sides in `/z showall`.** Like `/z barriers`, it now marks where zombies wait at each barrier with purple
+  tiles, and outlines a barrier with no zombie side in white.
+
 # MinecraftZombies 1.8.5
 
 New barriers know which side the zombies come from as soon as they are made.

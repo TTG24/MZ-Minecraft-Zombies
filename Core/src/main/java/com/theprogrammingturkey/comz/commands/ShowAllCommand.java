@@ -25,7 +25,7 @@ import java.util.UUID;
 
 /**
  * /zombies showall (sa) [arena]: toggles an outline of EVERYTHING set up in the arena at once, through walls, only for you:
- * barriers, zombie spawns, doors, mystery boxes, game signs (perks, weapons, power, pack-a-punch...), teleporters, the
+ * barriers (with their zombie side), zombie spawns, doors, mystery boxes, game signs (perks, weapons, power, pack-a-punch...), teleporters, the
  * player/spectator/lobby warps, teleporter links and the mainframe, and the arena's corner box. Uses the same colours as the single show commands. Run it again
  * to turn it off. Without an arena, the one you are standing in.
  */
@@ -77,7 +77,8 @@ public class ShowAllCommand extends SubCommand
 				+ (a.hasLobbyLocation() ? 1 : 0);
 		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Showing everything in " + game.getName() + ". Run it again to turn every outline off.");
 		player.sendMessage(Colors.GRAY + " - " + Colors.AQUA + "Barriers" + Colors.GRAY + " (" + game.barrierManager.getBarriers().size()
-				+ "): green intact, yellow damaged, red broken");
+				+ "): green intact, yellow damaged, red broken; " + Colors.LIGHT_PURPLE + "purple tiles" + Colors.GRAY + " zombie side, "
+				+ Colors.WHITE + "white outline" + Colors.GRAY + " no zombie side");
 		player.sendMessage(Colors.GRAY + " - " + Colors.AQUA + "Zombie spawns" + Colors.GRAY + " (" + game.spawnManager.getPoints().size()
 				+ "): green always on, red off");
 		player.sendMessage(Colors.GRAY + " - " + Colors.DARK_AQUA + "Doors" + Colors.GRAY + " (" + game.doorManager.getDoors().size()
@@ -151,6 +152,8 @@ public class ShowAllCommand extends SubCommand
 		LinkCommand.drawLinks(player, game);
 		RoomCommand.drawRooms(player, game);
 		ExtractCommand.drawPoints(player, game);
+		// Last: if a big arena reaches the outline limit, only some side tiles are missing
+		BarriersCommand.drawSides(player, game);
 		COMZombies.scheduleTask(10, () -> loop(player, game));
 	}
 
