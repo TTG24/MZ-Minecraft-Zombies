@@ -231,7 +231,7 @@ public class BarrierEditAction extends BaseAction
 		if(finished || !player.isOnline() || COMZombies.getPlugin().activeActions.get(player) != this)
 			return;
 		draw();
-		COMZombies.scheduleTask(10, this::outline);
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, this::outline);
 	}
 
 	/** BLOCKS mode shows the barrier's blocks; SPAWNS mode shows every spawn point (linked ones green, the rest red). */

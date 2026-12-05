@@ -163,7 +163,7 @@ public class LinkRegionAction extends BaseAction
 			Highlight.box(player, pos1, color);
 		else if(pos2 != null)
 			Highlight.box(player, pos2, color);
-		COMZombies.scheduleTask(10, this::outline);
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, this::outline);
 	}
 
 	/** Outlines the edge blocks of a box (not its inside). */

@@ -154,7 +154,7 @@ public class ShowAllCommand extends SubCommand
 		ExtractCommand.drawPoints(player, game);
 		// Last: if a big arena reaches the outline limit, only some side tiles are missing
 		BarriersCommand.drawSides(player, game);
-		COMZombies.scheduleTask(10, () -> loop(player, game));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
 	}
 
 	/** A warp point: the two blocks a player stands in. */

@@ -649,7 +649,7 @@ public class ExtractionManager
 		updateBar(now);
 		if(now >= nextDraw)
 		{
-			nextDraw = now + 10;
+			nextDraw = now + com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS;
 			draw();
 		}
 	}

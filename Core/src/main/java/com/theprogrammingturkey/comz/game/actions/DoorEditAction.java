@@ -234,7 +234,7 @@ public class DoorEditAction extends BaseAction
 		if(finished || !player.isOnline() || COMZombies.getPlugin().activeActions.get(player) != this)
 			return;
 		draw();
-		COMZombies.scheduleTask(10, this::outline);
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, this::outline);
 	}
 
 	/**

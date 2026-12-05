@@ -137,7 +137,7 @@ public class ExtractCommand extends SubCommand
 			return;
 		}
 		drawPoints(player, game);
-		COMZombies.scheduleTask(10, () -> loop(player, game));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
 	}
 
 	/** Turns this outline off for the player (used by /z showall to turn every outline off). */

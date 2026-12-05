@@ -68,6 +68,6 @@ public class ShowSpawnsCommand extends SubCommand
 		}
 		for(SpawnPoint sp : game.spawnManager.getPoints())
 			Highlight.box(player, sp.getLocation(), sp.isAlwaysActive() ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN, 1);
-		COMZombies.scheduleTask(10, () -> loop(player, game));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
 	}
 }

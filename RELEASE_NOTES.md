@@ -1,3 +1,13 @@
+# MinecraftZombies 1.8.7
+
+Setup outlines keep up with you.
+
+## New since 1.8.6
+- **Faster outlines.** The outlines of barriers, doors, spawns, mystery boxes, rooms, links and the rest (in setup, edit
+  and the show commands like `/z showall`) now update every tenth of a second instead of every half second. A block
+  you select is outlined at once, and one you unselect loses its outline at once instead of after about two seconds.
+  Barrier damage and doors opening change colour straight away too.
+
 # MinecraftZombies 1.8.6
 
 `/z showall` shows each barrier's zombie side.

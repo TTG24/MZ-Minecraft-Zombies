@@ -101,7 +101,7 @@ public class BarriersCommand extends SubCommand
 			Highlight.blocks(player, b.getBlocks(), color, 2);
 		}
 		drawSides(player, game);
-		COMZombies.scheduleTask(10, () -> highlight(player, game));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> highlight(player, game));
 	}
 
 	/**

@@ -123,7 +123,7 @@ public class InspectToolListener implements Listener
 			return;
 		for(Location c : cells)
 			Highlight.box(player, c, PICKED, 3);
-		COMZombies.scheduleTask(10, () -> flash(player, cells, ticks + 10));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> flash(player, cells, ticks + com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS));
 	}
 
 	private void collect(Game game, Map<String, Feature> index)

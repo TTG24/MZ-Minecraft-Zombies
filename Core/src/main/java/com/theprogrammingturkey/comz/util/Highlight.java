@@ -23,7 +23,12 @@ import java.util.UUID;
  */
 public final class Highlight
 {
-	private static final long EXPIRE_MS = 1500;
+	/**
+	 * How often everything that draws outlines redraws them (ticks). Each redraw keeps an outline alive; one not redrawn for
+	 * {@link #EXPIRE_TICKS} is removed, so a block taken out of a selection loses its outline about as fast.
+	 */
+	public static final int REDRAW_TICKS = 2;
+	private static final int EXPIRE_TICKS = 8;
 	private static final int MAX_PER_PLAYER = 1500; // /z showall draws a whole arena
 	private static final Map<UUID, Map<String, Entry>> ACTIVE = new HashMap<>();
 	private static int cleanupTask = -1;
@@ -72,7 +77,7 @@ public final class Highlight
 	{
 		if(cell.getWorld() == null || !cell.getWorld().equals(player.getWorld()))
 			return;
-		long now = System.currentTimeMillis();
+		long now = Bukkit.getCurrentTick();
 		Map<String, Entry> mine = ACTIVE.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>());
 		String key = cell.getWorld().getName() + ":" + cell.getBlockX() + ":" + cell.getBlockY() + ":" + cell.getBlockZ() + ":" + layer;
 		Entry entry = mine.get(key);
@@ -114,7 +119,7 @@ public final class Highlight
 	{
 		if(world == null || !world.equals(player.getWorld()))
 			return;
-		long now = System.currentTimeMillis();
+		long now = Bukkit.getCurrentTick();
 		Map<String, Entry> mine = ACTIVE.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>());
 		String key = "pad:" + world.getName() + ":" + x + ":" + floor + ":" + z;
 		Entry entry = mine.get(key);
@@ -158,7 +163,7 @@ public final class Highlight
 	{
 		if(a.getWorld() == null || !a.getWorld().equals(player.getWorld()) || !a.getWorld().equals(b.getWorld()))
 			return;
-		long now = System.currentTimeMillis();
+		long now = Bukkit.getCurrentTick();
 		Map<String, Entry> mine = ACTIVE.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>());
 		String key = "line:" + a.getWorld().getName() + ":" + a.getX() + ":" + a.getY() + ":" + a.getZ() + ">" + b.getX() + ":" + b.getY() + ":" + b.getZ();
 		Entry entry = mine.get(key);
@@ -272,15 +277,15 @@ public final class Highlight
 	{
 		if(cleanupTask != -1)
 			return;
-		cleanupTask = COMZombies.scheduleTask(10, 10, () ->
+		cleanupTask = COMZombies.scheduleTask(REDRAW_TICKS, REDRAW_TICKS, () ->
 		{
-			long now = System.currentTimeMillis();
+			long now = Bukkit.getCurrentTick();
 			for(Iterator<Map.Entry<UUID, Map<String, Entry>>> players = ACTIVE.entrySet().iterator(); players.hasNext(); )
 			{
 				Map<String, Entry> mine = players.next().getValue();
 				mine.values().removeIf(e ->
 				{
-					if(now - e.lastSeen <= EXPIRE_MS && e.display.isValid())
+					if(now - e.lastSeen <= EXPIRE_TICKS && e.display.isValid())
 						return false;
 					e.display.remove();
 					return true;

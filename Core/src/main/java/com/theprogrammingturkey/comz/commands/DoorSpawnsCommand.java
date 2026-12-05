@@ -100,7 +100,7 @@ public class DoorSpawnsCommand extends SubCommand
 			Location l = sp.getLocation();
 			player.sendMessage(Colors.GRAY + " - " + sp.getID() + " at " + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ() + (sp.isAlwaysActive() ? " (always active)" : ""));
 		}
-		highlight(player, door, spawns, SECONDS * 2);
+		highlight(player, door, spawns, SECONDS * 20 / com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS);
 		return true;
 	}
 
@@ -114,6 +114,6 @@ public class DoorSpawnsCommand extends SubCommand
 			Highlight.box(player, sign, Highlight.DOOR);
 		for(SpawnPoint sp : spawns)
 			Highlight.box(player, sp.getLocation(), sp.isAlwaysActive() ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN);
-		COMZombies.scheduleTask(10, () -> highlight(player, door, spawns, ticksLeft - 1));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> highlight(player, door, spawns, ticksLeft - 1));
 	}
 }

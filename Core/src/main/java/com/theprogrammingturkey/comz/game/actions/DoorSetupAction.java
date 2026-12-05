@@ -186,6 +186,6 @@ public class DoorSetupAction extends BaseAction
 		if(state == 2)
 			for(Barrier b : game.barrierManager.getBarriers())
 				Highlight.blocks(player, b.getBlocks(), door.hasRoomBarrier(b) ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN);
-		COMZombies.scheduleTask(10, this::outline);
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, this::outline);
 	}
 }

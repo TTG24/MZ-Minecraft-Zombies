@@ -94,6 +94,6 @@ public class ShowMysteryBoxCommand extends SubCommand
 					Highlight.box(player, other.getLocation(), color, 2);
 			}
 		}
-		COMZombies.scheduleTask(10, () -> loop(player, game));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
 	}
 }

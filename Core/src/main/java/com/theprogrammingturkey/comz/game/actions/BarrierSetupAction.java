@@ -320,6 +320,6 @@ public class BarrierSetupAction extends BaseAction
 				}
 		}
 		Highlight.blocks(player, barrier.getBlocks(), Highlight.BARRIER);
-		COMZombies.scheduleTask(10, this::outline);
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, this::outline);
 	}
 }

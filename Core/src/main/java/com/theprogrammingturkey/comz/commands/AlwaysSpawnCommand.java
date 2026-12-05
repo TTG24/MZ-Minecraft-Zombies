@@ -87,7 +87,7 @@ public class AlwaysSpawnCommand extends SubCommand
 		}
 
 		point.setAlwaysActive(!point.isAlwaysActive());
-		show(player, game, 6);
+		show(player, game, 60 / com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS);
 		GameManager.INSTANCE.saveAllGames();
 		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Spawn " + point.getID() + " is now "
 				+ (point.isAlwaysActive() ? "always active (spawns from round 1, even if a door lists it)" : "locked by its doors again"));
@@ -112,7 +112,7 @@ public class AlwaysSpawnCommand extends SubCommand
 		}
 		for(SpawnPoint sp : game.spawnManager.getPoints())
 			Highlight.box(player, sp.getLocation(), sp.isAlwaysActive() ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN);
-		COMZombies.scheduleTask(10, () -> loop(player, game));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
 	}
 
 	/** Outlines every spawn of the arena for a while: green when always spawn is on, red when it is off. */
@@ -122,6 +122,6 @@ public class AlwaysSpawnCommand extends SubCommand
 			return;
 		for(SpawnPoint sp : game.spawnManager.getPoints())
 			Highlight.box(player, sp.getLocation(), sp.isAlwaysActive() ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN);
-		COMZombies.scheduleTask(10, () -> show(player, game, times - 1));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> show(player, game, times - 1));
 	}
 }

@@ -69,6 +69,6 @@ public class ShowDoorsCommand extends SubCommand
 		}
 		for(Door door : game.doorManager.getDoors())
 			Highlight.blocks(player, door.getBlocks(), door.requiresPower() ? POWER_DOOR : Highlight.DOOR, 2);
-		COMZombies.scheduleTask(10, () -> loop(player, game));
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
 	}
 }

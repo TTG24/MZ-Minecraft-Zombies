@@ -174,6 +174,6 @@ public class RoomSpawnsAction extends BaseAction
 			RoomSetupAction.drawPart(player, game.getWorld(), p, RoomSetupAction.ROOM);
 		for(SpawnPoint sp : game.spawnManager.getPoints())
 			Highlight.box(player, sp.getLocation(), picked.contains(sp) ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN);
-		COMZombies.scheduleTask(10, this::outline);
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, this::outline);
 	}
 }

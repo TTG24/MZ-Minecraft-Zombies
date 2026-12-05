@@ -575,7 +575,7 @@ public class RoomSetupAction extends BaseAction
 				Highlight.line(player, centre(world, last[0], floor, last[1]), centre(world, last[0], top + 1, last[1]), EDITING);
 			}
 		}
-		COMZombies.scheduleTask(10, this::outline);
+		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, this::outline);
 	}
 
 	private static Location centre(World world, int x, double y, int z)
