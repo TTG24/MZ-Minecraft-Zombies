@@ -331,6 +331,8 @@ BOARD_LEN = 1.4
 # animations in the client mod (tools/models/zombie_anims.py: BUS_HULL, BUS_FEET, BUS_CLIMB_PATH) were made for
 HANG_OUT, HANG_FEET = 0.6, 0.95
 CLIMB_PATH = [[0.0, 0.6, 0.95], [0.35, 0.4, 1.6], [0.55, 0.05, 2.1], [0.9, -0.65, 2.1], [1.2, -0.9, 1.0]]
+# a zombie leaping up onto the roof from the ground beside it (zombie_anims.py: BUS_LEAP_PATH)
+LEAP_PATH = [[0.0, 0.6, 0.0], [0.25, 0.6, 0.0], [0.55, 0.45, 1.6], [0.8, 0.35, 1.45], [1.1, -0.2, Y_TOP], [1.3, -0.5, Y_TOP]]
 
 
 def board():
@@ -776,6 +778,8 @@ def manifest():
         # a zombie climbing in: where its feet go as the client's bus_climb animation plays (seconds, blocks out from the
         # side (- inside), height); bus_tear's length, and when in it the plank comes away (the mod's zombie_anims.py)
         'climbIn': CLIMB_PATH, 'tear': {'length': 1.0, 'free': 0.6},
+        # up onto the roof: the leap's path, the roof's top and where on it a zombie walks (x0, z0, x1, z1)
+        'leap': LEAP_PATH, 'roof': {'top': Y_TOP, 'area': [-1.2, Z_REAR + 0.4, 1.2, Z_FRONT - 0.5]},
         # the floor, and where in the bus a zombie that broke in may walk (x0, z0, x1, z1)
         'floor': Y_FLOOR, 'aisle': [-W + 0.35, Z_REAR + 0.45, W - 0.35, 4.6],
         'door': {'models': ['bus_door', 'bus_door_f'], 'panel': DOOR_PANEL, 'anchor': DOOR_ANCHOR, 'fold': DOOR_FOLD},

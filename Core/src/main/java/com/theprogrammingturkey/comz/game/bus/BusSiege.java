@@ -66,6 +66,12 @@ final class BusSiege
 	private final Map<UUID, int[]> climbing = new HashMap<>();
 	/** Zombies walking in at an open door: the doorway, the tick they started, and where they started (bus x, z). */
 	private final Map<UUID, double[]> entering = new HashMap<>();
+	/** Zombies leaping up onto the roof (side, z, start tick), and those up there (x, z). */
+	private final Map<UUID, double[]> leaping = new HashMap<>(), roof = new HashMap<>();
+	/** Zombies getting off at a door (the doorway, the tick they started), and how long those inside have waited for one. */
+	private final Map<UUID, double[]> exiting = new HashMap<>();
+	private final Map<UUID, Integer> waiting = new HashMap<>();
+	private static final int ROOF_MAX = 4, WAIT_TICKS = 400;
 	private static final int ENTER_TICKS = 14;
 	/** What each held zombie's renderers were last told ("hang", "walk", "idle"), and when (sent again now and then for
 	 * players who come by later). */
@@ -178,18 +184,27 @@ final class BusSiege
 			if(bus.game.isPlayerPlaying(p) && !bus.game.downedPlayerManager.isDownedPlayer(p))
 				aboard.add(p);
 		if(aboard.isEmpty())
-			releaseAll();
+		{
+			// no one left on it: those outside let go, those inside get off at a door
+			dropOff();
+			climbingIn(tick);
+			walkingIn(tick);
+			leaveBus(tick);
+		}
 		else
 		{
 			hangers(tick);
 			climbingIn(tick);
 			walkingIn(tick);
+			leaping(tick);
 			climbers(tick, aboard);
-			if(tick % 20 == 0)
-				retell();
+			roofers(tick, aboard);
 			if(setting("zombiesBoard", 1) > 0)
-				latchOn(tick);
+				latchOn(tick, aboard);
 		}
+		exitingBus(tick);
+		if(tick % 20 == 0)
+			retell();
 		if(tick % 10 == 0)
 			fog(tick, !aboard.isEmpty());
 	}
@@ -226,7 +241,7 @@ final class BusSiege
 	}
 
 	/** Zombies near a free window, hanging on there. */
-	private void latchOn(int tick)
+	private void latchOn(int tick, List<Player> aboard)
 	{
 		double reach = Math.abs(bus.speed()) > 1 ? 1.6 : 1.1;
 		Location c = bus.center();
@@ -237,6 +252,22 @@ final class BusSiege
 					|| mob.getLocation().distanceSquared(c) > 12 * 12)
 				continue;
 			Location l = mob.getLocation();
+			// its player up on the roof: from beside the bus, up it leaps (a few at a time)
+			Player target = nearest(aboard, l);
+			if(target != null && onRoof(target))
+			{
+				double[] q = bus.local(l.getX(), l.getY(), l.getZ(), bus.now());
+				float[] area = shape.roofArea;
+				if(roof.size() + leaping.size() < ROOF_MAX && Math.abs(Math.abs(q[0]) - (wall() + 0.6)) < reach
+						&& q[2] > area[1] && q[2] < area[3] && Math.abs(q[1]) < 1.5)
+				{
+					leaping.put(mob.getUniqueId(), new double[]{q[0] >= 0 ? 1 : -1, q[2], tick});
+					SpecialZombies.act(mob, 15, "bus_leap");
+					mob.setGravity(false);
+					mob.setVelocity(new Vector());
+				}
+				continue;
+			}
 			// at an open door of the stopped bus: up its step and in
 			int door = doorFor(l, 1.3);
 			if(door >= 0)
@@ -409,6 +440,281 @@ final class BusSiege
 		}
 	}
 
+	/** The side's distance from the middle of the bus (its skin). */
+	private float wall()
+	{
+		return Math.abs(shape.windows.get(0).latch().x) - 0.6f;
+	}
+
+	/** Whether a player is up on the roof. */
+	private boolean onRoof(Player p)
+	{
+		Location l = p.getLocation();
+		return bus.local(l.getX(), l.getY(), l.getZ(), bus.now())[1] >= shape.roofTop - 0.4;
+	}
+
+	private static Player nearest(List<Player> players, Location l)
+	{
+		Player best = null;
+		double bestD = Double.MAX_VALUE;
+		for(Player p : players)
+		{
+			if(p.getWorld() != l.getWorld())
+				continue;
+			double d = p.getLocation().distanceSquared(l);
+			if(d < bestD)
+			{
+				bestD = d;
+				best = p;
+			}
+		}
+		return best;
+	}
+
+	/** Zombies leaping onto the roof: moved along the leap's path as their animation plays; then up there. */
+	private void leaping(int tick)
+	{
+		for(Iterator<Map.Entry<UUID, double[]>> it = leaping.entrySet().iterator(); it.hasNext(); )
+		{
+			Map.Entry<UUID, double[]> e = it.next();
+			Mob mob = mobOf(e.getKey());
+			if(mob == null)
+			{
+				it.remove();
+				continue;
+			}
+			double[] v = e.getValue();
+			double s = (tick - v[2]) / 20.0;
+			float[] at = shape.leapAt(s);
+			float x = (float) (v[0] * (wall() + at[0]));
+			put(mob, new Vector3f(x, at[1], (float) v[1]), -v[0], 0);
+			if(s < shape.leapLength())
+				continue;
+			it.remove();
+			roof.put(mob.getUniqueId(), new double[]{x, v[1]});
+			unsprint(mob);
+			tell(mob, "idle");
+		}
+	}
+
+	/** Zombies on the roof: after the nearest player up there, at the same shuffle as inside; none up there, off they jump. */
+	private void roofers(int tick, List<Player> aboard)
+	{
+		double[] here = bus.now();
+		float[] area = shape.roofArea;
+		List<Player> up = new ArrayList<>();
+		for(Player p : aboard)
+			if(onRoof(p))
+				up.add(p);
+		for(Iterator<Map.Entry<UUID, double[]>> it = roof.entrySet().iterator(); it.hasNext(); )
+		{
+			Map.Entry<UUID, double[]> e = it.next();
+			Mob mob = mobOf(e.getKey());
+			if(mob == null)
+			{
+				it.remove();
+				continue;
+			}
+			double[] pos = e.getValue();
+			if(up.isEmpty())
+			{
+				it.remove();
+				offSide(mob, pos[0], pos[1]);
+				continue;
+			}
+			Player target = null;
+			double best = Double.MAX_VALUE, tx = pos[0], tz = pos[1], ty = shape.roofTop;
+			for(Player p : up)
+			{
+				Location l = p.getLocation();
+				double[] q = bus.local(l.getX(), l.getY(), l.getZ(), here);
+				double d = (q[0] - pos[0]) * (q[0] - pos[0]) + (q[2] - pos[1]) * (q[2] - pos[1]);
+				if(d < best)
+				{
+					best = d;
+					target = p;
+					tx = q[0];
+					tz = q[2];
+					ty = q[1];
+				}
+			}
+			double dx = tx - pos[0], dz = tz - pos[1], dist = Math.sqrt(dx * dx + dz * dz);
+			boolean walking = dist > 0.9;
+			if(walking)
+			{
+				double step = Math.min(dist - 0.85, setting("insideSpeed", 1.85) / 20);
+				pos[0] += dx / dist * step;
+				pos[1] += dz / dist * step;
+			}
+			pos[0] = Math.max(area[0], Math.min(area[2], pos[0]));
+			pos[1] = Math.max(area[1], Math.min(area[3], pos[1]));
+			put(mob, new Vector3f((float) pos[0], shape.roofTop, (float) pos[1]), dx, dz);
+			tell(mob, walking ? "walk" : "idle");
+			if(target != null && dist < 1.4 && Math.abs(ty - shape.roofTop) < 2)
+			{
+				Integer last = lastAttack.get(mob.getUniqueId());
+				if(last == null || tick - last >= ATTACK_TICKS)
+				{
+					lastAttack.put(mob.getUniqueId(), tick);
+					bus.game.spawnManager.markActive(mob);
+					PeacefulArenaMobs.attackPlayer(mob, target);
+				}
+			}
+		}
+	}
+
+	/** A zombie off the bus over its side (from the roof, or letting go of a window): on the ground beside it. */
+	private void offSide(Mob mob, double x, double z)
+	{
+		double side = x >= 0 ? 1 : -1;
+		Vector w = bus.world(new Vector3f((float) (side * (wall() + 0.7)), 0, (float) z));
+		untell(mob);
+		mob.setGravity(true);
+		mob.teleport(new Location(bus.world, w.getX(), Bus.groundAt(bus.world, w.getX(), w.getZ(), bus.heave()) + 0.01, w.getZ(),
+				mob.getLocation().getYaw(), 0));
+	}
+
+	/** No one on the bus: those hanging on, leaping up or on the roof get down beside it. */
+	private void dropOff()
+	{
+		for(int i = 0; i < latched.length; i++)
+		{
+			if(latched[i] == null)
+				continue;
+			Mob mob = mobOf(latched[i]);
+			latched[i] = null;
+			plankAt[i] = -1;
+			if(mob != null)
+				offSide(mob, shape.windows.get(i).latch().x, shape.windows.get(i).latch().z);
+		}
+		for(Map.Entry<UUID, double[]> e : leaping.entrySet())
+		{
+			Mob mob = mobOf(e.getKey());
+			if(mob != null)
+				offSide(mob, e.getValue()[0], e.getValue()[1]);
+		}
+		leaping.clear();
+		for(Map.Entry<UUID, double[]> e : roof.entrySet())
+		{
+			Mob mob = mobOf(e.getKey());
+			if(mob != null)
+				offSide(mob, e.getValue()[0], e.getValue()[1]);
+		}
+		roof.clear();
+	}
+
+	/**
+	 * No one on the bus: the zombies inside walk to the nearest open door of the stopped bus and get off there (down its
+	 * step). While it drives or its doors are shut they wait inside; after WAIT_TICKS they are put out at a door anyway.
+	 */
+	private void leaveBus(int tick)
+	{
+		float[] aisle = shape.aisle;
+		for(Iterator<Map.Entry<UUID, double[]>> it = inside.entrySet().iterator(); it.hasNext(); )
+		{
+			Map.Entry<UUID, double[]> e = it.next();
+			Mob mob = mobOf(e.getKey());
+			if(mob == null)
+			{
+				it.remove();
+				waiting.remove(e.getKey());
+				continue;
+			}
+			double[] pos = e.getValue();
+			int door = -1;
+			double best = Double.MAX_VALUE;
+			if(Math.abs(bus.speed()) <= 0.5)
+				for(int i = 0; i < shape.doors.size(); i++)
+				{
+					if(bus.doorOpenness(i) < 0.7)
+						continue;
+					double mid = (shape.doors.get(i).z0() + shape.doors.get(i).z1()) / 2;
+					double d = Math.abs(mid - pos[1]);
+					if(d < best)
+					{
+						best = d;
+						door = i;
+					}
+				}
+			if(door < 0)
+			{
+				int since = waiting.merge(e.getKey(), 1, Integer::sum);
+				put(mob, new Vector3f((float) pos[0], shape.floor, (float) pos[1]), 0, 0);
+				tell(mob, "idle");
+				if(since >= WAIT_TICKS)
+				{
+					it.remove();
+					waiting.remove(e.getKey());
+					untell(mob);
+					mob.setGravity(true);
+					mob.teleport(bus.exitFor(mob.getLocation()));
+				}
+				continue;
+			}
+			waiting.remove(e.getKey());
+			BusShape.Door d = shape.doors.get(door);
+			double tx = -0.6, tz = (d.z0() + d.z1()) / 2;
+			double dx = tx - pos[0], dz = tz - pos[1], dist = Math.sqrt(dx * dx + dz * dz);
+			if(dist > 0.12)
+			{
+				double step = Math.min(dist, setting("insideSpeed", 1.85) / 20);
+				pos[0] += dx / dist * step;
+				pos[1] += dz / dist * step;
+				pos[0] = Math.max(aisle[0], Math.min(aisle[2], pos[0]));
+				pos[1] = Math.max(aisle[1], Math.min(aisle[3], pos[1]));
+				put(mob, new Vector3f((float) pos[0], shape.floor, (float) pos[1]), dx, dz);
+				tell(mob, "walk");
+				continue;
+			}
+			it.remove();
+			exiting.put(e.getKey(), new double[]{door, tick});
+		}
+	}
+
+	/** Zombies getting off at a door: onto the step, down onto the ground outside; then off the bus. */
+	private void exitingBus(int tick)
+	{
+		for(Iterator<Map.Entry<UUID, double[]>> it = exiting.entrySet().iterator(); it.hasNext(); )
+		{
+			Map.Entry<UUID, double[]> e = it.next();
+			Mob mob = mobOf(e.getKey());
+			if(mob == null)
+			{
+				it.remove();
+				continue;
+			}
+			double[] v = e.getValue();
+			BusShape.Door d = shape.doors.get((int) v[0]);
+			double mid = (d.z0() + d.z1()) / 2;
+			double t = (tick - v[1]) / ENTER_TICKS;
+			float stepX = d.hingeX() + 0.25f, inX = -0.6f, outX = d.exit().x;
+			float stepY = d.bottom() - 0.03f;
+			double x, y;
+			if(t < 0.5)
+			{
+				double k = t / 0.5;
+				x = inX + (stepX - inX) * k;
+				y = shape.floor + (stepY - shape.floor) * Math.min(1, k * 1.6);
+			}
+			else
+			{
+				double k = Math.min(1, (t - 0.5) / 0.5);
+				x = stepX + (outX - stepX) * k;
+				y = stepY * (1 - Math.min(1, k * 1.6));
+			}
+			put(mob, new Vector3f((float) x, (float) y, (float) mid), outX - inX, 0);
+			tell(mob, "walk");
+			if(t < 1)
+				continue;
+			it.remove();
+			Vector w = bus.world(new Vector3f(outX, 0, (float) mid));
+			untell(mob);
+			mob.setGravity(true);
+			mob.teleport(new Location(bus.world, w.getX(), Bus.groundAt(bus.world, w.getX(), w.getZ(), bus.heave()) + 0.01, w.getZ(),
+					mob.getLocation().getYaw(), 0));
+		}
+	}
+
 	/** A zombie the fog set sprinting back to its own speed (it is in the bus now). */
 	private void unsprint(Mob mob)
 	{
@@ -569,6 +875,7 @@ final class BusSiege
 		List<UUID> in = new ArrayList<>(inside.keySet());
 		in.addAll(climbing.keySet());
 		in.addAll(entering.keySet());
+		in.addAll(exiting.keySet());
 		for(UUID id : in)
 		{
 			Mob mob = mobOf(id);
@@ -581,6 +888,9 @@ final class BusSiege
 		inside.clear();
 		climbing.clear();
 		entering.clear();
+		exiting.clear();
+		waiting.clear();
+		dropOff();
 		java.util.Arrays.fill(plankAt, -1);
 	}
 
@@ -588,7 +898,8 @@ final class BusSiege
 	boolean holds(Entity e)
 	{
 		UUID id = e.getUniqueId();
-		if(inside.containsKey(id) || climbing.containsKey(id) || entering.containsKey(id))
+		if(inside.containsKey(id) || climbing.containsKey(id) || entering.containsKey(id) || leaping.containsKey(id)
+				|| roof.containsKey(id) || exiting.containsKey(id))
 			return true;
 		for(UUID l : latched)
 			if(id.equals(l))
@@ -602,9 +913,19 @@ final class BusSiege
 	}
 
 	/** Where a zombie after a player on the bus goes: outside the nearest window no one hangs on at (on the ground). */
-	Location goalFor(Mob mob)
+	Location goalFor(Mob mob, Player player)
 	{
 		Location l = mob.getLocation();
+		// its player up on the roof: beside the bus, under them (it leaps up from there)
+		if(onRoof(player))
+		{
+			double[] q = bus.local(l.getX(), l.getY(), l.getZ(), bus.now());
+			double[] p = bus.local(player.getLocation().getX(), player.getLocation().getY(), player.getLocation().getZ(), bus.now());
+			float[] area = shape.roofArea;
+			double z = Math.max(area[1] + 0.5, Math.min(area[3] - 0.5, (q[2] + p[2]) / 2));
+			Vector w = bus.world(new Vector3f((float) ((q[0] >= 0 ? 1 : -1) * (wall() + 0.6)), 0, (float) z));
+			return new Location(bus.world, w.getX(), Bus.groundAt(bus.world, w.getX(), w.getZ(), bus.heave()), w.getZ());
+		}
 		Vector best = null;
 		double bestD = Double.MAX_VALUE;
 		for(int pass = 0; pass < 2 && best == null; pass++)
@@ -744,7 +1065,8 @@ final class BusSiege
 		StringBuilder b = new StringBuilder("windows");
 		for(int i = 0; i < boards.length; i++)
 			b.append(' ').append(boards[i]).append(latched[i] != null ? "*" : "");
-		return b.append(" climbing ").append(climbing.size()).append(" inside ").append(inside.size()).append(" sprinting ")
-				.append(sprinting.size()).toString();
+		return b.append(" climbing ").append(climbing.size()).append(" entering ").append(entering.size()).append(" inside ")
+				.append(inside.size()).append(" leaping ").append(leaping.size()).append(" roof ").append(roof.size()).append(" exiting ")
+				.append(exiting.size()).append(" sprinting ").append(sprinting.size()).toString();
 	}
 }

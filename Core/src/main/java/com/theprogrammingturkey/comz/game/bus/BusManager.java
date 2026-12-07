@@ -83,7 +83,7 @@ public final class BusManager
 	{
 		if(bus == null || !bus.recentlyAboard(player))
 			return null;
-		return bus.siege.goalFor(mob);
+		return bus.siege.goalFor(mob, player);
 	}
 
 	/** A player on the bus can't be clawed by a mob that isn't in it (through its walls). */

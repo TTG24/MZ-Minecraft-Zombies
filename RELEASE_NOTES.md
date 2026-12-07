@@ -1,4 +1,4 @@
-# MinecraftZombies 1.12.5
+# MinecraftZombies 1.13.0
 
 A bus that drives players round the arena on a route of its own, and a Pack-a-Punch machine with its own model, made
 from two enchanting tables, that takes the gun in, works its dark magic on it and hands it back.
@@ -44,6 +44,17 @@ from two enchanting tables, that takes the gun in, works its dark magic on it an
   them, were respawned, and their spawns were shut for a minute each, until none was left and no more came while they
   rode. A player now counts as on the bus for two seconds after they last were, and the bus remembers its places over
   more time.
+- **Planks over the barriers.** The arena's barriers get the bus windows' planks in a match: five nailed across each
+  one's opening on the zombies' side, each at its own height, tilt and overhang (random, different for each barrier).
+  As zombies break a barrier a plank comes off each stage, falling away on their side, in an order of its own; repaired,
+  they go back on. `gameSettings.barrierPlanks: false` turns them off.
+- **Zombies use the bus's doors.** Zombies that broke into the bus get off at a door when no one is left on it: they
+  walk to the nearest open door of the stopped bus and down its step (while it drives or its doors are shut they wait
+  inside, and after 20 seconds are put out at a door anyway). They get on at open doors the same way.
+- **Up onto the roof.** A player on the bus's roof is no longer out of reach: zombies come to its side under them and
+  leap up (crouch, spring, catch the edge, haul themselves over: bus_leap, with MZ-Movement 1.8.10 or the server's
+  models), a few at a time, then shuffle after them up there at the same slow pace as inside, never falling off. With
+  no one up there they jump down. Hanging on and climbing in are unchanged for players inside.
 - **Zombies find their way onto the bus.** Their route planner walks round the bus (it is no blocks to the server: they
   planned straight through it to a window on its far side, were put out at whichever side was nearest, and went round
   and round). While the bus is stopped, its open doors are a way in too: a zombie at one walks up the step and in. Shut

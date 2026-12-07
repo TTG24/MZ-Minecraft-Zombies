@@ -80,6 +80,9 @@ config:
     # false = each barrier pays the reward typed when it was made (or set with /z editbarrier: reward <n>).
     barrierRewardFromConfig: true
     barrierReward: 10
+    # Planks nailed over the barriers in a match (the bus's planks: five, each its own tilt; one comes off each stage the
+    # zombies break, back on as it is repaired). false: the barriers as before.
+    barrierPlanks: true
 
     # ---- Zombies and spawning ----
     # Most zombies alive in an arena at once.

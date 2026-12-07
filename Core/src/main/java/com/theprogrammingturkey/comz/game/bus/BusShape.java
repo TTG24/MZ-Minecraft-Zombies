@@ -78,6 +78,10 @@ public final class BusShape
 	 * bus_climb animation was made; bus_tear's length and when in it the plank comes away (seconds). */
 	public final float[][] climbIn;
 	public final float tearLength, tearFree;
+	/** Up onto the roof: the leap's path (as climbIn), the roof's top, and where on it a zombie walks (x0, z0, x1, z1). */
+	public final float[][] leap;
+	public final float roofTop;
+	public final float[] roofArea;
 	/** Boxes (x0, y0, z0, x1, y1, z1): solid ones (for the mod: walls, floor, seats), where a player counts as on the bus,
 	 * the ladder; and the box the bus runs into things with. */
 	public final List<float[]> solid, ride, climb;
@@ -130,13 +134,11 @@ public final class BusShape
 		boardModel = json.get("board").getAsString();
 		floor = json.get("floor").getAsFloat();
 		JsonArray aisleJson = json.getAsJsonArray("aisle");
-		JsonArray climbJson = json.getAsJsonArray("climbIn");
-		climbIn = new float[climbJson.size()][];
-		for(int i = 0; i < climbIn.length; i++)
-		{
-			JsonArray a = climbJson.get(i).getAsJsonArray();
-			climbIn[i] = new float[]{a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()};
-		}
+		climbIn = path(json.getAsJsonArray("climbIn"));
+		leap = path(json.getAsJsonArray("leap"));
+		JsonObject roof = json.getAsJsonObject("roof");
+		roofTop = roof.get("top").getAsFloat();
+		roofArea = box4(roof.getAsJsonArray("area"));
 		tearLength = json.getAsJsonObject("tear").get("length").getAsFloat();
 		tearFree = json.getAsJsonObject("tear").get("free").getAsFloat();
 		aisle = new float[]{aisleJson.get(0).getAsFloat(), aisleJson.get(1).getAsFloat(), aisleJson.get(2).getAsFloat(), aisleJson.get(3).getAsFloat()};
@@ -189,12 +191,38 @@ public final class BusShape
 	 * as zombie_anims.py's keyed() does (smoothstep). */
 	public float[] climbAt(double seconds)
 	{
-		return new float[]{keyed(seconds, 1), keyed(seconds, 2)};
+		return new float[]{keyed(climbIn, seconds, 1), keyed(climbIn, seconds, 2)};
 	}
 
-	private float keyed(double s, int ch)
+	/** Where a zombie leaping onto the roof is, `seconds` into it: {blocks out from the side, height}. */
+	public float[] leapAt(double seconds)
 	{
-		float[][] k = climbIn;
+		return new float[]{keyed(leap, seconds, 1), keyed(leap, seconds, 2)};
+	}
+
+	public float leapLength()
+	{
+		return leap[leap.length - 1][0];
+	}
+
+	private static float[][] path(JsonArray json)
+	{
+		float[][] out = new float[json.size()][];
+		for(int i = 0; i < out.length; i++)
+		{
+			JsonArray a = json.get(i).getAsJsonArray();
+			out[i] = new float[]{a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()};
+		}
+		return out;
+	}
+
+	private static float[] box4(JsonArray a)
+	{
+		return new float[]{a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat(), a.get(3).getAsFloat()};
+	}
+
+	private static float keyed(float[][] k, double s, int ch)
+	{
 		if(s <= k[0][0])
 			return k[0][ch];
 		for(int i = 0; i + 1 < k.length; i++)
