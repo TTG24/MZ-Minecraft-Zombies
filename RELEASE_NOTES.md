@@ -3,6 +3,9 @@
 A bus that drives players round the arena on a route of its own, and a Pack-a-Punch machine with its own model, made
 from two enchanting tables, that takes the gun in, works its dark magic on it and hands it back.
 
+Goes with MZ-Movement 1.8.11 and MZMovementPlugin 0.4.5 (players without the mod ride the bus in its seats and see
+everything else through the server's models).
+
 ## New since 1.9.8
 - **The bus.** An arena can have a bus route: points the bus drives through in order (round and back to the first),
   some of them stops. In a match the bus waits at the first stop. A player on it (or at its door) starts it with F: it
@@ -13,7 +16,7 @@ from two enchanting tables, that takes the gun in, works its dark magic on it an
   front wheels steer. Zombies its front hits at `bus.killSpeed` (3.5 blocks a second) or more die, as killed by
   whoever started it; others it knocks aside. Players it hits are shoved aside (hurt `bus.hitDamage`, 4, by its front
   at speed). Players without the client mod ride in its seats: F at a door gets them on, sneaking gets them off at the
-  nearest door. Players with MZ-Movement 1.8.8 walk about in it as it drives, up its steps, on its roof (up the ladder
+  nearest door. Players with MZ-Movement walk about in it as it drives, up its steps, on its roof (up the ladder
   at the back), and jump off it at its speed. The model (a rusty two-tone city bus, plated and barred, a plough on the
   front) and its sounds (the diesel engine following it, rising with its speed; starting up; the horn; the air brakes;
   hitting zombies) are in the guns and zombie-sounds packs. Settings: `bus.speed` (7 blocks a second), `acceleration`,
@@ -37,8 +40,8 @@ from two enchanting tables, that takes the gun in, works its dark magic on it an
   one at a time with the other, reaching to each plank where it is; the plank comes away as it yanks it. With the boards
   gone it climbs in through the window, moved along in step with its climbing animation. Inside, it shuffles at
   `bus.insideSpeed` (1.85 blocks a second, an ordinary zombie's walk less a fifth), however fast it ran to get there.
-  (Players with MZ-Movement 1.8.9 see the animations; players without it see them through MZMovementPlugin 0.4.4's
-  models, which are in plugins/BetterModel/models.)
+  (Players with MZ-Movement see the animations; players without it see them through MZMovementPlugin's models,
+  which are in plugins/BetterModel/models.)
 - **Zombies keep coming while you ride.** A player with the mod on the bus could, now and then for a moment, count as
   not on it (their position runs behind the bus by their ping): the zombies then hunted them on foot, found no way to
   them, were respawned, and their spawns were shut for a minute each, until none was left and no more came while they
@@ -58,7 +61,7 @@ from two enchanting tables, that takes the gun in, works its dark magic on it an
   walk to the nearest open door of the stopped bus and down its step (while it drives or its doors are shut they wait
   inside, and after 20 seconds are put out at a door anyway). They get on at open doors the same way.
 - **Up onto the roof.** A player on the bus's roof is no longer out of reach: zombies come to its side under them and
-  leap up (crouch, spring, catch the edge, haul themselves over: bus_leap, with MZ-Movement 1.8.10 or the server's
+  leap up (crouch, spring, catch the edge, haul themselves over: bus_leap, with MZ-Movement or the server's
   models), a few at a time, then shuffle after them up there at the same slow pace as inside, never falling off. With
   no one up there they jump down. Hanging on and climbing in are unchanged for players inside.
 - **Zombies find their way onto the bus.** Their route planner walks round the bus (it is no blocks to the server: they
@@ -75,9 +78,8 @@ from two enchanting tables, that takes the gun in, works its dark magic on it an
   they slow down again.
 - **No fire on the bus.** Fire, lava and magma blocks don't hurt players in the bus (or a test drive's), nor set them
   alight: in a seat, or inside its body (between its walls, from under its floor to its roof). Clinging to its outside,
-  its ladder or its roof doesn't count. Anyone
-  hurt by fire or lava right by a bus anyway is logged with where they were. `/z bus <arena> status` from the console
-  also shows the matches' buses.
+  its ladder or its roof doesn't count. Anyone hurt by fire or lava right by a bus anyway is logged with where they
+  were. `/z bus <arena> status` from the console also shows the matches' buses.
 - **Players work the doors.** While the bus waits at a stop (or before its doors shut as it leaves), sneak + F by a
   doorway (inside or out) opens or shuts that doorway's doors; F at a shut doorway opens it. They still open by
   themselves when it pulls in and shut before it pulls away.
@@ -99,7 +101,7 @@ from two enchanting tables, that takes the gun in, works its dark magic on it an
   on when you placed the second table. Players use it with F near either table, or by right-clicking it. The tables
   can't be used to enchant.
 - **The gun goes through it.** Paying takes the gun out of the player's hands and into the machine's slot, and they
-  crack their knuckles while it works (seen with MZ-Movement 1.8.7, heard by everyone; no changing weapon meanwhile).
+  crack their knuckles while it works (seen with MZ-Movement, heard by everyone; no changing weapon meanwhile).
   For `gameSettings.packAPunchSeconds` (2) the machine comes alive: its glow burns white, its head rises and looks
   about with blazing eyes inside a spinning ring of runes, a void swirls in the slot, glyphs fly into it and motes of
   light drift up. Then the gun comes back out Pack-a-Punched in a violet flash and hovers in front of the slot (lying
