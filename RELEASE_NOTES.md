@@ -1,4 +1,4 @@
-# MinecraftZombies 1.13.0
+# MinecraftZombies 1.13.1
 
 A bus that drives players round the arena on a route of its own, and a Pack-a-Punch machine with its own model, made
 from two enchanting tables, that takes the gun in, works its dark magic on it and hands it back.
@@ -44,6 +44,11 @@ from two enchanting tables, that takes the gun in, works its dark magic on it an
   them, were respawned, and their spawns were shut for a minute each, until none was left and no more came while they
   rode. A player now counts as on the bus for two seconds after they last were, and the bus remembers its places over
   more time.
+- **Zombies round the bus, not into it.** The route planner and the push that keeps mobs out of the bus now go by the
+  same outline (the planner went by its body, the push by a wider box: zombies routed along its side were pushed back
+  off it every tick, and stood there). A zombie getting nowhere by the bus goes round it by its nearest end, and picks the
+  window or door it can walk to soonest round the bus, not the nearest one as the crow flies (on its far side).
+- **No dolphin dive on the bus.** Diving (sneak + jump) on the bus threw players out of it; it doesn't dive there.
 - **Planks over the barriers.** The arena's barriers get the bus windows' planks in a match: five nailed across each
   one's opening on the zombies' side, each at its own height, tilt and overhang (random, different for each barrier).
   As zombies break a barrier a plank comes off each stage, falling away on their side, in an order of its own; repaired,

@@ -79,6 +79,9 @@ public final class ZombieBrain
 		long followUntil;
 		/** At a broken window, so it may duck to get through (ZombieDuck). */
 		boolean mayDuck;
+		/** Getting nowhere by a bus: going round it by this corner first, since when. */
+		Location round;
+		long roundSince;
 	}
 
 	/** Going by a door for this long at most before it looks again (doors open, the player moves on). */
@@ -269,6 +272,26 @@ public final class ZombieBrain
 				goalBody = ZombiePathing.ZOMBIE;
 				s.job += " by way of a door";
 			}
+		}
+		// Getting nowhere by a bus (it is between it and where it is going): round the bus by its nearest end first
+		if(s.round != null && (tick - s.roundSince > 100 || s.round.getWorld() != at.getWorld() || at.distanceSquared(s.round) < 1.0))
+			s.round = null;
+		if(s.round == null && s.progressFrom != null && tick - s.progressSince > 40 && at.distanceSquared(goal) > 4)
+		{
+			Location corner = com.theprogrammingturkey.comz.game.bus.Buses.cornerToward(at, goal);
+			if(corner != null)
+			{
+				s.round = corner;
+				s.roundSince = tick;
+				s.route = null;
+				s.progressSince = tick;
+			}
+		}
+		if(s.round != null)
+		{
+			goal = s.round;
+			goalBody = ZombiePathing.ZOMBIE;
+			s.job += " round the bus";
 		}
 		s.goal = goal;
 		watchProgress(mob, s, at, goal, held, player, tick);

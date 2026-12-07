@@ -4,6 +4,7 @@ import com.theprogrammingturkey.comz.COMZombies;
 import com.theprogrammingturkey.comz.game.Game;
 import com.theprogrammingturkey.comz.game.GameManager;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -426,6 +427,15 @@ public final class Buses implements Listener
 			if(bus.world.equals(world) && bus.blocksSpot(x, floor, z))
 				return true;
 		return false;
+	}
+
+	/** A way round the bus near `from` for a mob stuck getting to `to` (null: no bus near). */
+	public static Location cornerToward(Location from, Location to)
+	{
+		for(Bus bus : RUNNING)
+			if(bus.near(from, 9))
+				return bus.cornerToward(from, to);
+		return null;
 	}
 
 	/** Whether a player is in (or on) a bus, where fire and lava can't reach them. */

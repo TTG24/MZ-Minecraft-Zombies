@@ -546,6 +546,8 @@ public class DiveListener implements Listener
 				block = "sneak held too briefly (< " + SNEAK_HOLD_MS + "ms) or no sneak-toggle seen";
 			else if(!inActiveGame(p))
 				block = "not in an active game";
+			else if(com.theprogrammingturkey.comz.game.bus.Buses.under(p) != null)
+				block = "on the bus"; // (diving in it threw them out of it)
 		}
 		if(block == null)
 		{

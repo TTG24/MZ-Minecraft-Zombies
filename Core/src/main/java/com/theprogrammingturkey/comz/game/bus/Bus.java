@@ -353,8 +353,53 @@ public final class Bus
 		if(Math.abs(x - ox) > 8 || Math.abs(z - oz) > 8)
 			return false;
 		double[] q = local(x, floor, z, now());
-		float[] hb = shape.hit;
-		return q[0] > -1.45 && q[0] < 1.45 && q[2] > hb[2] && q[2] < hb[5] && q[1] > -1.0 && q[1] < hb[4];
+		return inFootprint(q, 0.25) && q[1] > -1.0 && q[1] < shape.roofTop;
+	}
+
+	/**
+	 * Whether a bus-space point (x, z) is on the bus's footprint (its body: between its sides, from its back bumper to its
+	 * plough), grown by `grow`. The zombies' route planner and the push that keeps mobs out of it both go by this, so a
+	 * route along its side is never one the push undoes.
+	 */
+	boolean inFootprint(double[] q, double grow)
+	{
+		float[] in = shape.ride.get(0);
+		return q[0] > in[0] - grow && q[0] < in[3] + grow && q[2] > in[2] - 0.25 - grow && q[2] < in[5] + 0.55 + grow;
+	}
+
+	/**
+	 * A way round the bus for a mob at `from` stuck getting to `to` (it is between them): the corner of the bus (a little
+	 * out from it, on the ground) that makes the shortest walk from one to the other.
+	 */
+	public Location cornerToward(Location from, Location to)
+	{
+		double[] a = local(from.getX(), from.getY(), from.getZ(), now()), b = local(to.getX(), to.getY(), to.getZ(), now());
+		float[] in = shape.ride.get(0);
+		double best = Double.MAX_VALUE;
+		double[] pick = null;
+		for(double cx : new double[]{in[0] - 1.0, in[3] + 1.0})
+			for(double cz : new double[]{in[2] - 1.2, in[5] + 1.5})
+			{
+				double d = Math.hypot(cx - a[0], cz - a[2]) + Math.hypot(b[0] - cx, b[2] - cz);
+				// (not the corner it is already at)
+				if(Math.hypot(cx - a[0], cz - a[2]) < 1.0)
+					continue;
+				if(d < best)
+				{
+					best = d;
+					pick = new double[]{cx, cz};
+				}
+			}
+		if(pick == null)
+			return null;
+		Vector w = world(new Vector3f((float) pick[0], 0, (float) pick[1]));
+		return new Location(world, w.getX(), groundAt(world, w.getX(), w.getZ(), heave), w.getZ());
+	}
+
+	/** Whether a spot is near this bus (within `r` blocks of its middle). */
+	public boolean near(Location l, double r)
+	{
+		return l.getWorld() == world && Math.abs(l.getX() - ox) < r && Math.abs(l.getZ() - oz) < r;
 	}
 
 	/** How far open a doorway's doors are (0 shut, 1 open). */

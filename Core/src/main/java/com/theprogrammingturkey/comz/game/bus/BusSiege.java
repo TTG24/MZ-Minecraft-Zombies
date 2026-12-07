@@ -221,8 +221,10 @@ final class BusSiege
 			Location l = e.getLocation();
 			double[] q = bus.local(l.getX(), l.getY(), l.getZ(), here);
 			double half = e.getWidth() / 2;
-			double x0 = hb[0] - half, x1 = hb[3] + half, z0 = hb[2] - half, z1 = hb[5] + half;
-			if(q[0] <= x0 || q[0] >= x1 || q[2] <= z0 || q[2] >= z1 || q[1] > hb[4] || q[1] + e.getHeight() < 0.3)
+			// the body's footprint, as the route planner has it (Bus.inFootprint)
+			float[] in = shape.ride.get(0);
+			double x0 = in[0] - half, x1 = in[3] + half, z0 = in[2] - 0.25 - half, z1 = in[5] + 0.55 + half;
+			if(q[0] <= x0 || q[0] >= x1 || q[2] <= z0 || q[2] >= z1 || q[1] > shape.roofTop || q[1] + e.getHeight() < 0.3)
 				continue;
 			// the shortest way out
 			double[][] ways = {{x0 - 0.02, q[2]}, {x1 + 0.02, q[2]}, {q[0], z0 - 0.02}, {q[0], z1 + 0.02}};
@@ -438,6 +440,22 @@ final class BusSiege
 			inside.put(mob.getUniqueId(), new double[]{inX, mid});
 			unsprint(mob);
 		}
+	}
+
+	/**
+	 * How far a mob at `l` walks to a spot beside the bus (bus space): straight there on its own side, or round the nearer
+	 * end of the bus to the other side.
+	 */
+	private double walkRound(Location l, Vector3f spot)
+	{
+		double[] q = bus.local(l.getX(), l.getY(), l.getZ(), bus.now());
+		if(Math.signum(q[0]) == Math.signum(spot.x) || Math.abs(q[2]) > 6.5)
+			return Math.hypot(spot.x - q[0], spot.z - q[2]);
+		float[] in = shape.ride.get(0);
+		double best = Double.MAX_VALUE;
+		for(double cz : new double[]{in[2] - 1.2, in[5] + 1.5})
+			best = Math.min(best, Math.hypot(q[0], cz - q[2]) + Math.abs(q[0]) + Math.abs(spot.x) + Math.abs(spot.z - cz));
+		return best;
 	}
 
 	/** The side's distance from the middle of the bus (its skin). */
@@ -934,7 +952,7 @@ final class BusSiege
 				if(pass == 0 && latched[i] != null)
 					continue;
 				Vector w = bus.world(shape.windows.get(i).latch());
-				double d = (w.getX() - l.getX()) * (w.getX() - l.getX()) + (w.getZ() - l.getZ()) * (w.getZ() - l.getZ());
+				double d = walkRound(l, shape.windows.get(i).latch());
 				if(d < bestD)
 				{
 					bestD = d;
@@ -948,7 +966,7 @@ final class BusSiege
 				if(bus.doorOpenness(i) < 0.7)
 					continue;
 				Vector w = bus.world(shape.doors.get(i).exit());
-				double d = (w.getX() - l.getX()) * (w.getX() - l.getX()) + (w.getZ() - l.getZ()) * (w.getZ() - l.getZ());
+				double d = walkRound(l, shape.doors.get(i).exit());
 				if(d < bestD)
 				{
 					bestD = d;
