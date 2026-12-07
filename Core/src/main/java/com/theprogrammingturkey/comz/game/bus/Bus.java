@@ -1184,7 +1184,11 @@ public final class Bus
 	{
 		for(Player p : world.getPlayers())
 			if(Math.abs(p.getLocation().getX() - ox) < 20 && Math.abs(p.getLocation().getZ() - oz) < 20 && aboard(p))
+			{
 				lastAboard.put(p.getUniqueId(), tick);
+				// for MZMovementPlugin: no dolphin dive on the bus (its launch threw players out through the bus's walls)
+				p.setMetadata("mz_on_bus", new org.bukkit.metadata.FixedMetadataValue(COMZombies.getPlugin(), Bukkit.getCurrentTick()));
+			}
 		if(tick % 200 == 0)
 			lastAboard.values().removeIf(t -> tick - t > ABOARD_GRACE);
 	}
