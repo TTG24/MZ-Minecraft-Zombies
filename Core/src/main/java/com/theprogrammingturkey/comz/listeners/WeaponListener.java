@@ -437,7 +437,7 @@ public class WeaponListener implements Listener
 		if(impact == null)
 			return; // into the open air: nothing to burst on
 		if(first == null)
-			ImpactMessages.send(wall.block(), impact, wall.face(), ImpactMessages.SCORCH, unit);
+			ImpactMessages.send(wall.block(), impact, wall.face(), type.isPackAPunched() ? ImpactMessages.SCORCH_RED : ImpactMessages.SCORCH, unit);
 		// how healthy everything was before, to tell how much of it the burst took
 		java.util.Map<Mob, Double> before = new java.util.HashMap<>();
 		for(Mob m : game.spawnManager.getEntities())

@@ -16,12 +16,13 @@ import java.nio.ByteBuffer;
  * hole, a knife cut, the Ray Gun's scorch) that suits the block. Players without the mod get a puff of the block.
  * <p>
  * Wire format: the point (3 doubles), the block (3 ints), the side hit (byte: Minecraft's down, up, north, south, west,
- * east), the kind (byte: 0 bullet, 1 knife, 2 scorch), and the direction of the shot or cut (3 floats).
+ * east), the kind (byte: 0 bullet, 1 knife, 2 scorch, 3 red scorch: the Pack-a-Punched Ray Gun's; a mod older than
+ * 1.8.12 draws it as a bullet hole), and the direction of the shot or cut (3 floats).
  */
 public final class ImpactMessages
 {
 	public static final String CHANNEL = "tacticalmovement:impact";
-	public static final byte BULLET = 0, KNIFE = 1, SCORCH = 2;
+	public static final byte BULLET = 0, KNIFE = 1, SCORCH = 2, SCORCH_RED = 3;
 	private static final double RANGE_SQUARED = 64 * 64;
 
 	private ImpactMessages()

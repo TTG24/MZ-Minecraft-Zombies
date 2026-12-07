@@ -1,3 +1,9 @@
+# MinecraftZombies 1.13.3
+
+## Fixed since 1.13.2
+- **The Pack-a-Punched Ray Gun leaves red scorch marks.** Its bolt was red but the burn it left on walls and floors was
+  the plain Ray Gun's green; with MZ-Movement 1.8.12 it is red now. (Older mods draw it as a bullet hole.)
+
 # MinecraftZombies 1.13.2
 
 A bus that drives players round the arena on a route of its own, and a Pack-a-Punch machine with its own model, made
