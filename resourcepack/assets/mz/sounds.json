@@ -379,5 +379,1381 @@
         "volume": 1.0
       }
     ]
+  },
+  "powerup_hum_max_ammo_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_max_ammo_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_max_ammo_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_insta_kill_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_insta_kill_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_double_points_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_double_points_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_nuke_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_nuke_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_carpenter_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_carpenter_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_hum_fire_sale_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_hum_fire_sale_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_insta_kill_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_insta_kill_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_double_points_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_double_points_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_fire_sale_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_fire_sale_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_in": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_in",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_0": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_0",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_1": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_2": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_3": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_4": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_5": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_5",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_6": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_seg_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_seg_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_nuke_out_7": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_nuke_out_7",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_max_ammo": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_max_ammo",
+        "volume": 1.0
+      }
+    ]
+  },
+  "powerup_active_carpenter": {
+    "sounds": [
+      {
+        "name": "mz:powerup_active_carpenter",
+        "volume": 1.0
+      }
+    ]
   }
 }

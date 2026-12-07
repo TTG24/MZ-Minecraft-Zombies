@@ -47,6 +47,17 @@ config:
     disableHunger: true
     # Players take fall damage in arena copies (turns the fallDamage game rule on there).
     playerFallDamage: true
+    # Players take damage from fire, lava and magma blocks in arena copies (turns the fireDamage game rule on there).
+    playerFireDamage: true
+    # How much each of those hurts a player in a match, in hearts a hit: fire (standing in it), lava, and standing on a
+    # magma block. The first hit lands as soon as they step in.
+    fireDamageHearts: 0.5
+    lavaDamageHearts: 2.0
+    magmaDamageHearts: 1.5
+    # Seconds from one hit to the next while they stay in it (Minecraft's own is 0.5: the shortest there is).
+    fireDamageSeconds: 0.5
+    lavaDamageSeconds: 1.5
+    magmaDamageSeconds: 1.1
     # Seconds after being hit before a player starts healing (standard 5).
     healTime: 5
     # Damage a zombie hit does. 9 = down in 3 hits; with Juggernog it takes 5.
@@ -132,6 +143,30 @@ config:
       spitCooldownSeconds: 4
       spitBlurSeconds: 5
 
+    # ---- Denizens ----
+    # Small, fast crawling fog creatures. They only come out where an Ambience fog area (the Ambience plugin 1.8.0+) is at
+    # least minFogDensity thick, at a player standing in it: one every spawnSeconds or so, between minDistance and
+    # maxDistance blocks away, up to maxAlive at once (perExtraPlayer more for each player after the first). They are extra
+    # to the round (not counted, never hold it open, no power-ups, no points). Out of the thick fog for leaveSeconds, one
+    # goes back into it. speed: times an ordinary zombie's.
+    # One that reaches a player leaps onto their head and scratches at their face every scratchSeconds, for scratchHearts
+    # hearts (Juggernog or not). Only one can be on anyone at a time, and no more come out while one is. Shots pass it by: the
+    # player knocks it off with knifeHits knife swings (any round).
+    denizens:
+      enabled: true
+      minFogDensity: 5
+      fromRound: 1
+      maxAlive: 3
+      perExtraPlayer: 1
+      spawnSeconds: 4
+      minDistance: 6
+      maxDistance: 14
+      leaveSeconds: 6
+      speed: 1.6
+      knifeHits: 3
+      scratchSeconds: 1
+      scratchHearts: 1
+
     # ---- Extraction ----
     # A way out of a match with bonus money, in arenas with extraction points (/z extractadd). In an extraction round the
     # points light up for the first windowSeconds; a player in one presses the interact key, and more than half of the
@@ -198,11 +233,17 @@ config:
     # by scoreDropGrowth (x1.14) after each. Only inside a room when the arena has rooms. maxPerRound: 0 = no limit
     # (World at War had 4).
     # Which power-ups an arena has is in its arena settings. A drop stays 15 seconds, then blinks out over 11.5 more.
+    # humVolume: each kind of drop hums its own loop while it is on the ground (mz:powerup_hum_*, players with the server
+    # pack). 0 = off; below 1 it also carries less far (Minecraft hears a sound out to 16 x its volume blocks).
+    # activeVolume: each power-up's own sound while it is in effect, for everyone in the match (Max Ammo and Carpenter
+    # once; Insta-kill, Double points and Fire sale for their timer; the Nuke until its last zombie drops). 0 = off.
     powerUps:
       randomDropPercent: 3
       firstScoreDrop: 2000
       scoreDropGrowth: 1.14
       maxPerRound: 0
+      humVolume: 1.0
+      activeVolume: 0.8
     # Seconds a dropped power-up stays on the ground.
     perkLife: 15
     # true = every mystery box location is active at once. false = one box at a time, moving around.

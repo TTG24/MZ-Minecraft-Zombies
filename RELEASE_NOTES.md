@@ -1,3 +1,32 @@
+# MinecraftZombies 1.9.8
+
+Denizens crawl out of the fog, the Nuke sets zombies alight, every power-up has its own spooky sounds, and fire, lava
+and magma hurt.
+
+## New since 1.8.7
+- **Denizens.** Small, fast crawling fog creatures come out of thick fog at players standing in it (an Ambience fog area
+  of density 5 or more; needs Ambience 1.8.0). One that reaches a player leaps onto their head and scratches at their
+  face until they knock it off with three knife swings (shots pass it by). Only one can be on anyone at a time. They are
+  extra to the round: not counted in the zombies left, no points, no power-ups. Settings under `denizens` in config.yml.
+  Players see them with MZ-Movement 1.8.6, others with MZMovementPlugin 0.4.3.
+- **The Nuke burns.** Every zombie out when a Nuke is picked up is set alight, the nearest to the players first. Each
+  burns where it stands, screaming, then drops dead, charred.
+- **Power-up sounds.** Each power-up hums its own dark loop while it lies on the ground, and has its own sound while it
+  is in effect: Max Ammo and Carpenter once, Insta-Kill, Double Points and Fire Sale for their timer, the Nuke until its
+  last zombie drops. The sound in effect waits until the announcer has called the power-up out. Volumes:
+  `powerUps.humVolume` and `powerUps.activeVolume`. The sounds are in the server's zombie-sounds pack.
+- **Fire, lava and magma hurt.** Players now take damage from them in arena copies (the arena worlds themselves can
+  keep fire damage off for building): fire half a heart every half second, lava 2 hearts every 1.5 seconds, magma 1.5
+  hearts every 1.1 seconds, the first hit as soon as they step in. Nothing burns before the match starts. Settings:
+  `playerFireDamage`, `fireDamageHearts`, `lavaDamageHearts`, `magmaDamageHearts` and the matching `...DamageSeconds`.
+- **Zombies wade at full speed.** Zombies and hellhounds no longer slow to a crawl in water and lava.
+
+## Fixed
+- **Zombies stuck on railings.** A zombie pushed into iron bars or another thin railing under a BlockBlocker barrier no
+  longer jumps up onto it and gets stuck there, and one already up there climbs back down.
+- **Sawed-off model.** Its stock was one big block; it is now a slim pistol grip like the double-barrel's (server gun
+  pack, `tools/gun_models`).
+
 # MinecraftZombies 1.8.7
 
 Setup outlines keep up with you.

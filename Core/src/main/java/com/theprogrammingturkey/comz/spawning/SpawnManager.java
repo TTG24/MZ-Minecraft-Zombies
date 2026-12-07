@@ -218,7 +218,7 @@ public class SpawnManager
 		lastRespawn.remove(mob);
 		lost.remove(mob);
 
-		if(mobs.isEmpty() && mobsSpawned >= mobsToSpawn)
+		if(getZombiesAlive() == 0 && mobsSpawned >= mobsToSpawn)
 			game.nextWave();
 
 		game.scoreboard.update();
@@ -324,7 +324,7 @@ public class SpawnManager
 		if(extractionDelay == 0 && this.mobsSpawned >= this.mobsToSpawn)
 			return;
 
-		if(mobs.size() >= ConfigManager.getMainConfig().maxZombies)
+		if(getZombiesAlive() >= ConfigManager.getMainConfig().maxZombies)
 		{
 			// Waiting for room: check back at most twice a second, never in the same tick (that would spin the server)
 			game.scheduleMatchTask(Math.max(10L, spawnDelayTicks()), () ->
@@ -524,6 +524,11 @@ public class SpawnManager
 			return true;
 		}
 		long sinceRespawn = now - lastRespawn.getOrDefault(mob, 0L);
+		if(respawnMs > 0 && idle >= respawnMs && com.theprogrammingturkey.comz.game.Denizens.is(mob))
+		{
+			killMob(mob); // a denizen that found no one goes back into the fog (it isn't owed to the round)
+			return true;
+		}
 		if(respawnMs > 0 && idle >= respawnMs && sinceRespawn >= respawnMs)
 		{
 			lastRespawn.put(mob, now);
@@ -583,6 +588,13 @@ public class SpawnManager
 		if(ent != null)
 			mobs.add(ent);
 		return ent;
+	}
+
+	/** A mob that is extra to the round (a denizen): one of the match's mobs, but never counted in it. */
+	public void addExtra(Mob mob)
+	{
+		mobs.add(mob);
+		game.scoreboard.update();
 	}
 
 	public Player getNearestPlayer(Entity e)
@@ -728,9 +740,14 @@ public class SpawnManager
 		return this.mobsSpawned;
 	}
 
+	/** The round's zombies alive (the denizens, extra to the round, are not counted). */
 	public int getZombiesAlive()
 	{
-		return this.mobs.size();
+		int n = 0;
+		for(Mob mob : mobs)
+			if(!com.theprogrammingturkey.comz.game.Denizens.is(mob))
+				n++;
+		return n;
 	}
 
 	public int getSpawnInterval()

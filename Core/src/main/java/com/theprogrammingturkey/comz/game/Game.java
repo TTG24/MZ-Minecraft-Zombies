@@ -2240,7 +2240,8 @@ public class Game
 		mob.setMetadata("mz_killed", new org.bukkit.metadata.FixedMetadataValue(plugin, headshot ? "headshot" : "body"));
 		if(killer != null)
 			mob.setMetadata("mz_killer", new org.bukkit.metadata.FixedMetadataValue(plugin, killer.getUniqueId().toString()));
-		mob.getWorld().playSound(mob.getLocation(), headshot ? "mz:zombie_headshot" : "mz:zombie_death", org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
+		String sound = Denizens.is(mob) ? "mz:denizen_death" : headshot ? "mz:zombie_headshot" : "mz:zombie_death";
+		mob.getWorld().playSound(mob.getLocation(), sound, org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
 	}
 
 	public void damageMob(Mob mob, Player player, float damageAmount, boolean headshot)
@@ -2265,6 +2266,20 @@ public class Game
 
 	public void damageMob(Mob mob, Player player, float damageAmount, boolean headshot, boolean knife)
 	{
+		// Burning from the Nuke: it dies by itself, for no points
+		if(com.theprogrammingturkey.comz.game.features.ZombieBurn.isBurning(mob))
+			return;
+		// A denizen: knifeHits knife swings kill it, whatever the round; it pays no points and drops nothing
+		if(Denizens.is(mob))
+		{
+			if(Denizens.hurt(this, mob, damageAmount, knife))
+			{
+				playZombieDeath(mob, false, player);
+				mob.remove();
+				spawnManager.removeEntity(mob);
+			}
+			return;
+		}
 		// A soldier's armour takes part of a body hit
 		damageAmount = SpecialZombies.armoured(mob, damageAmount, headshot);
 		boolean popHead = popNextHead;
@@ -2281,7 +2296,8 @@ public class Game
 			else
 				player.getWorld().playSound(mob.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1f, 1f);
 
-			powerUpManager.powerUpDrop(mob, player);
+			if(!Denizens.is(mob)) // (no power-ups out of the fog)
+				powerUpManager.powerUpDrop(mob, player);
 			mob.remove();
 			PointManager.INSTANCE.addPoints(player, killPoints(headshot, knife) * (isDoublePoints() ? 2 : 1));
 
@@ -2291,7 +2307,7 @@ public class Game
 			if(mob instanceof Zombie)
 				zombieKilled(player);
 
-			if(spawnManager.getEntities().isEmpty() && spawnManager.getMobsSpawned() == spawnManager.getMobsToSpawn())
+			if(spawnManager.getZombiesAlive() == 0 && spawnManager.getMobsSpawned() == spawnManager.getMobsToSpawn())
 			{
 				if(mob instanceof Wolf)
 					powerUpManager.dropPowerUp(mob, PowerUp.MAX_AMMO);
@@ -2305,7 +2321,8 @@ public class Game
 			else
 				player.getWorld().playSound(mob.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1f, 1f);
 
-			powerUpManager.powerUpDrop(mob, player);
+			if(!Denizens.is(mob)) // (no power-ups out of the fog)
+				powerUpManager.powerUpDrop(mob, player);
 			mob.remove();
 			PointManager.INSTANCE.addPoints(player, killPoints(headshot, knife) * (isDoublePoints() ? 2 : 1));
 
@@ -2315,7 +2332,7 @@ public class Game
 			if(mob instanceof Zombie)
 				zombieKilled(player);
 
-			if(spawnManager.getEntities().isEmpty() && spawnManager.getMobsSpawned() == spawnManager.getMobsToSpawn())
+			if(spawnManager.getZombiesAlive() == 0 && spawnManager.getMobsSpawned() == spawnManager.getMobsToSpawn())
 			{
 				if(mob instanceof Wolf)
 					powerUpManager.dropPowerUp(mob, PowerUp.MAX_AMMO);
@@ -2326,7 +2343,7 @@ public class Game
 		{
 			mob.setHealth(mobHealth);
 			if(mob instanceof Zombie)
-				player.getWorld().playSound(mob.getLocation(), Sound.ENTITY_ZOMBIE_HURT, 1f, 1f);
+				player.getWorld().playSound(mob.getLocation(), Sound.ENTITY_ZOMBIE_HURT, 1f, Denizens.is(mob) ? 1.7f : 1f);
 			else
 				player.getWorld().playSound(mob.getLocation(), Sound.ENTITY_GENERIC_HURT, 1f, 1f);
 

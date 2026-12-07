@@ -141,7 +141,9 @@ public final class HitResolver
 	{
 		List<Mob> mobs = new ArrayList<>();
 		for(Mob mob : game.spawnManager.getEntities())
-			if(mob != null && mob.isValid() && !mob.isDead() && mob.getWorld() == shooter.getWorld() && which.test(mob))
+			if(mob != null && mob.isValid() && !mob.isDead() && mob.getWorld() == shooter.getWorld() && which.test(mob)
+					&& !com.theprogrammingturkey.comz.game.Denizens.isLatched(mob)
+					&& !com.theprogrammingturkey.comz.game.features.ZombieBurn.isBurning(mob))
 				mobs.add(mob);
 		int ago = lag(shooter);
 		List<List<Hit>> out = new ArrayList<>();
@@ -241,7 +243,9 @@ public final class HitResolver
 
 		Map<Integer, Mob> mobs = new HashMap<>();
 		for(Mob mob : p.game.spawnManager.getEntities())
-			if(mob != null && mob.isValid() && !mob.isDead() && mob.getWorld() == player.getWorld())
+			if(mob != null && mob.isValid() && !mob.isDead() && mob.getWorld() == player.getWorld()
+					&& !com.theprogrammingturkey.comz.game.Denizens.isLatched(mob)
+					&& !com.theprogrammingturkey.comz.game.features.ZombieBurn.isBurning(mob))
 				mobs.put(mob.getEntityId(), mob);
 		List<List<Hit>> out = new ArrayList<>();
 		int ago = lag(player);

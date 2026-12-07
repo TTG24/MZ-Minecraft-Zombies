@@ -139,6 +139,7 @@ public class COMZombies extends JavaPlugin
 		com.theprogrammingturkey.comz.game.ZombieSounds.start(this);
 		com.theprogrammingturkey.comz.game.BoxEffects.start(this);
 		com.theprogrammingturkey.comz.game.SpecialZombies.start(this);
+		com.theprogrammingturkey.comz.game.Denizens.start(this);
 		com.theprogrammingturkey.comz.game.TeleporterLinks.start(this);
 		com.theprogrammingturkey.comz.game.ZombieBrain.start(this);
 		getServer().getMessenger().registerOutgoingPluginChannel(this, com.theprogrammingturkey.comz.util.BloodMessages.CHANNEL);
@@ -222,6 +223,7 @@ public class COMZombies extends JavaPlugin
 		m.registerEvents(new WeaponListener(dive), this);
 		m.registerEvents(new com.theprogrammingturkey.comz.listeners.KnifeListener(), this);
 		com.theprogrammingturkey.comz.game.features.ZombieShock.register(this);
+		com.theprogrammingturkey.comz.game.features.ZombieBurn.register(this);
 		m.registerEvents(new com.theprogrammingturkey.comz.game.features.PerkDrink(), this);
 		// R-to-reload: the Tactical Movement client mod sends this empty plugin message when R is pressed.
 		getServer().getMessenger().registerIncomingPluginChannel(this, "tacticalmovement:reload",

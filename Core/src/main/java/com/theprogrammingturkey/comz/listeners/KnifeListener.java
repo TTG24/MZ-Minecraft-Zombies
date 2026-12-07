@@ -111,6 +111,9 @@ public class KnifeListener implements Listener
 		Integer last = lastSwing.put(player.getUniqueId(), tick);
 		if(last != null && last == tick)
 			return;
+		// A denizen on their head: the swing goes at it, wherever they aim
+		if(com.theprogrammingturkey.comz.game.Denizens.knife(player, game))
+			return;
 		Location eye = player.getEyeLocation();
 		Vector from = eye.toVector(), dir = eye.getDirection().normalize();
 		double reach = ConfigManager.getMainConfig().meleeRange + REACH_SLACK;

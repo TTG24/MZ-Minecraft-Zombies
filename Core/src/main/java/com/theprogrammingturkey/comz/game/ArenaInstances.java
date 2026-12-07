@@ -482,6 +482,10 @@ public final class ArenaInstances
 		if(com.theprogrammingturkey.comz.util.ApiCompat.FALL_DAMAGE != null)
 			world.setGameRule(com.theprogrammingturkey.comz.util.ApiCompat.FALL_DAMAGE,
 					COMZombies.getPlugin().getConfig().getBoolean("config.gameSettings.playerFallDamage", true));
+		// The same for fire, lava and magma blocks (config.gameSettings.playerFireDamage; how much: EntityListener)
+		if(com.theprogrammingturkey.comz.util.ApiCompat.FIRE_DAMAGE != null)
+			world.setGameRule(com.theprogrammingturkey.comz.util.ApiCompat.FIRE_DAMAGE,
+					COMZombies.getPlugin().getConfig().getBoolean("config.gameSettings.playerFireDamage", true));
 		if(worldGuard)
 			WorldGuardInstances.copy(source, world, template.arena.getWorldGuardRegionId());
 	}

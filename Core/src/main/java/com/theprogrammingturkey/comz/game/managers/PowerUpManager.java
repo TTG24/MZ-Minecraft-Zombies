@@ -57,6 +57,17 @@ import net.kyori.adventure.title.Title;
  * <b>On the ground</b> a drop is a gold model (mzguns:powerup_* in the server pack) on an item display, with a red outline,
  * a red haze and red sparks, spinning, bobbing and drifting a little. It stays 15 seconds, then blinks, faster and faster,
  * and is gone after 26.5 seconds. Walking into it picks it up.
+ * <p>
+ * <b>Its hum</b>: each kind has its own looping hum (mz:powerup_hum_&lt;power-up&gt;_* in the server pack; made by
+ * resourcepack/make_powerup_hums.py), heard by players with the pack from where the drop is. Minecraft can't change the
+ * volume of a playing sound, so, like the barrier repair loop, it is half-second pieces played back to back: _in fades it in
+ * over the first two, then _seg_k, and when it is picked up or gone _out_k fades it away from where it got to.
+ * <p>
+ * <b>In effect</b>, each power-up has its own sound too, for everyone in the match with the pack (mz:powerup_active_*;
+ * resourcepack/make_powerup_active.py): Max Ammo (the shortest) and Carpenter play once; Insta-kill, Double points and
+ * Fire sale loop for as long as their timer runs; the Nuke loops until the last zombie it set alight has dropped. The
+ * loops are pieces played back to back like the hum, fading out (_out_k) when the power-up ends. Each starts once the
+ * announcer has called the power-up out ({@link #announcerTicks}), so the two don't talk over each other.
  */
 public class PowerUpManager
 {
@@ -71,6 +82,9 @@ public class PowerUpManager
 			b.add(i < 15 ? 10 : i < 25 ? 5 : 2);
 		BLINKS = b.stream().mapToInt(Integer::intValue).toArray();
 	}
+
+	/** The hum: ticks per piece, pieces in the loop, and pieces the fade-in covers: must match make_powerup_hums.py. */
+	private static final int HUM_SEGMENT_TICKS = 10, HUM_SEGMENTS = 8, HUM_IN_SEGMENTS = 2;
 
 	private static final double PICKUP_RANGE = 1.4;
 	private static final float SIZE = 1.15f;
@@ -92,6 +106,10 @@ public class PowerUpManager
 		/** Where it drifts to (offset from the anchor), and where it is now. */
 		double tx, ty, tz, x, y, z;
 		int nextTarget;
+		/** The hum's next piece (-1 before it has started) and the age it is due at; stopped once it has faded out. */
+		int humSegment = -1;
+		int humDue;
+		boolean humStopped;
 
 		Drop(PowerUp type, Location anchor)
 		{
@@ -188,7 +206,43 @@ public class PowerUpManager
 				if(age % 10 == 0)
 					at.getWorld().spawnParticle(Particle.END_ROD, at, 1, 0.25, 0.25, 0.25, 0.01);
 			}
+			hum();
 			return true;
+		}
+
+		/** Its hum: faded in, then one half-second piece after another, from where it is now. */
+		void hum()
+		{
+			if(humStopped || age < humDue)
+				return;
+			String base = "mz:powerup_hum_" + type.name().toLowerCase();
+			if(humSegment < 0)
+			{
+				hear(where(), base + "_in");
+				humSegment = HUM_IN_SEGMENTS;
+				humDue = age + HUM_IN_SEGMENTS * HUM_SEGMENT_TICKS;
+				return;
+			}
+			hear(where(), base + "_seg_" + humSegment);
+			humSegment = (humSegment + 1) % HUM_SEGMENTS;
+			humDue = age + HUM_SEGMENT_TICKS;
+		}
+
+		/** Picked up or gone: the piece playing runs out, and in place of the next one the hum fades away. */
+		void humOut()
+		{
+			if(humStopped)
+				return;
+			humStopped = true;
+			if(humSegment < 0)
+				return; // it never started
+			Location at = where();
+			String sound = "mz:powerup_hum_" + type.name().toLowerCase() + "_out_" + humSegment;
+			int wait = Math.max(0, humDue - age);
+			if(wait == 0)
+				hear(at, sound);
+			else
+				Bukkit.getScheduler().runTaskLater(COMZombies.getPlugin(), () -> hear(at, sound), wait);
 		}
 
 		void show(boolean on)
@@ -203,9 +257,27 @@ public class PowerUpManager
 
 		void remove()
 		{
+			humOut();
 			model.remove();
 			aura.remove();
 		}
+	}
+
+	/**
+	 * A piece of a drop's hum, for the players near it with the server pack (without it there is nothing to hear, and the
+	 * client would only log that the sound is missing). powerUps.humVolume: Minecraft hears a sound out to 16 x its volume
+	 * blocks, so below 1 it also carries less far.
+	 */
+	private static void hear(Location at, String sound)
+	{
+		float volume = (float) setting("humVolume", 1.0);
+		org.bukkit.World world = at.getWorld();
+		if(volume <= 0 || world == null || Bukkit.getWorld(world.getUID()) == null)
+			return; // off, or the arena copy is gone
+		double range = 16 * Math.max(1, volume) + 2;
+		for(Player p : world.getPlayers())
+			if(ResourcePackListener.hasPack(p) && p.getLocation().distanceSquared(at) <= range * range)
+				p.playSound(at, sound, SoundCategory.MASTER, volume, 1f);
 	}
 
 	private final List<Drop> drops = new ArrayList<>();
@@ -219,6 +291,51 @@ public class PowerUpManager
 
 	/** Timed power-ups running: the tick each ends and how long it was. */
 	private final Map<PowerUp, Long> endsAt = new EnumMap<>(PowerUp.class);
+
+	/** A power-up's sound while it is in effect: when it begins (once the announcer is done), the next piece (-1 before
+	 * it has started), when it is due, whether it is to fade out there, and whether it is a one-shot (played once). */
+	private static final class Active
+	{
+		final long begins;
+		final boolean once;
+		int segment = -1;
+		long due;
+		boolean stopping;
+
+		Active(long begins, boolean once)
+		{
+			this.begins = begins;
+			this.once = once;
+			this.due = begins;
+		}
+	}
+
+	/**
+	 * How long each power-up's announcer line runs (ticks): its sound in effect waits for it, so the two don't talk over
+	 * each other. Measured from the pack's mz:announcer_* (resourcepack/make_announcer.py): where the voice and its echo
+	 * have fallen 30 dB, the loop's own one-second fade-in covering what is left. Measure again if the lines are remade.
+	 * No wait when the announcer is turned off (powerUpAnnouncerVolume 0).
+	 */
+	private static int announcerTicks(PowerUp powerUp)
+	{
+		if(ConfigManager.getMainConfig().powerUpAnnouncerVolume <= 0)
+			return 0;
+		return switch(powerUp)
+		{
+			case MAX_AMMO -> 75;
+			case INSTA_KILL -> 67;
+			case DOUBLE_POINTS -> 76;
+			case NUKE -> 73;
+			case CARPENTER -> 66;
+			case FIRE_SALE -> 61;
+			default -> 0;
+		};
+	}
+
+	/** The power-ups sounding now (the looping ones). */
+	private final Map<PowerUp, Active> active = new EnumMap<>(PowerUp.class);
+	/** The Nuke's sound runs at least this long, even with nothing to burn. */
+	private static final int NUKE_SOUND_MIN_TICKS = 40;
 	private final Map<PowerUp, Integer> lengths = new EnumMap<>(PowerUp.class);
 
 	public PowerUpManager(Game game)
@@ -265,6 +382,7 @@ public class PowerUpManager
 		drops.clear();
 		endsAt.clear();
 		lengths.clear();
+		active.clear();
 		// (and their effects off: a timer dropped here without this left an Insta-kill on into the next match)
 		game.setInstaKill(false);
 		game.setDoublePoints(false);
@@ -451,7 +569,8 @@ public class PowerUpManager
 			}
 		}
 		PowerUpHud.update(game, endsAt, lengths, now);
-		if(drops.isEmpty() && endsAt.isEmpty())
+		tickActive(now);
+		if(drops.isEmpty() && endsAt.isEmpty() && active.isEmpty())
 		{
 			PowerUpHud.clear(game);
 			stopTask();
@@ -546,12 +665,92 @@ public class PowerUpManager
 					PointManager.INSTANCE.addPoints(pl, points);
 					PointManager.INSTANCE.notifyPlayer(pl);
 				}
-				game.spawnManager.nuke();
+				// every zombie out set alight, one after another, burning a moment, then dropping (ZombieBurn)
+				com.theprogrammingturkey.comz.game.features.ZombieBurn.nuke(game);
 			}
 			default ->
 			{
 			}
 		}
+		startActive(powerUp);
+	}
+
+	// ---------------------------------------------------------------------------------------------- sounds in effect
+
+	/** Its sound in effect starts once the announcer is done (Max Ammo and Carpenter: plays once). Picked up again while
+	 * it plays (or waits to), it carries on. */
+	private void startActive(PowerUp powerUp)
+	{
+		switch(powerUp)
+		{
+			case MAX_AMMO, CARPENTER, INSTA_KILL, DOUBLE_POINTS, FIRE_SALE, NUKE ->
+			{
+				Active a = active.get(powerUp);
+				if(a == null)
+					active.put(powerUp, new Active(Bukkit.getCurrentTick() + announcerTicks(powerUp),
+							powerUp == PowerUp.MAX_AMMO || powerUp == PowerUp.CARPENTER));
+				else
+					a.stopping = false;
+				startTask();
+			}
+			default ->
+			{
+			}
+		}
+	}
+
+	/** Each sounding power-up's next piece, when it is due; the Nuke's ends once nothing it set alight is left burning. */
+	private void tickActive(long now)
+	{
+		for(Iterator<Map.Entry<PowerUp, Active>> it = active.entrySet().iterator(); it.hasNext(); )
+		{
+			Map.Entry<PowerUp, Active> e = it.next();
+			PowerUp powerUp = e.getKey();
+			Active a = e.getValue();
+			if(powerUp == PowerUp.NUKE && !a.stopping && now - a.begins >= NUKE_SOUND_MIN_TICKS
+					&& !com.theprogrammingturkey.comz.game.features.ZombieBurn.nuking(game))
+				a.stopping = true;
+			if(now < a.due)
+				continue;
+			String base = "mz:powerup_active_" + powerUp.name().toLowerCase();
+			if(a.once)
+			{
+				hearActive(base);
+				it.remove();
+				continue;
+			}
+			if(a.stopping)
+			{
+				// The piece playing runs out, and in place of the next one the sound fades away
+				if(a.segment >= 0)
+					hearActive(base + "_out_" + a.segment);
+				it.remove();
+				continue;
+			}
+			if(a.segment < 0)
+			{
+				hearActive(base + "_in");
+				a.segment = HUM_IN_SEGMENTS;
+				a.due = now + (long) HUM_IN_SEGMENTS * HUM_SEGMENT_TICKS;
+				continue;
+			}
+			hearActive(base + "_seg_" + a.segment);
+			a.segment = (a.segment + 1) % HUM_SEGMENTS;
+			a.due += HUM_SEGMENT_TICKS;
+			if(a.due <= now)
+				a.due = now + HUM_SEGMENT_TICKS; // the server stalled: carry on from here rather than catch up
+		}
+	}
+
+	/** One piece of a power-up's sound for everyone in the match with the pack, following each of them around. */
+	private void hearActive(String sound)
+	{
+		float volume = (float) setting("activeVolume", 0.8);
+		if(volume <= 0)
+			return;
+		for(Player pl : game.getPlayersAndSpectators())
+			if(pl.isOnline() && ResourcePackListener.hasPack(pl))
+				pl.playSound(pl, sound, SoundCategory.MASTER, volume, 1f);
 	}
 
 	/**
@@ -579,6 +778,9 @@ public class PowerUpManager
 
 	private void end(PowerUp powerUp)
 	{
+		Active a = active.get(powerUp);
+		if(a != null)
+			a.stopping = true;
 		switch(powerUp)
 		{
 			case INSTA_KILL -> game.setInstaKill(false);

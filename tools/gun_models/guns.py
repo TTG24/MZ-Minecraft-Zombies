@@ -547,15 +547,19 @@ def _():
 
 @gun('sawed_off', 'Sawed-off', 2.5, 'shotgun', grip=(15, 10))
 def _():
-    return [B(0, 10, 13.5, 14.9, 1.3, 'blued', x=0.7, brk=True),
+    # The double-barrel cut down: short barrels, and the stock sawn off behind the wrist into a pistol grip. The grip point
+    # (15, 10) and the barrels are as before: the mod's hinge and sight numbers for it are measured from them.
+    return [B(0, 10, 13.5, 14.9, 1.3, 'blued', x=0.7, brk=True),    # barrels
             B(0, 10, 13.5, 14.9, 1.3, 'blued', x=-0.7, brk=True),
-            B(0, 10, 14.9, 15.3, 0.6, 'blued', brk=True),
-            B(4, 9, 12.2, 13.8, 2.4, 'wood_dark', brk=True),
-            B(10, 14, 11.4, 15.2, 2.6, 'steel'),
-            B(12.4, 13.6, 14.6, 16.2, 0.6, 'steel', x=0.8),
+            B(0, 10, 14.9, 15.3, 0.6, 'blued', brk=True),           # rib
+            B(4, 9, 12.2, 13.8, 2.4, 'wood', brk=True),             # fore-end
+            B(10, 14, 11.4, 15.2, 2.6, 'steel'),          # receiver
+            B(12.4, 13.6, 14.6, 16.2, 0.6, 'steel', x=0.8),  # hammers
             B(12.4, 13.6, 14.6, 16.2, 0.6, 'steel', x=-0.8),
-            B(10.6, 14, 10, 11.4, 1.0, 'steel'),
-            B(14, 19, 6, 14, 2.4, 'wood_dark', rot=tilt(15, 14, -45))]   # cut-down grip
+            B(10.4, 13.6, 10, 11.4, 1.0, 'steel'),        # trigger guard
+            B(14, 16.4, 11.2, 14.6, 2.4, 'wood_dark'),    # wrist
+            B(13.6, 16.6, 5.4, 12.2, 2.4, 'wood_dark', rot=tilt(15.1, 12.2)),  # pistol grip
+            B(13.5, 16.7, 4.8, 5.4, 2.5, 'steel', rot=tilt(15.1, 12.2))]       # grip cap
 
 
 # -- assault rifles -------------------------------------------------------------------------------------------------

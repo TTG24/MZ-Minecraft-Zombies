@@ -29,7 +29,8 @@ import java.util.UUID;
  * are 1.5 high), re-planned when the goal moves or the zombie stops getting anywhere;</li>
  * <li>walking it: Minecraft's own movement control is given the next step of the route, so it turns, walks and jumps up
  * steps like a normal mob;</li>
- * <li>hitting: a player within reach with nothing in between (ZombiePathing.canHit) is hit about once a second.</li>
+ * <li>hitting: a player within reach with nothing in between (ZombiePathing.canHit) is hit about once a second (a
+ * denizen leaps onto them instead: Denizens, which moves it while it is on them).</li>
  * </ul>
  * Rising zombies (no AI while they dig out) and zombies held still (a crawler falling) are left alone. Hellhounds are
  * never held at barriers: they go straight for the nearest player.
@@ -112,6 +113,17 @@ public final class ZombieBrain
 	public static void start(Plugin plugin)
 	{
 		Bukkit.getScheduler().runTaskTimer(plugin, ZombieBrain::tick, 1L, 1L);
+		// Pressed into iron bars (its middle in their block), Minecraft's movement jumps a mob up onto them: where the bars
+		// are a railing under a BlockBlocker barrier, that would leave it stuck on top. No jump from there.
+		Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener()
+		{
+			@org.bukkit.event.EventHandler(ignoreCancelled = true)
+			public void onJump(com.destroystokyo.paper.event.entity.EntityJumpEvent event)
+			{
+				if(event.getEntity() instanceof Mob mob && STATES.containsKey(mob.getUniqueId()) && ZombiePathing.inRailUnderBarrier(mob))
+					event.setCancelled(true);
+			}
+		}, plugin);
 	}
 
 	/** Forget its route (it was teleported somewhere else, e.g. respawned near a player). */
@@ -172,6 +184,13 @@ public final class ZombieBrain
 			s.route = null;
 			return;
 		}
+		// A denizen leaping onto or riding on a player's head: Denizens moves it
+		if(Denizens.isLatched(mob))
+		{
+			s.route = null;
+			s.walking = false;
+			return;
+		}
 		// Never riding anything (e.g. a chicken jockey Minecraft rolled): off it, and the mount goes
 		if(mob.getVehicle() != null)
 		{
@@ -179,6 +198,24 @@ public final class ZombieBrain
 			mob.leaveVehicle();
 			if(!(mount instanceof Player))
 				mount.remove();
+		}
+
+		// Up on a railing under a BlockBlocker barrier (iron bars it was pushed onto): nowhere to go from there, so straight back
+		// down beside it
+		if(mob.isOnGround() && ZombiePathing.onRailUnderBarrier(mob))
+		{
+			Location from = mob.getLocation();
+			Location to = ZombiePathing.nearestStandable(from);
+			if(to != null)
+			{
+				to.setYaw(from.getYaw());
+				COMZombies.log.info(String.format("[ZombieBrain] %s up on a railing under a barrier at %.2f %.2f %.2f: put down at %.2f %.2f %.2f",
+						mob.getType().name().toLowerCase(), from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ()));
+				mob.teleport(to);
+				s.route = null;
+				s.stuckFrom = null;
+				return;
+			}
 		}
 
 		// Standing still (at a window, in reach of its player, nowhere to go): it stands up once there is room
@@ -672,7 +709,10 @@ public final class ZombieBrain
 			return;
 		s.lastAttack = tick;
 		game.spawnManager.markActive(mob);
-		PeacefulArenaMobs.attackPlayer(mob, player);
+		if(Denizens.is(mob))
+			Denizens.attack(game, mob, player); // it never claws: it leaps onto their head
+		else
+			PeacefulArenaMobs.attackPlayer(mob, player);
 	}
 
 	// ------------------------------------------------------------------------------------------- Minecraft's movement
@@ -705,6 +745,7 @@ public final class ZombieBrain
 				if(setWantedPosition == null)
 					setWantedPosition = control.getClass().getMethod("setWantedPosition", double.class, double.class, double.class, double.class);
 				setWantedPosition.invoke(control, x, y, z, 1.0);
+				throughFluid(mob, x, z);
 				return;
 			}
 			catch(ReflectiveOperationException | RuntimeException e)
@@ -724,5 +765,28 @@ public final class ZombieBrain
 				&& (x - at.getX()) * (x - at.getX()) + (z - at.getZ()) * (z - at.getZ()) < 1.6 * 1.6;
 		mob.setVelocity(new Vector(dir.getX(), jump ? 0.42 : mob.getVelocity().getY(), dir.getZ()));
 		mob.setRotation((float) Math.toDegrees(Math.atan2(-dir.getX(), dir.getZ())), 0);
+	}
+
+	/** How much of its speed a mob keeps from one tick to the next walking on the ground (Minecraft: 0.6 x 0.91). */
+	private static final double GROUND_DRAG = 0.546;
+
+	/**
+	 * In water or lava Minecraft slows a mob to a crawl (water to about a sixth of its speed on land, lava to about a
+	 * twelfth), so there it is pushed straight along to the point at its speed on land instead. Its height is left to
+	 * Minecraft (sinking, swimming up, climbing out at the edge). On land a mob covers speed squared / (1 - GROUND_DRAG) a
+	 * tick: Minecraft uses its speed both as the push and as how hard it pushes.
+	 */
+	private static void throughFluid(Mob mob, double x, double z)
+	{
+		if(!mob.isInWater() && !mob.isInLava())
+			return;
+		Location at = mob.getLocation();
+		double dx = x - at.getX(), dz = z - at.getZ(), dist = Math.sqrt(dx * dx + dz * dz);
+		if(dist < 0.05)
+			return;
+		var attribute = mob.getAttribute(com.theprogrammingturkey.comz.util.ApiCompat.MOVEMENT_SPEED);
+		double speed = attribute != null ? attribute.getValue() : 0.23;
+		double perTick = Math.min(dist, speed * speed / (1 - GROUND_DRAG));
+		mob.setVelocity(new Vector(dx / dist * perTick, mob.getVelocity().getY(), dz / dist * perTick));
 	}
 }

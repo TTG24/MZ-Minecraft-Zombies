@@ -19,6 +19,7 @@ public class ApiCompat
 	/** Renamed from DO_DAYLIGHT_CYCLE in 1.21.11 */
 	public static final GameRule<Boolean> ADVANCE_TIME = constant(GameRule.class, "ADVANCE_TIME", "DO_DAYLIGHT_CYCLE");
 	public static final GameRule<Boolean> FALL_DAMAGE = constant(GameRule.class, "FALL_DAMAGE");
+	public static final GameRule<Boolean> FIRE_DAMAGE = constant(GameRule.class, "FIRE_DAMAGE");
 
 	/**
 	 * Replacement for Sound.valueOf, which breaks across Sound changing from an enum to an interface in 1.21.3.

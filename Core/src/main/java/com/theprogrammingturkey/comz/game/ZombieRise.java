@@ -78,7 +78,8 @@ public final class ZombieRise
 					else
 					{
 						zombie.removeMetadata(META, COMZombies.getPlugin());
-						zombie.setAI(true);
+						if(!heldStill(zombie))
+							zombie.setAI(true);
 					}
 					return;
 				}
@@ -86,7 +87,9 @@ public final class ZombieRise
 				if(t >= TICKS)
 				{
 					zombie.removeMetadata(META, COMZombies.getPlugin());
-					zombie.setAI(true);
+					// (one set alight by the Nuke or shocked while it climbed out stays held: they turn it back on themselves)
+					if(!heldStill(zombie))
+						zombie.setAI(true);
 					return;
 				}
 				// Stay exactly where it is (nothing pushes or paths it while it climbs out)
@@ -145,5 +148,12 @@ public final class ZombieRise
 			value >>>= 7;
 		}
 		out.writeByte(value);
+	}
+
+	/** Burning (the Nuke) or shocked (the Wunderwaffe): held where it is until it dies, whatever its rise does. */
+	private static boolean heldStill(org.bukkit.entity.Mob mob)
+	{
+		return com.theprogrammingturkey.comz.game.features.ZombieBurn.isBurning(mob)
+				|| com.theprogrammingturkey.comz.game.features.ZombieShock.isShocked(mob);
 	}
 }

@@ -128,9 +128,11 @@ public class EntityListener implements Listener
 				}
 
 				float damage = (float) ConfigManager.getMainConfig().zombieDamage;
-
 				if(game.perkManager.getPlayersPerks(player).contains(PerkType.JUGGERNOG))
 					damage = damage / (float) ConfigManager.getMainConfig().juggernogHealth;
+				// A denizen on their head scratching at their face: always scratchHearts hearts (Juggernog or not)
+				if(com.theprogrammingturkey.comz.game.Denizens.scratching)
+					damage = (float) com.theprogrammingturkey.comz.game.Denizens.scratchDamage();
 
 				damage = game.damagePlayer(player, damage);
 				e.setDamage(damage);
@@ -146,7 +148,8 @@ public class EntityListener implements Listener
 					// the hit on the player.
 					String kind = com.theprogrammingturkey.comz.game.SpecialZombies.kindOf(damager);
 					if(!com.theprogrammingturkey.comz.game.SpecialZombies.spitting)
-						damager.getWorld().playSound(damager.getLocation(), "giant".equals(kind) ? "mz:giant_attack" : "mz:zombie_attack",
+						damager.getWorld().playSound(damager.getLocation(), "giant".equals(kind) ? "mz:giant_attack"
+								: "denizen".equals(kind) ? "mz:denizen_attack" : "mz:zombie_attack",
 								org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
 					player.getWorld().playSound(player.getLocation(), "mz:zombie_hit_player", org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
 				}
@@ -214,6 +217,13 @@ public class EntityListener implements Listener
 		if(!GameManager.INSTANCE.isEntityInGame(e.getEntity()))
 			return;
 
+		// Burning from the Nuke: nothing else hurts it (a wall it stands in, a fall...); the fire kills it when it is time
+		if(e.getEntity() instanceof org.bukkit.entity.Mob burning && com.theprogrammingturkey.comz.game.features.ZombieBurn.isBurning(burning))
+		{
+			e.setCancelled(true);
+			return;
+		}
+
 		// Zombies in a game never take fire or lava damage (sunlight, fire, lava, magma blocks), and stop burning
 		if(!(e.getEntity() instanceof Player)
 				&& (org.bukkit.tag.DamageTypeTags.IS_FIRE.isTagged(e.getDamageSource().getDamageType())
@@ -235,15 +245,38 @@ public class EntityListener implements Listener
 			if(game.getStatus() == Game.GameStatus.STARTING)
 				e.setCancelled(true);
 
+			// Fire, lava and magma blocks (Hazard): only once the match is on (before, waiting in the arena copy, they don't
+			// hurt, as before arena copies turned fire damage on); then a set amount a hit, and a hit only every so often
+			Hazard hazard = Hazard.of(e);
+			if(hazard != null && game.getStatus() != Game.GameStatus.INGAME)
+				e.setCancelled(true);
+
 			if(game.getStatus() == Game.GameStatus.INGAME)
 			{
+				long now = Bukkit.getCurrentTick();
+				long[] hits = null;
+				if(hazard != null)
+				{
+					hits = hazardHits.computeIfAbsent(player.getUniqueId(), id -> newHazardHits());
+					if(now - hits[hazard.ordinal()] < hazard.ticks())
+					{
+						// Not yet its next hit (Minecraft tries every tick while they're in it): nothing, not even the sound below
+						e.setCancelled(true);
+						return;
+					}
+					e.setDamage(hazard.damage());
+				}
 				float damage = game.damagePlayer(player, (float) e.getDamage());
 				e.setDamage(damage);
 				if(damage == 0)
 					e.setCancelled(true);
 				else if(!e.isCancelled())
+				{
 					// Any damage that lands (falls included, not only zombie hits) starts the regen countdown again.
 					resetHealingTimer(player);
+					if(hits != null)
+						hits[hazard.ordinal()] = now;
+				}
 			}
 
 			player.getLocation().getWorld().playSound(player.getLocation().add(0, 1, 0), Sound.BLOCK_STONE_STEP, 1f, 1f);
@@ -255,6 +288,61 @@ public class EntityListener implements Listener
 			m.setFireTicks(0);
 			m.teleport(game.arena.getPlayerTPLocation());
 			e.setCancelled(true);
+		}
+	}
+
+	/** The server tick each player last took a hit of each Hazard (by ordinal). */
+	private final Map<java.util.UUID, long[]> hazardHits = new HashMap<>();
+
+	private static long[] newHazardHits()
+	{
+		long[] hits = new long[Hazard.values().length];
+		java.util.Arrays.fill(hits, Long.MIN_VALUE / 2); // never: the first hit lands at once
+		return hits;
+	}
+
+	/**
+	 * Fire, lava and magma blocks hurting a player in a match: how much a hit takes off and how often one lands
+	 * (config.gameSettings &lt;key&gt;DamageHearts and &lt;key&gt;DamageSeconds: fire half a heart every half second, lava two
+	 * hearts every 1.5 seconds, magma one and a half every 1.1 seconds). The first hit lands as soon as they step in.
+	 * (Players don't catch fire in a match, see entityCombustEvent, so fire hurts only while they stand in it. Arena copies
+	 * turn the fireDamage game rule on, see playerFireDamage, or none of this reaches them.)
+	 */
+	enum Hazard
+	{
+		FIRE("fire", 0.5, 0.5), LAVA("lava", 2.0, 1.5), MAGMA("magma", 1.5, 1.1);
+
+		private final String key;
+		private final double hearts, seconds;
+
+		Hazard(String key, double hearts, double seconds)
+		{
+			this.key = key;
+			this.hearts = hearts;
+			this.seconds = seconds;
+		}
+
+		/** Health a hit takes off (2 a heart). */
+		double damage()
+		{
+			return 2 * Math.max(0, COMZombies.getPlugin().getConfig().getDouble("config.gameSettings." + key + "DamageHearts", hearts));
+		}
+
+		/** Ticks from one hit to the next. */
+		long ticks()
+		{
+			return Math.round(20 * Math.max(0, COMZombies.getPlugin().getConfig().getDouble("config.gameSettings." + key + "DamageSeconds", seconds)));
+		}
+
+		/** The hazard this damage comes from, or null for any other damage. */
+		static Hazard of(EntityDamageEvent e)
+		{
+			org.bukkit.damage.DamageType type = e.getDamageSource().getDamageType();
+			if(org.bukkit.damage.DamageType.LAVA.equals(type))
+				return LAVA;
+			if(org.bukkit.damage.DamageType.HOT_FLOOR.equals(type))
+				return MAGMA;
+			return org.bukkit.tag.DamageTypeTags.IS_FIRE.isTagged(type) ? FIRE : null;
 		}
 	}
 

@@ -705,6 +705,58 @@ public final class ZombiePathing
 		}
 	}
 
+	/** Iron bars, glass panes, walls, fences: thin blocks a railing is made of. */
+	private static boolean thinRail(Block b)
+	{
+		String n = b.getType().name();
+		return n.endsWith("_BARS") || n.endsWith("PANE") || n.endsWith("_WALL") || n.endsWith("FENCE");
+	}
+
+	/**
+	 * Is the mob's middle inside a thin railing's block (pressed into iron bars) with a BlockBlocker barrier over it?
+	 * Minecraft's movement would jump it from there onto the railing's top, under the barrier, where it is stuck.
+	 */
+	public static boolean inRailUnderBarrier(org.bukkit.entity.Entity mob)
+	{
+		Location at = mob.getLocation();
+		Block feet = at.getBlock();
+		return thinRail(feet) && at.getY() < feet.getY() + 1 && barrierCell(at.getWorld(), feet.getX(), feet.getY() + 1, feet.getZ());
+	}
+
+	/** Is the mob standing on top of a thin railing (iron bars...) with a BlockBlocker barrier where it stands? */
+	public static boolean onRailUnderBarrier(org.bukkit.entity.Entity mob)
+	{
+		Location at = mob.getLocation();
+		int x = at.getBlockX(), y = (int) Math.floor(at.getY() + 0.01), z = at.getBlockZ();
+		return thinRail(at.getWorld().getBlockAt(x, y - 1, z)) && barrierCell(at.getWorld(), x, y, z);
+	}
+
+	/** The middle of the nearest cell within 2 blocks where a zombie can stand, 0 to 2 blocks below its feet; or null. */
+	public static Location nearestStandable(Location at)
+	{
+		World world = at.getWorld();
+		Map<Long, Double> cache = new HashMap<>();
+		Location best = null;
+		double bestD = Double.MAX_VALUE;
+		int fx = at.getBlockX(), fy = (int) Math.floor(at.getY() + 0.01), fz = at.getBlockZ();
+		for(int dy = 0; dy >= -2; dy--)
+			for(int dx = -2; dx <= 2; dx++)
+				for(int dz = -2; dz <= 2; dz++)
+				{
+					double floor = floorAt(world, fx + dx, fy + dy, fz + dz, cache);
+					if(Double.isNaN(floor))
+						continue;
+					Location l = new Location(world, fx + dx + 0.5, floor, fz + dz + 0.5);
+					double d = l.distanceSquared(at);
+					if(d < bestD)
+					{
+						bestD = d;
+						best = l;
+					}
+				}
+		return best;
+	}
+
 	/** Asks BlockBlocker (if installed) whether the cell is part of one of its barriers. */
 	private static boolean barrierCell(World world, int x, int y, int z)
 	{

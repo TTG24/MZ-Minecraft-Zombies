@@ -40,16 +40,18 @@ import java.util.UUID;
  * against its drawn size), with giantHealth times the health. Never sprints.</li>
  * <li><b>soldier</b>: an ordinary zombie in armour: body hits do soldierBodyArmor of their damage, headshots the full.
  * May sprint like any zombie.</li>
+ * <li><b>denizen</b>: a fast crawling fog creature, never in a round's roll: {@link Denizens} brings them out of thick fog.</li>
  * </ul>
  * How each looks: its kind is the "mz_kind" metadata (MZMovementPlugin gives players without the mod the BetterModel
  * mz_&lt;kind&gt; model) and an item in its head slot whose model is mz:special_&lt;kind&gt; (empty in the pack, never seen;
  * the client mod reads it, as equipment reaches every client by itself). Their own animations (scream, spit): the
- * "tacticalmovement:zombie_act" message to players with the mod (entity id int, action byte: 1 scream, 2 spit), and the
+ * "tacticalmovement:zombie_act" message to players with the mod (entity id int, action byte: 1 scream, 2 spit, 3 the
+ * denizen's latch_leap), and the
  * "mz_act" metadata ("scream@tick") for MZMovementPlugin.
  */
 public final class SpecialZombies
 {
-	public static final String SCREAMER = "screamer", GIANT = "giant", SOLDIER = "soldier";
+	public static final String SCREAMER = "screamer", GIANT = "giant", SOLDIER = "soldier", DENIZEN = "denizen";
 	public static final String META = "mz_kind";
 	public static final String ACT_META = "mz_act";
 	public static final String CHANNEL = "tacticalmovement:zombie_act";
@@ -73,7 +75,7 @@ public final class SpecialZombies
 	/** The next zombie's kind, whatever the roll says ("" = an ordinary one): /z debug zombie. */
 	public static String forceNext;
 	/** Every kind there is. */
-	public static final java.util.List<String> ALL = java.util.List.of(SCREAMER, GIANT, SOLDIER);
+	public static final java.util.List<String> ALL = java.util.List.of(SCREAMER, GIANT, SOLDIER, DENIZEN);
 	/** True while a spit's damage is being dealt (EntityListener: no claw growl for it). */
 	public static boolean spitting;
 
@@ -418,7 +420,7 @@ public final class SpecialZombies
 	}
 
 	/** Plays its act for everyone: the mod's animation, and the BetterModel one (metadata) for the rest. */
-	private static void act(Mob mob, int action, String name)
+	static void act(Mob mob, int action, String name)
 	{
 		mob.setMetadata(ACT_META, new FixedMetadataValue(COMZombies.getPlugin(), name + "@" + Bukkit.getCurrentTick()));
 		byte[] data = ByteBuffer.allocate(5).putInt(mob.getEntityId()).put((byte) action).array();

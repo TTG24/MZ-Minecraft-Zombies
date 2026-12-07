@@ -67,7 +67,10 @@ public class DebugCommand extends SubCommand
 				ahead = new org.bukkit.util.Vector(0, 0, 1);
 			Location at = player.getLocation().add(ahead.normalize().multiply(3));
 			at.setY(player.getLocation().getBlockY());
-			in.spawnManager.spawnDebug(at, kind.equals("normal") ? "" : kind);
+			if(kind.equals(com.theprogrammingturkey.comz.game.Denizens.KIND))
+				com.theprogrammingturkey.comz.game.Denizens.spawn(in, at, player);
+			else
+				in.spawnManager.spawnDebug(at, kind.equals("normal") ? "" : kind);
 			player.sendRawMessage(Colors.GREEN + "Spawned " + (kind.isEmpty() || kind.equals("normal") ? "a zombie" : "a " + kind) + ".");
 			return true;
 		}
