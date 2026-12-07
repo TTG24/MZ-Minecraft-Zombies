@@ -167,7 +167,7 @@ public class Game
 	/** Players pinned in place by the no-lobby spawn freeze, and the spot they are anchored to. */
 	private final Map<Player, Location> frozenPlayers = new HashMap<>();
 
-	public void retire() { retired = true; matchGeneration++; starter.endTimer(); powerUpManager.clear(); extractionManager.reset();
+	public void retire() { retired = true; matchGeneration++; starter.endTimer(); powerUpManager.clear(); extractionManager.reset(); busManager.matchEnded();
 		// Anyone still watching after extracting goes home before this game (or its world) goes
 		for(Player player : new ArrayList<>(extractionLeavers.keySet()))
 			sendLeaverHome(player); }
@@ -270,6 +270,8 @@ public class Game
 	public com.theprogrammingturkey.comz.game.managers.RoomManager roomManager;
 	/** The arena's extraction points (/z extractadd) and any extraction going on. */
 	public com.theprogrammingturkey.comz.game.managers.ExtractionManager extractionManager;
+	/** The arena's bus route, and in a match the bus on it. */
+	public final com.theprogrammingturkey.comz.game.bus.BusManager busManager = new com.theprogrammingturkey.comz.game.bus.BusManager(this);
 
 	/**
 	 * contains all of the downed players in the game
@@ -410,6 +412,8 @@ public class Game
 	{
 		powerOn = false;
 		com.theprogrammingturkey.comz.game.signs.PowerSign.refreshSigns(this);
+		// levers by the power switch, thrown when it came on, back as they were built
+		PowerLevers.reset(this);
 	}
 
 	/**
@@ -428,6 +432,8 @@ public class Game
 	public void turnOnPower(Location at)
 	{
 		powerOn = true;
+		// levers by the power switch are thrown (PowerLevers)
+		PowerLevers.pull(this, at);
 		Location centre = at != null ? at : arena.getPlayerTPLocation();
 		for(Player pl : getPlayersAndSpectators())
 			pl.playSound(pl.getLocation(), "mz:power_on", org.bukkit.SoundCategory.MASTER, 1.0f, 1.0f);
@@ -670,6 +676,8 @@ public class Game
 		nextWave();
 		signManager.updateGame();
 		KitManager.giveOutKits(this);
+		// the bus (if the arena has a route) waits at its first stop
+		busManager.matchStarted();
 	}
 
 	/**
@@ -1553,6 +1561,8 @@ public class Game
 		matchGeneration++;
 		powerUpManager.clear();
 		stopAmbientMusic();
+		// riders off the bus at its doors before anyone is sent home
+		busManager.matchEnded();
 
 		// A match can end (admin command, reload, remove) while post-match spectators are
 		// still lingering; cancel their pending return so nothing runs against a fresh state.
@@ -1939,6 +1949,9 @@ public class Game
 		if(arenaSaveJson.has("extraction_points") && arenaSaveJson.get("extraction_points").isJsonArray())
 			extractionManager.load(arenaSaveJson.getAsJsonArray("extraction_points"));
 
+		if(arenaSaveJson.has("bus_route") && arenaSaveJson.get("bus_route").isJsonObject())
+			busManager.load(arenaSaveJson.getAsJsonObject("bus_route"));
+
 		signManager.updateGame();
 
 		return true;
@@ -1978,6 +1991,8 @@ public class Game
 			arenaSaveJson.add("rooms", roomManager.save());
 		if(extractionManager.hasPoints())
 			arenaSaveJson.add("extraction_points", extractionManager.save());
+		if(busManager.hasRoute())
+			arenaSaveJson.add("bus_route", busManager.save());
 
 		return gamejson;
 	}

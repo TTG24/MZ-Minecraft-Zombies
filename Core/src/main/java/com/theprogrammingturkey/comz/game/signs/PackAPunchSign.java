@@ -46,6 +46,14 @@ public class PackAPunchSign implements IGameSign
 	@Override
 	public void onInteract(Game game, Player player, Location location, Map<String, String> data)
 	{
+		// The machine made of two enchanting tables: the gun goes in, and comes back out to be taken (PapMachines, PapUse)
+		if("tables".equals(data.get("machine")))
+		{
+			Location machine = com.theprogrammingturkey.comz.game.PapMachines.machineAt(location);
+			if(machine != null)
+				com.theprogrammingturkey.comz.game.PapMachines.use(game, player, machine, data);
+			return;
+		}
 		if(game.hasPower() && !game.isPowered())
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You must turn on the power before you can Pack-a-Punch!");

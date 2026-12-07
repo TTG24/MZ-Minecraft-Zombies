@@ -253,6 +253,21 @@ config:
     # Perk machine signs disappear once set up (perks are still bought with the interact key). /z perksigns <arena>
     # show|hide puts them back or removes them; other signs: /z signs.
     hidePerkSigns: true
+    # A Pack-a-Punch can also be two enchanting tables placed side by side in an arena being edited: it gets its own
+    # model, facing the side you stood on, and costs this many points. /z pap price <points> changes one machine's price.
+    packAPunchPrice: 5000
+    # Such a machine takes the gun in (the player cracks their knuckles meanwhile) and works on it for packAPunchSeconds,
+    # then the gun comes back out and waits packAPunchTakeSeconds for its owner to take it (F or right-click). Over the
+    # last 4 seconds of that it drifts slowly back into the slot (it can be grabbed until it's in), and then it's gone.
+    # packAPunchLoseGun false: it stays out instead, and is handed back at the end anyway.
+    packAPunchSeconds: 2
+    packAPunchTakeSeconds: 15
+    packAPunchLoseGun: true
+    # Levers within this many blocks of a power sign (hidden or not) belong to the power switch: when the power comes on
+    # they are thrown (flipped to their other position: one built up goes down), right-clicking one in a match turns the
+    # power on, and when the match ends they go back as they were built. 0: only a lever where the sign itself is;
+    # -1: none.
+    powerLeverRange: 3
 
     # ---- Teleporters ----
     # Seconds to link a teleporter pad (sign with "pad" on line 2) at the mainframe after activating it. Once every pad
@@ -292,6 +307,59 @@ config:
     diveLungeStrength: 0.4
     # Seconds the low posture lasts.
     diveDurationSeconds: 1.0
+
+  # The bus (an arena with a route, laid out with /z bus): it waits at its stops until a player starts it (F on it or
+  # at its door), and comes to a stop when called there (F at the stop). Players without the client mod ride in its seats.
+  bus:
+    # Top speed, in blocks a second (a sprinting player does about 5.6).
+    speed: 7.0
+    # How fast it speeds up and slows down (blocks a second, each second).
+    acceleration: 1.8
+    braking: 2.5
+    # How hard it takes bends (blocks a second, each second, sideways): lower takes them slower.
+    cornering: 2.2
+    # Seconds from being started to pulling away (it honks).
+    departDelaySeconds: 3
+    # Seconds it waits at a stop before leaving by itself; 0: only when a player starts it. An arena's own timer
+    # (/z bus timer) takes its place.
+    autoDepartSeconds: 0
+    # Only runs with the power on.
+    needsPower: false
+    # Zombies hit by its front at this speed (blocks a second) or more die (as killed by whoever started it); slower,
+    # or by its sides, they are knocked aside.
+    killSpeed: 3.5
+    # Damage to a player not on the bus that its front hits at killSpeed or more (they are shoved aside either way).
+    hitDamage: 4
+    # It honks now and then, every hornMinSeconds to hornMaxSeconds (at random); 0: never.
+    hornMinSeconds: 10
+    hornMaxSeconds: 20
+    # Zombies against the bus. While players are on it, zombies go for its four boarded windows, hang on there (carried
+    # along) and tear a board off every windowTearSeconds; with the boards gone they climb in. Players inside board the
+    # windows up again with F (for barrier repair points). zombiesBoard 0: they never hang on (they only crowd round).
+    zombiesBoard: 1
+    windowTearSeconds: 1.5
+    # How fast a zombie that broke in walks about in the bus (blocks a second; an ordinary zombie walks about 2.3).
+    insideSpeed: 1.85
+    # Driving through Ambience fog at least this thick with players on it, the zombies sprint; chaserPercent of them fast
+    # enough to catch it (chaserExtraSpeed blocks a second over its top speed).
+    sprintFogDensity: 5
+    chaserPercent: 25
+    chaserExtraSpeed: 1.0
+    messages:
+      board: "&aPress {key} to get on the bus"
+      start: "&aPress {key} to start the bus &7- next stop: {stop}"
+      call: "&aPress {key} to call the bus"
+      coming: "&eThe bus is on its way"
+      leaving: "&eThe bus is leaving for {stop}"
+      riding: "&7Next stop: &f{stop}"
+      arrived: "&aThe bus is at {stop}"
+      power: "&cThe bus needs power"
+      shut: "&7The bus's doors are shut"
+      open: "&aPress {key} to open the bus's doors"
+      openDoors: " &8| &7Sneak + {key}: open the doors"
+      closeDoors: " &8| &7Sneak + {key}: close the doors"
+      countdown: " &7(leaves in {time})"
+      repair: "&aPress {key} to board up the window"
 
   # Going down and being revived.
   ReviveSettings:
@@ -421,6 +489,9 @@ config:
         no_funds: '&cNeed {missing} more points &7- {price} points'
         no_weapon: '&eHold a gun to Pack-a-Punch &7- {price} points'
         upgraded: '&aThis gun is already Pack-a-Punched'
+        # A gun is going through the machine (two enchanting tables): its owner can take it once it's out
+        take: '&dPress {key} to take your gun'
+        busy: '&ePack-a-Punch is busy'
 
   # Buying doors with the interact key.
   doorProximity:

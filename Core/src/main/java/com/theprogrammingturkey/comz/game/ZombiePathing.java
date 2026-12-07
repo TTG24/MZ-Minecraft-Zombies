@@ -180,6 +180,9 @@ public final class ZombiePathing
 				}
 			if(ny == Integer.MIN_VALUE)
 				continue;
+			// where a bus stands (no blocks to the server): round it, never through it
+			if(com.theprogrammingturkey.comz.game.bus.Buses.blocksSpot(world, nx + 0.5, to, nz + 0.5))
+				continue;
 			double rise = to - from;
 			// Stairs (and anything with a lower near side) are walked up in two steps, not jumped: the half of the block it
 			// steps onto first is within a step of where it is, and the rest within a step of that
@@ -377,6 +380,8 @@ public final class ZombiePathing
 		for(int i = 0; i <= steps; i++)
 		{
 			double x = ax + dx * i / steps, z = az + dz * i / steps;
+			if(com.theprogrammingturkey.comz.game.bus.Buses.blocksSpot(world, x, last, z))
+				return false; // a bus in the way
 			double here = Double.NaN;
 			for(int side = -1; side <= 1; side++)
 			{

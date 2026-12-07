@@ -53,7 +53,14 @@ public class DoorProximityManager
 	 */
 	private static final long HOLD_RELEASE_NANOS = 700_000_000L;
 	private final Map<Player, RepairSession> repairs = new HashMap<>();
-	private record NearbyTarget(Door door, Barrier barrier, MachineProximityManager.Target machine, double distanceSquared) {}
+	private record NearbyTarget(Door door, Barrier barrier, MachineProximityManager.Target machine, double distanceSquared,
+			com.theprogrammingturkey.comz.game.bus.Bus.Prompt bus)
+	{
+		NearbyTarget(Door door, Barrier barrier, MachineProximityManager.Target machine, double distanceSquared)
+		{
+			this(door, barrier, machine, distanceSquared, null);
+		}
+	}
 
 	public String getKeyLabel()
 	{
@@ -80,6 +87,10 @@ public class DoorProximityManager
 		MachineProximityManager.Target machine = MachineProximityManager.nearest(game, player);
 		if(machine != null && (target == null || machine.distanceSquared() < target.distanceSquared()))
 			target = new NearbyTarget(null, null, machine, machine.distanceSquared());
+		// the bus: on it, starting it comes first; at its door or a stop, it goes by distance like the rest
+		com.theprogrammingturkey.comz.game.bus.Bus.Prompt bus = game.busManager.prompt(player);
+		if(bus != null && (target == null || bus.distanceSquared() <= 0 || bus.distanceSquared() < target.distanceSquared()))
+			target = new NearbyTarget(null, null, null, bus.distanceSquared(), bus);
 		return target;
 	}
 
@@ -98,7 +109,9 @@ public class DoorProximityManager
 		NearbyTarget target = findTarget(player);
 		if(target == null)
 			return false;
-		if(target.door() != null)
+		if(target.bus() != null)
+			target.bus().run(player);
+		else if(target.door() != null)
 			buyDoor(target.door(), player);
 		else if(target.barrier() != null)
 			startRepairing(player, target.barrier());
@@ -215,7 +228,7 @@ public class DoorProximityManager
 					nearDoors.put(player, target.door());
 				else
 					nearDoors.remove(player);
-				String message = target.door() != null ? tooltip(target.door(), player)
+				String message = target.bus() != null ? target.bus().text() : target.door() != null ? tooltip(target.door(), player)
 						: (target.barrier() != null ? barrierTooltip(target.barrier(), session != null,
 								com.theprogrammingturkey.comz.util.Accessibility.get(player.getUniqueId()).holdRepair())
 						: MachineProximityManager.tooltip(target.machine(), game, player, getKeyLabel()));

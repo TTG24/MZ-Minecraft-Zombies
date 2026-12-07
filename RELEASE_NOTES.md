@@ -1,3 +1,114 @@
+# MinecraftZombies 1.12.5
+
+A bus that drives players round the arena on a route of its own, and a Pack-a-Punch machine with its own model, made
+from two enchanting tables, that takes the gun in, works its dark magic on it and hands it back.
+
+## New since 1.9.8
+- **The bus.** An arena can have a bus route: points the bus drives through in order (round and back to the first),
+  some of them stops. In a match the bus waits at the first stop. A player on it (or at its door) starts it with F: it
+  honks, pulls away, speeds up, slows for bends and stops at the next stop with its front door at the stop's point. F at
+  any of its other stops calls it there (it comes straight there, past the others). It is driven for real along the
+  route: it follows the ground under each wheel (up ramps and steps, tilting as it goes), rides on springs (it pitches
+  as it brakes and pulls away, leans out on bends, bounces over bumps, shivers as it idles), its wheels turn and its
+  front wheels steer. Zombies its front hits at `bus.killSpeed` (3.5 blocks a second) or more die, as killed by
+  whoever started it; others it knocks aside. Players it hits are shoved aside (hurt `bus.hitDamage`, 4, by its front
+  at speed). Players without the client mod ride in its seats: F at a door gets them on, sneaking gets them off at the
+  nearest door. Players with MZ-Movement 1.8.8 walk about in it as it drives, up its steps, on its roof (up the ladder
+  at the back), and jump off it at its speed. The model (a rusty two-tone city bus, plated and barred, a plough on the
+  front) and its sounds (the diesel engine following it, rising with its speed; starting up; the horn; the air brakes;
+  hitting zombies) are in the guns and zombie-sounds packs. Settings: `bus.speed` (7 blocks a second), `acceleration`,
+  `braking`, `cornering`, `departDelaySeconds`, `autoDepartSeconds` (0: only when a player starts it), `needsPower`,
+  and its messages.
+- **`/z bus [arena]`** lays the route out, standing on the road: `point` (a bend), `stop [name]` (where it waits),
+  `insert`, `move` and `delete` (the nearest point), `rename <name>` (the nearest stop), `clear`, `show` (draws it),
+  `test` (a bus on the route now, outside a match, to try it). Points must be inside the arena's corners. From the
+  console: `/z bus <arena> test|go|status`.
+- **Its doors open and shut.** Both doorways have folding doors (two leaves of two panels) that fold open half a
+  second after it pulls in at a stop and swing shut a second before it pulls away, with a hiss of air and a thump. Shut,
+  they are solid for players with the mod (no falling out of the doorway on the move), and players without it can't get
+  on until they open again ("The bus's doors are shut").
+- **Zombies against the bus.** No zombie (or denizen) walks through the bus any more: one inside it is put out at its
+  side. While players are on it, zombies go for its four boarded-up windows instead of clawing through its walls: one
+  that gets to a window hangs on there, carried along with the bus, and tears a board off every
+  `bus.windowTearSeconds` (1.5); with all five gone it climbs in and goes for the players inside. Players on the bus
+  board a window back up with F (a board a press, for the barrier repair's points). `bus.zombiesBoard: 0` stops them
+  hanging on. Denizens never board.
+- **Zombies at the bus, animated.** A zombie at a bus window hangs on by one hand on the sill and tears the planks off
+  one at a time with the other, reaching to each plank where it is; the plank comes away as it yanks it. With the boards
+  gone it climbs in through the window, moved along in step with its climbing animation. Inside, it shuffles at
+  `bus.insideSpeed` (1.85 blocks a second, an ordinary zombie's walk less a fifth), however fast it ran to get there.
+  (Players with MZ-Movement 1.8.9 see the animations; players without it see them through MZMovementPlugin 0.4.4's
+  models, which are in plugins/BetterModel/models.)
+- **Zombies keep coming while you ride.** A player with the mod on the bus could, now and then for a moment, count as
+  not on it (their position runs behind the bus by their ping): the zombies then hunted them on foot, found no way to
+  them, were respawned, and their spawns were shut for a minute each, until none was left and no more came while they
+  rode. A player now counts as on the bus for two seconds after they last were, and the bus remembers its places over
+  more time.
+- **Zombies find their way onto the bus.** Their route planner walks round the bus (it is no blocks to the server: they
+  planned straight through it to a window on its far side, were put out at whichever side was nearest, and went round
+  and round). While the bus is stopped, its open doors are a way in too: a zombie at one walks up the step and in. Shut
+  the doors to keep them to the windows.
+- **No more being pushed out of the bus.** The server checks each move a player sends against the blocks alone (the
+  bus is only displays to it): carried past something by the bus, a player with the mod was "moving wrongly" and put
+  back, again and again, until they were out of the bus. Players with the mod on a bus now skip that check.
+- **Over lava, not through it.** The bus drives on top of lava (it sank to the bottom of it: lava has no collision box).
+- **Fog sprinters.** While the bus drives through Ambience fog at least `bus.sprintFogDensity` (5) thick with players
+  on it, the match's zombies sprint, and `bus.chaserPercent` (25%) of them fast enough to catch it
+  (`bus.chaserExtraSpeed`, 1 block a second over its top speed), so it's no safe haven. Ten seconds out of the fog
+  they slow down again.
+- **No fire on the bus.** Fire, lava and magma blocks don't hurt players in the bus (or a test drive's), nor set them
+  alight: in a seat, or inside its body (between its walls, from under its floor to its roof). Clinging to its outside,
+  its ladder or its roof doesn't count. Anyone
+  hurt by fire or lava right by a bus anyway is logged with where they were. `/z bus <arena> status` from the console
+  also shows the matches' buses.
+- **Players work the doors.** While the bus waits at a stop (or before its doors shut as it leaves), sneak + F by a
+  doorway (inside or out) opens or shuts that doorway's doors; F at a shut doorway opens it. They still open by
+  themselves when it pulls in and shut before it pulls away.
+- **The departure countdown, linked to a door.** `/z bus [arena] timer <seconds|off>`: the bus leaves each stop by
+  itself after that long (the prompt shows "leaves in 4:32"). `/z bus [arena] link` (looking at an arena door, or by
+  one) links that door: the countdown only starts once a linked door is opened in the match (as in TranZit), and runs at
+  every stop after. Linking a door with no timer set sets it to 300 seconds. `link` again unlinks it, `link clear`
+  unlinks them all. Players can still start the bus with F before the countdown is up. Test drives (/z bus test) count
+  down without waiting for the door.
+- **More of its sounds.** Stopped, it idles (the body shaking on the engine, ticking, creaking) over the engine;
+  driving, the road roars under it (tyres, bumps, rattles, wind), louder the faster it goes. It honks now and then, every
+  `bus.hornMinSeconds` to `bus.hornMaxSeconds` (10 to 20) at random; 0 turns that off.
+- **`/z bus [arena] tool`** gives a bus route tool: left-click adds a point, right-click a stop (after the last point, on
+  top of the block you look at, or where you stand looking at nothing), shift + left-click deletes the nearest point or
+  stop. It breaks no blocks, and draws the route while you hold it.
+- **Pack-a-Punch machine.** Place two enchanting tables side by side in an arena you are editing and they become a
+  Pack-a-Punch, no sign needed. Everyone sees a machine model over them (two blocks wide and two tall, from the guns
+  pack): a dark violet cabinet with a slot for the gun and two glowing eyes on top. Its front faces the side you stood
+  on when you placed the second table. Players use it with F near either table, or by right-clicking it. The tables
+  can't be used to enchant.
+- **The gun goes through it.** Paying takes the gun out of the player's hands and into the machine's slot, and they
+  crack their knuckles while it works (seen with MZ-Movement 1.8.7, heard by everyone; no changing weapon meanwhile).
+  For `gameSettings.packAPunchSeconds` (2) the machine comes alive: its glow burns white, its head rises and looks
+  about with blazing eyes inside a spinning ring of runes, a void swirls in the slot, glyphs fly into it and motes of
+  light drift up. Then the gun comes back out Pack-a-Punched in a violet flash and hovers in front of the slot (lying
+  sideways along it, as it went in) for
+  `packAPunchTakeSeconds` (15): only its owner can take it (F or right-click). Over the last 4 seconds it drifts slowly
+  back into the slot, and can be grabbed until it is in; then it is gone (`packAPunchLoseGun`: false keeps it out and
+  hands it back anyway). Its own sounds for each part, in the
+  server's zombie-sounds pack: the gun going in, the machine at work, the gun coming out, the knuckles.
+- **Power levers.** Levers by a power switch (within `gameSettings.powerLeverRange`, 3 blocks, of a power sign, hidden
+  or not) are thrown when the power comes on, flipped to their other position with a heavy clunk (a lever built up
+  goes down), and go back as they were built when the match ends. Right-clicking one in a match turns the power on.
+- **`/z pap`** for the machine you are looking at: `price <points>` changes its price, `turn` turns it round, `remove`
+  takes it away (breaking a table does too). New machines cost `gameSettings.packAPunchPrice` (5000).
+- **Existing Pack-a-Punch signs** right by a pair of enchanting tables become that machine on their own: it keeps the
+  sign's price and faces the sign's side, and the sign is no longer needed.
+
+## Fixed
+- **The bus's model was turned away from the bus.** Its parts were turned by its heading twice (once when they were
+  made, and again by every turn it took after, since a vehicle teleported turns its passengers with it), so it didn't
+  face the way it drove and didn't line up with its doors, walls and floor for players with the mod. The model now
+  rides a root that never turns, and the mod reads the bus's heading from a marker of its own.
+- **`/z bus test` in an arena, with an arena called "test".** It showed the "test" arena's route instead of starting a
+  test bus where you stand. A bare `/z bus <action>` now always means that action, in the arena you're in.
+- **Smashed mystery boxes faced backwards.** The broken box shown where the mystery box isn't faced away from where
+  its chest faced; it now faces the same way.
+
 # MinecraftZombies 1.9.8
 
 Denizens crawl out of the fog, the Nuke sets zombies alight, every power-up has its own spooky sounds, and fire, lava

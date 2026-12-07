@@ -62,6 +62,13 @@ SWATCH = {
     'molotov_glass': ((62, 96, 50), 0.10, 'noise'),
     'rag': ((196, 180, 140), 0.16, 'noise'),
     'flame': ((255, 150, 40), 0.12, 'noise'),
+    # the Pack-a-Punch machine: dark violet metal, purple panels, pale trim, its glow and the eyes' bright cores, the slot
+    'pap_shell': ((36, 22, 50), 0.12, 'noise'),
+    'pap_panel': ((80, 44, 120), 0.10, 'noise'),
+    'pap_trim': ((122, 112, 140), 0.10, 'noise'),
+    'pap_glow': ((214, 120, 255), 0.08, 'noise'),
+    'pap_core': ((250, 218, 255), 0.04, 'noise'),
+    'pap_void': ((12, 6, 18), 0.10, 'noise'),
 }
 NAMES = list(SWATCH)
 
@@ -1040,6 +1047,69 @@ def _():
 GUNS['box_broken']['raw'] = True
 
 
+def pap_body(lit=False):
+    """The Pack-a-Punch machine without its head, over two enchanting tables side by side: two blocks wide (x -8..24, the
+    pair's middle at x 8), a block deep. Block pixels as they are (raw), the front to -z (north); the plugin shows it with
+    the display transform NONE at the middle of the pair, turned to the machine's facing. A dark violet cabinet with a slot
+    across its front that takes the gun (rollers top and bottom, a glow at the back, a tray under it) and a glowing tube up
+    each side. lit: at work, its glow burning white-hot and spilling wider."""
+    glow = 'pap_core' if lit else 'pap_glow'
+    out = [B(0, 16, 0, 3, 32, 'pap_shell'),                                # plinth
+           B(-0.3, 0, 1, 2, 24, glow, glow=True),                          #   a glowing strip along its front
+           B(4, 15, 3, 20, 30, 'pap_shell'),                               # cabinet, behind the slot
+           B(1.5, 4, 3, 20, 6, 'pap_shell', x=-12),                        #   its front either side of the slot,
+           B(1.5, 4, 3, 20, 6, 'pap_shell', x=12),
+           B(1.5, 4, 15, 20, 18, 'pap_shell'),                             #   above it
+           B(1.5, 4, 3, 9, 18, 'pap_shell'),                               #   and below it
+           B(1, 1.5, 15.5, 19.5, 22, 'pap_panel'),                         # front panels, above and below the slot
+           B(1, 1.5, 3.5, 8.5, 22, 'pap_panel'),
+           B(0.7, 1, 17.2, 17.8, 16, glow, glow=True),                     #   a glowing line across the top one
+           B(3.75, 4, 9, 15, 18, 'pap_void'),                              # the slot: dark inside,
+           B(3.5, 3.75, 11.3, 12.7, 14, glow, glow=True),                  #   a glow at the back,
+           B(2, 3.2, 13.6, 14.8, 18, 'pap_trim'),                          #   rollers top and bottom
+           B(2, 3.2, 9.2, 10.4, 18, 'pap_trim'),
+           B(-1.5, 2, 8.4, 9.2, 20, 'pap_trim'),                           #   and a tray sticking out under it
+           B(0.5, 15.5, 20, 23, 32, 'pap_shell'),                          # hood over the cabinet and the tubes
+           B(0, 0.5, 21, 22.4, 30, 'pap_trim')]                            #   its trim
+    if lit:
+        out += [B(3.3, 3.5, 10.4, 13.6, 16, 'pap_glow', glow=True),        # the slot's glow filling it
+                B(0.5, 0.7, 16.8, 18.2, 20, 'pap_glow', glow=True)]        # the line on the panel flaring
+    for x in (-1, 1):
+        out += [B(0, 5, 3, 20, 4, 'pap_trim', x=14 * x),                   # a tube up each side,
+                B(-0.3, 0, 4.5, 18.5, 1.6, glow, x=14 * x, glow=True),     # glowing down its front,
+                B(-0.6, 0.4, 7.5, 8.5, 4.2, 'pap_shell', x=13.8 * x),      # held by two bands
+                B(-0.6, 0.4, 14.5, 15.5, 4.2, 'pap_shell', x=13.8 * x),
+                B(5, 11, 23, 25.5, 4, 'pap_trim', x=12.5 * x),             # a vent on each corner of the hood,
+                B(5.5, 10.5, 25.5, 25.8, 3, glow, x=12.5 * x, glow=True)]  # glowing out of its top
+        if lit:
+            out += [B(-0.5, -0.3, 4, 19, 2.6, 'pap_glow', x=14 * x, glow=True)]  # the tube's glow spilling out
+    return out
+
+
+def pap_head(lit=False):
+    """The machine's head, on top of the hood (y 23..32), in the same place as in pap_body's frame: the plugin lifts it,
+    turns it and lights it while the machine is at work. Two glowing eyes watching whoever uses it; lit: blazing, beams of
+    light reaching out of them."""
+    out = [B(2, 14, 23, 31, 20, 'pap_panel'),                              # the head
+           B(4, 12, 31, 32, 16, 'pap_shell')]                              #   its cap
+    for x in (-1, 1):
+        out += [B(1.4, 2, 24.5, 29.5, 7, 'pap_void', x=5 * x),            # an eye: its dark socket,
+                B(1.1, 1.4, 25.2, 28.8, 5.6, 'pap_glow', x=5 * x, glow=True),  # the glow in it
+                B(0.9, 1.1, 25.9, 28.1, 2.6, 'pap_core', x=5 * x, glow=True)]  # and its bright core
+        if lit:
+            out += [B(0.7, 0.9, 25.4, 28.6, 4.8, 'pap_core', x=5 * x, glow=True),   # the core blazing over the whole eye
+                    B(-5, 0.7, 26.4, 27.6, 1.0, 'pap_glow', x=5 * x, glow=True)]    # and a beam of light out of it
+    return out
+
+
+for _gid, _name, _boxes in (('pap_machine', 'Pack-a-Punch Machine', pap_body() + pap_head()),
+                            ('pap_machine_body', 'Pack-a-Punch Machine (body)', pap_body()),
+                            ('pap_machine_body_lit', 'Pack-a-Punch Machine (body, at work)', pap_body(True)),
+                            ('pap_machine_head', 'Pack-a-Punch Machine (head)', pap_head()),
+                            ('pap_machine_head_lit', 'Pack-a-Punch Machine (head, at work)', pap_head(True))):
+    GUNS[_gid] = {'name': _name, 'u': 1.0, 'kind': 'prop', 'grip': (8, 8), 'boxes': _boxes, 'raw': True}
+
+
 # -- the power-ups a zombie can drop (shown by the plugin floating and spinning on item displays, transform FIXED) --------
 # Polished gold and full bright, each in about a 16-pixel cube; the display scales them to POWERUP_SIZE blocks.
 POWERUP_SIZE = 0.75
@@ -1284,8 +1354,76 @@ def fx_powerup_aura():
     return px
 
 
+def fx_pap_runes():
+    """The Pack-a-Punch machine at work: a ring of glowing runes (the plugin lays it flat over the machine and spins it).
+    Sixteen glyphs, each a few strokes on a 3x5 grid, between two thin circles, in a soft violet glow."""
+    import math, random
+    n = 96
+    rnd = random.Random(4242)
+    glyphs = [[[rnd.random() < 0.45 for _ in range(3)] for _ in range(5)] for _ in range(16)]
+    for g in glyphs:
+        g[2][1] = True  # every glyph has a stroke through its middle
+    px = [[(0, 0, 0, 0)] * n for _ in range(n)]
+    r_in, r_out = 0.66, 0.9
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x + 0.5 - n / 2, y + 0.5 - n / 2
+            r = math.hypot(dx, dy) / (n / 2)
+            a = (math.atan2(dy, dx) + math.pi) / (2 * math.pi)
+            line = max(math.exp(-((r - r_in) / 0.012) ** 2), math.exp(-((r - r_out) / 0.012) ** 2))
+            mark = 0.0
+            if r_in + 0.04 < r < r_out - 0.04:
+                k = int(a * 16) % 16
+                u = (a * 16 - int(a * 16)) / 0.6 - 0.33              # across the glyph (the rest of the cell a gap)
+                v = (r - r_in - 0.04) / (r_out - r_in - 0.08)       # up the glyph
+                if 0 <= u < 1:
+                    if glyphs[k][min(4, int(v * 5))][min(2, int(u * 3))]:
+                        mark = 1.0
+            glow = math.exp(-((r - (r_in + r_out) / 2) / 0.17) ** 2) * 0.35
+            a_ = max(line, mark, glow)
+            if a_ > 0.03:
+                col = _mix((150, 70, 230), (245, 225, 255), max(line, mark))
+                px[y][x] = _rgba(col, 255 * a_)
+    return px
+
+
+def fx_pap_vortex():
+    """The void in the machine's slot while it works: a dark hole with violet arms spiralling into it."""
+    import math
+    n = 64
+    px = [[(0, 0, 0, 0)] * n for _ in range(n)]
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x + 0.5 - n / 2, y + 0.5 - n / 2
+            r = math.hypot(dx, dy) / (n / 2)
+            if r >= 1:
+                continue
+            th = math.atan2(dy, dx)
+            arms = 0.5 + 0.5 * math.cos(3 * th + 9 * r)
+            edge = (1 - r) ** 0.6
+            core = math.exp(-(r / 0.35) ** 2)
+            col = _mix((200, 120, 255), (16, 4, 30), core)
+            a = 255 * min(1, edge * (0.45 + 0.55 * arms ** 2) + core)
+            px[y][x] = _rgba(col, a)
+    return px
+
+
+def fx_pap_halo():
+    """A violet flash (the gun coming back out): soft, white at the heart."""
+    import math
+    n = 64
+    px = [[(0, 0, 0, 0)] * n for _ in range(n)]
+    for y in range(n):
+        for x in range(n):
+            r = math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2)
+            if r < 1:
+                px[y][x] = _rgba(_mix((255, 240, 255), (170, 60, 240), min(1, r ** 0.5)), 245 * (1 - r) ** 1.4)
+    return px
+
+
 def fx_sprites():
-    out = {'fx_halo': fx_halo(), 'fx_powerup_aura': fx_powerup_aura()}
+    out = {'fx_halo': fx_halo(), 'fx_powerup_aura': fx_powerup_aura(), 'fx_pap_runes': fx_pap_runes(),
+           'fx_pap_vortex': fx_pap_vortex(), 'fx_pap_halo': fx_pap_halo()}
     for i in range(len(BEAM_LEVELS)):
         out['fx_beam_%d' % i] = fx_beam(i)
     for i in range(len(QMARK_GLOW)):

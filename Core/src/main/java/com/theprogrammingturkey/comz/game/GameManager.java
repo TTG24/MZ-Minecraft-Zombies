@@ -83,6 +83,8 @@ public class GameManager
 		}
 		// Each window's zombie side, worked out once from the map and saved (before the pools copy the arenas)
 		detectBarrierSides();
+		// Pack-a-Punch signs by a pair of enchanting tables become that machine (also before the pools copy the arenas)
+		PapMachines.adoptAll();
 		ArenaInstances.INSTANCE.loadPools();
 		Bukkit.broadcast(Colors.legacy(COMZombies.PREFIX + Colors.RED + " Done loading arenas!"));
 	}

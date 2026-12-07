@@ -28,10 +28,26 @@ public final class GunAnimMessages
 	/** A shot's path for the mod to draw as a tracer: shooter id (int), from and to (3 doubles each), colour (int rgb). */
 	public static final String TRACER = "tacticalmovement:tracer";
 
+	/**
+	 * The Pack-a-Punch's knuckle crack (the gun is in the machine): the player's entity id (int) and how long it lasts in
+	 * ticks (short). Its own channel, not a new kind on CHANNEL: mods before 1.8.7 would take an unknown kind for a reload.
+	 */
+	public static final String PAP = "tacticalmovement:pap";
+
 	public static void register(COMZombies plugin)
 	{
 		plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin, CHANNEL);
 		plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin, TRACER);
+		plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin, PAP);
+	}
+
+	/** The player cracks their knuckles (their gun went into the Pack-a-Punch): first person for them, third for those near. */
+	public static void knuckles(Player player, int ticks)
+	{
+		byte[] data = ByteBuffer.allocate(6).putInt(player.getEntityId()).putShort((short) Math.max(1, Math.min(Short.MAX_VALUE, ticks))).array();
+		for(Player p : player.getWorld().getPlayers())
+			if(p.getListeningPluginChannels().contains(PAP) && p.getLocation().distanceSquared(player.getLocation()) <= RANGE_SQUARED)
+				p.sendPluginMessage(COMZombies.getPlugin(), PAP, data);
 	}
 
 	/** Whether this player's client draws tracers (has the mod). */

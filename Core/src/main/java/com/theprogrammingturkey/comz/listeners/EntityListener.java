@@ -250,6 +250,13 @@ public class EntityListener implements Listener
 			Hazard hazard = Hazard.of(e);
 			if(hazard != null && game.getStatus() != Game.GameStatus.INGAME)
 				e.setCancelled(true);
+			// On the bus (driving over lava, past a fire): it doesn't reach them
+			if(hazard != null && com.theprogrammingturkey.comz.game.bus.Buses.shielded(player))
+			{
+				e.setCancelled(true);
+				player.setFireTicks(0);
+				return;
+			}
 
 			if(game.getStatus() == Game.GameStatus.INGAME)
 			{

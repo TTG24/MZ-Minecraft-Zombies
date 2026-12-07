@@ -122,6 +122,8 @@ public class MenuCommand extends SubCommand
 					e("signs", "[arena] list", "Which sign kinds are hidden, and their wood", COMZPermission.EDIT_ARENA),
 					e("signs", "[arena] <hide|show> <kind|all>", "Hide signs of a kind (they still work with F)", COMZPermission.EDIT_ARENA),
 					e("signs", "[arena] wood <kind|all> <wood>", "Change the wood of a kind of sign", COMZPermission.EDIT_ARENA),
+					e("pap", "[price <points>|turn|remove]", "The Pack-a-Punch you look at (two enchanting tables side by side)", COMZPermission.EDIT_ARENA),
+					e("bus", "[arena]", "The bus route: tool (click to lay it out), point, stop [name], insert, move, delete, rename, clear, show, test", COMZPermission.EDIT_ARENA),
 					e("disablepower", "<arena>", "Arena without power (everything works from the start)", COMZPermission.DISABLE_POWER))),
 			new Section("teleporters", "Teleporters & links", "Teleporters, link pads and the mainframe", List.of(
 					e("addteleporter", "<name>", "Save a teleporter spot where you stand", COMZPermission.ADD_TELEPORTER),

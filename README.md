@@ -81,7 +81,9 @@ defaults are used until it is fixed.
 2. Add doors and barriers. Select the blocks, type `done`, select their spawn points, type `done` again, then enter
    the price (`POWER:PRICE` for powered doors) or the repair reward. No signs are needed.
 3. Place machines (power switch, perks, mystery box, Pack-a-Punch) with the usual game signs. Signs can be hidden
-   afterwards with `/z signs`, and the machines keep working with F.
+   afterwards with `/z signs`, and the machines keep working with F. A Pack-a-Punch can instead be two enchanting
+   tables placed side by side: it gets its own model, facing the side you stood on, and `/z pap price <points>` sets
+   its price.
 4. Optional, for maps with separate areas (for example two player starts that a door splits): draw rooms. See
    [Rooms](#rooms).
 5. Check everything with `/z showall`, then `/z enable <arena>`.

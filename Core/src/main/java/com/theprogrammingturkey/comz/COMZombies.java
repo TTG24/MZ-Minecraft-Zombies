@@ -138,6 +138,9 @@ public class COMZombies extends JavaPlugin
 		com.theprogrammingturkey.comz.game.ArenaWeather.start(this);
 		com.theprogrammingturkey.comz.game.ZombieSounds.start(this);
 		com.theprogrammingturkey.comz.game.BoxEffects.start(this);
+		com.theprogrammingturkey.comz.game.PapMachines.start(this);
+		com.theprogrammingturkey.comz.game.bus.Buses.start(this);
+		com.theprogrammingturkey.comz.game.bus.BusTool.start(this, com.theprogrammingturkey.comz.commands.BusCommand::draw);
 		com.theprogrammingturkey.comz.game.SpecialZombies.start(this);
 		com.theprogrammingturkey.comz.game.Denizens.start(this);
 		com.theprogrammingturkey.comz.game.TeleporterLinks.start(this);
@@ -206,6 +209,10 @@ public class COMZombies extends JavaPlugin
 		m.registerEvents(new SignListener(), this);
 		m.registerEvents(new OnPreCommandEvent(), this);
 		m.registerEvents(new OnBlockInteractEvent(), this);
+		m.registerEvents(new com.theprogrammingturkey.comz.game.PapMachines(), this);
+		m.registerEvents(new com.theprogrammingturkey.comz.game.PowerLevers(), this);
+		m.registerEvents(new com.theprogrammingturkey.comz.game.bus.Buses(), this);
+		m.registerEvents(new com.theprogrammingturkey.comz.game.bus.BusTool(), this);
 		m.registerEvents(new EXPListener(), this);
 		m.registerEvents(new PowerUpDropListener(), this);
 		m.registerEvents(new OnOutsidePlayerInteractEvent(), this);
@@ -256,6 +263,8 @@ public class COMZombies extends JavaPlugin
 		DoorProximityManager.INSTANCE.stop();
 		com.theprogrammingturkey.comz.util.Highlight.clearAll();
 		com.theprogrammingturkey.comz.game.BoxEffects.clearAll();
+		com.theprogrammingturkey.comz.game.PapMachines.clearAll();
+		com.theprogrammingturkey.comz.game.bus.Buses.clearAll();
 		com.theprogrammingturkey.comz.game.ZombieDebug.clear();
 		GameManager.INSTANCE.endAll();
 		// Players still in an arena (including post-match spectators) go home now: scheduled tasks no longer run here.

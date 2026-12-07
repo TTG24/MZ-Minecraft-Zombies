@@ -1755,5 +1755,109 @@
         "volume": 1.0
       }
     ]
+  },
+  "pap_insert": {
+    "sounds": [
+      {
+        "name": "mz:pap_insert",
+        "volume": 1.0
+      }
+    ]
+  },
+  "pap_working": {
+    "sounds": [
+      {
+        "name": "mz:pap_working",
+        "volume": 1.0
+      }
+    ]
+  },
+  "pap_done": {
+    "sounds": [
+      {
+        "name": "mz:pap_done",
+        "volume": 1.0
+      }
+    ]
+  },
+  "pap_knuckles": {
+    "sounds": [
+      {
+        "name": "mz:pap_knuckles",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_engine": {
+    "sounds": [
+      {
+        "name": "mz:bus_engine",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_start": {
+    "sounds": [
+      {
+        "name": "mz:bus_start",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_horn": {
+    "sounds": [
+      {
+        "name": "mz:bus_horn",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_brake": {
+    "sounds": [
+      {
+        "name": "mz:bus_brake",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_hit": {
+    "sounds": [
+      {
+        "name": "mz:bus_hit",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_door_open": {
+    "sounds": [
+      {
+        "name": "mz:bus_door_open",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_door_close": {
+    "sounds": [
+      {
+        "name": "mz:bus_door_close",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_idle": {
+    "sounds": [
+      {
+        "name": "mz:bus_idle",
+        "volume": 1.0
+      }
+    ]
+  },
+  "bus_drive": {
+    "sounds": [
+      {
+        "name": "mz:bus_drive",
+        "volume": 1.0
+      }
+    ]
   }
 }

@@ -191,6 +191,13 @@ public final class ZombieBrain
 			s.walking = false;
 			return;
 		}
+		// Hanging on the bus at a window, or broken into it: the bus moves it
+		if(game.busManager.holds(mob))
+		{
+			s.route = null;
+			s.walking = false;
+			return;
+		}
 		// Never riding anything (e.g. a chicken jockey Minecraft rolled): off it, and the mount goes
 		if(mob.getVehicle() != null)
 		{
@@ -227,7 +234,11 @@ public final class ZombieBrain
 		// leaves the players alone
 		Location lure = held == null ? game.lureFor(mob) : null;
 		Player player = held == null && lure == null ? game.spawnManager.getNearestPlayer(mob) : null;
-		Location goal = held != null ? held.approachFor(mob) : lure != null ? lure : player != null ? player.getLocation() : null;
+		// Its player on the bus: it goes for a window of the bus (to hang on and break in), not at them through its walls
+		Location bus = player != null ? game.busManager.goalFor(mob, player) : null;
+		if(bus != null)
+			player = null;
+		Location goal = held != null ? held.approachFor(mob) : lure != null ? lure : bus != null ? bus : player != null ? player.getLocation() : null;
 		if(goal == null || goal.getWorld() != mob.getWorld())
 		{
 			s.walking = false;
@@ -235,7 +246,7 @@ public final class ZombieBrain
 		}
 		Location at = mob.getLocation();
 		s.job = held != null ? (held.getStage() >= 5 && held.getZombieSide() != null ? "climbing in at " : "window ") + held.getID()
-				: lure != null ? "after the monkey bomb" : player != null ? "hunting " + player.getName() : "idle";
+				: lure != null ? "after the monkey bomb" : bus != null ? "after the bus" : player != null ? "hunting " + player.getName() : "idle";
 		// Who is at the goal, for "is it in reach from there": the player's real size (crouched, prone), or a zombie's at
 		// a window spot
 		double[] goalBody = player != null ? new double[] {player.getHeight(), player.getEyeHeight()} : ZombiePathing.ZOMBIE;
@@ -290,6 +301,10 @@ public final class ZombieBrain
 				mob.lookAt(goal.getX(), goal.getY() + 0.3, goal.getZ());
 				return;
 			}
+		}
+		else if(bus != null)
+		{
+			// (walks right up to the window spot: the bus takes it on from there)
 		}
 		else if(!held.isClimbGoal(goal))
 		{
@@ -704,7 +719,7 @@ public final class ZombieBrain
 	/** Hits the player when they are within reach with nothing in between, about once a second. */
 	private static void attack(Game game, Mob mob, Player player, State s, long tick)
 	{
-		if(tick - s.lastAttack < ATTACK_TICKS || game.downedPlayerManager.isDownedPlayer(player)
+		if(tick - s.lastAttack < ATTACK_TICKS || game.downedPlayerManager.isDownedPlayer(player) || game.busManager.shields(mob, player)
 				|| !ZombiePathing.inReach(mob, player) || !ZombiePathing.canHit(mob, player, null))
 			return;
 		s.lastAttack = tick;

@@ -42,6 +42,12 @@ public class OnInventoryChangeEvent implements Listener
 	{
 		if(GameManager.INSTANCE.isPlayerInGame(event.getPlayer()))
 			event.setCancelled(true);
+		// by an admin's test bus (/z bus test), outside a match
+		if(com.theprogrammingturkey.comz.game.bus.Buses.onKeyOutsideMatch(event.getPlayer()))
+		{
+			event.setCancelled(true);
+			return;
+		}
 
 		Game game = GameManager.INSTANCE.getGame(event.getPlayer());
 		if(game == null || game.getStatus() != GameStatus.INGAME)

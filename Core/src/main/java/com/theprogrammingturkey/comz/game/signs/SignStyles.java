@@ -264,6 +264,13 @@ public final class SignStyles
 		return true;
 	}
 
+	/** A sign that is no longer a game sign (taken into a Pack-a-Punch machine): its kept block, if it was hidden, is forgotten. */
+	public static void forget(Location loc)
+	{
+		if(data.hidden.remove(key(loc)) != null)
+			save();
+	}
+
 	// ------------------------------------------------------------------ wood
 
 	/** Changes every sign of a category in the arena to the wood (and new ones too). Returns how many changed. */

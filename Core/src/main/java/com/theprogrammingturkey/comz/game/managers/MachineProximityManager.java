@@ -33,7 +33,10 @@ public class MachineProximityManager
 			String type = sign.getValue().type;
 			if(!SIGN_TYPES.contains(type) || GameManager.INSTANCE.getGame(sign.getKey()) != game)
 				continue;
-			Target candidate = candidate(type, sign.getKey(), sign.getValue().data, null, player);
+			// A Pack-a-Punch made of two enchanting tables: in reach of either table
+			Location at = com.theprogrammingturkey.comz.game.PapMachines.isMachine(sign.getValue())
+					? com.theprogrammingturkey.comz.game.PapMachines.nearerTable(sign.getKey(), sign.getValue().data, player) : sign.getKey();
+			Target candidate = candidate(type, at, sign.getValue().data, null, player);
 			if(candidate != null && (nearest == null || candidate.distanceSquared() < nearest.distanceSquared()))
 				nearest = candidate;
 		}
@@ -255,6 +258,13 @@ public class MachineProximityManager
 			}
 			else
 				fallback = "&aPress {key} to buy {perk} &7- {price} points";
+		}
+		else if(com.theprogrammingturkey.comz.game.PapMachines.isMachine(target.data()) && com.theprogrammingturkey.comz.game.PapMachines.useAt(target.location()) != null)
+		{
+			// A gun is going through the machine: its owner takes it once it's out; anyone else waits
+			boolean mine = com.theprogrammingturkey.comz.game.PapMachines.canTake(com.theprogrammingturkey.comz.game.PapMachines.useAt(target.location()), player);
+			state = mine ? "take" : "busy";
+			fallback = mine ? "&dPress {key} to take your gun" : "&ePack-a-Punch is busy";
 		}
 		else
 		{

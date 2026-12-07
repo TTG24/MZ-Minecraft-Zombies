@@ -281,17 +281,10 @@ public final class BoxEffects
 		b.chests.addAll(chests);
 		for(Block chest : chests)
 		{
-			// turned so its front is where the chest's front was
-			float yaw = 0;
-			if(chest.getBlockData() instanceof Directional dir)
-				yaw = switch(dir.getFacing())
-				{
-					case SOUTH -> (float) Math.PI;
-					case EAST -> (float) -Math.PI / 2;
-					case WEST -> (float) Math.PI / 2;
-					default -> 0f;
-				};
-			final float turn = yaw;
+			// turned so its front is where the chest's front was (item displays draw their item turned half round: the
+			// first version, which didn't allow for that, faced every smashed box away from where its chest faced)
+			BlockFace facing = chest.getBlockData() instanceof Directional dir ? dir.getFacing() : BlockFace.NORTH;
+			final float turn = PapMachines.yawToward(facing.getModX(), facing.getModZ());
 			ItemDisplay model = chest.getWorld().spawn(chest.getLocation().add(0.5, 0.5, 0.5), ItemDisplay.class, d ->
 			{
 				d.setPersistent(false);

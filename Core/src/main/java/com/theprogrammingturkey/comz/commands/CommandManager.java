@@ -278,6 +278,13 @@ public class CommandManager implements TabExecutor
 		commandList.put("signs", new SignsCommand(COMZPermission.EDIT_ARENA, null));
 		commandList.put("perksigns", new SignsCommand(COMZPermission.EDIT_ARENA, "perk"));
 		commandList.put("ps", commandList.get("perksigns"));
+		// The Pack-a-Punch machine looked at (two enchanting tables side by side): its price, which way it faces, removing it:
+		// Perm
+		// - zombies.editarena
+		commandList.put("pap", new PackAPunchCommand(COMZPermission.EDIT_ARENA));
+		commandList.put("packapunch", commandList.get("pap"));
+		// The bus: its route through the arena, its stops, a test drive
+		commandList.put("bus", new BusCommand(COMZPermission.EDIT_ARENA));
 
 		commandList.put("showmysterybox", new ShowMysteryBoxCommand(COMZPermission.EDIT_ARENA));
 		commandList.put("showmysteryboxes", commandList.get("showmysterybox"));
@@ -379,7 +386,8 @@ public class CommandManager implements TabExecutor
 			"d", "disable", "e", "enable", "enablearena",
 			"linkadd", "addlink", "mainlink", "linkremove", "removelink", "links", "showlinks", "linkdest", "perksigns", "ps", "signs",
 			"roomadd", "addroom", "ar", "editroom", "roomedit", "er", "roomremove", "removeroom", "rr", "rooms", "showrooms", "sr", "roomspawns", "rs", "renameroom", "roomrename", "rn",
-			"extractadd", "addextract", "exa", "editextract", "extractedit", "exe", "extractremove", "removeextract", "exr", "extracts", "showextracts", "exs");
+			"extractadd", "addextract", "exa", "editextract", "extractedit", "exe", "extractremove", "removeextract", "exr", "extracts", "showextracts", "exs",
+			"bus");
 
 	/**
 	 * When the arena name is left out of a setup command, puts in the arena the player is standing in (its WorldGuard
@@ -445,6 +453,12 @@ public class CommandManager implements TabExecutor
 		String command = cmd.getName();
 		if(command.equalsIgnoreCase("zombies"))
 		{
+			// From the console: only an arena's test bus (/z bus <arena> test|go|status)
+			if(!(sender instanceof Player) && args.length >= 3 && args[0].equalsIgnoreCase("bus"))
+			{
+				BusCommand.console(sender, args);
+				return true;
+			}
 			if(!(sender instanceof Player))
 			{
 				COMZombies.log.info("You must be in a game to use this command!");

@@ -420,7 +420,7 @@ public final class SpecialZombies
 	}
 
 	/** Plays its act for everyone: the mod's animation, and the BetterModel one (metadata) for the rest. */
-	static void act(Mob mob, int action, String name)
+	public static void act(Mob mob, int action, String name)
 	{
 		mob.setMetadata(ACT_META, new FixedMetadataValue(COMZombies.getPlugin(), name + "@" + Bukkit.getCurrentTick()));
 		byte[] data = ByteBuffer.allocate(5).putInt(mob.getEntityId()).put((byte) action).array();
