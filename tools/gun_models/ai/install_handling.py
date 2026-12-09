@@ -8,7 +8,8 @@ MinecraftZombies plays them for players without the mod, and the dry fire for ev
              part (a click, not a long rattle) and how sharp it starts; the best 2 kept (own_handling_picks.json; reused
              unless --repick).
   finishing  cut to the action's length, saturated to a 13 dB crest (as punch.py does the shared ones), the same light
-             blocky crunch as the shots (install_own.blocky), levelled to 0.8.
+             blocky crunch as the shots (install_own.blocky), levelled to 0.8, and no louder than LOUDEST over the
+             action's usual loudness (USUAL).
 
     python install_handling.py <takes dir: hand_<gun>__<action>_<n>.wav> <pack dir> [--repick]
 
@@ -33,6 +34,12 @@ PICKS = os.path.join(HERE, 'own_handling_picks.json')
 LENGTH = {'mag_out': 0.6, 'mag_in': 0.6, 'charge': 0.75, 'bolt_open': 0.5, 'bolt_close': 0.5, 'pump': 0.7, 'shell': 0.35,
           'break_open': 0.7, 'break_close': 0.5, 'cyl_open': 0.6, 'cyl_close': 0.45, 'inspect': 1.2, 'dry': 0.3}
 ZAPPY = ('ray_gun', 'wunderwaffe')  # (their handling hums and whines: allowed to be longer)
+# the usual loudness of each action (dB RMS, the guns' median); none may be more than LOUDEST over it (the Ray Gun's
+# whines and hums, levelled by their peak like the clicks, came out 6 to 11 dB louder than every other gun's)
+USUAL = {'mag_out': -22.3, 'mag_in': -19.0, 'charge': -21.5, 'bolt_open': -20.7, 'bolt_close': -19.7, 'pump': -17.5,
+         'shell': -19.2, 'break_open': -21.9, 'break_close': -18.1, 'cyl_open': -23.5, 'cyl_close': -22.5, 'inspect': -22.4,
+         'dry': -22.2}
+LOUDEST = 1.0
 
 
 def load(path):
@@ -54,7 +61,10 @@ def finish(x, action, gid):
     x = own.cut(x, seconds)
     x = own.saturate(x, own.CREST_DB, len(x))
     x = own.blocky(x)
-    return x / (np.abs(x).max() + 1e-9) * PEAK
+    x = x / (np.abs(x).max() + 1e-9) * PEAK
+    db = 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
+    over = db - (USUAL[action] + LOUDEST)
+    return x * 10 ** (-over / 20) if over > 0 else x
 
 
 def main():
