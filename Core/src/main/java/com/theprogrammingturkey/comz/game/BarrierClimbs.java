@@ -36,8 +36,8 @@ import java.util.UUID;
  */
 public final class BarrierClimbs implements Listener
 {
-	static final double[][] CLIMB = {{0.0, 0.85, 0.0}, {0.3, 0.75, 0.0}, {0.75, 0.4, 0.3}, {1.05, 0.05, 0.32}, {1.4, -0.35, 0.18},
-			{1.8, -0.85, 0.0}};
+	static final double[][] CLIMB = {{0.0, 0.85, 0.0}, {0.35, 0.65, 0.0}, {0.65, 0.42, 0.42}, {0.95, 0.02, 0.47}, {1.1, -0.06, 0.46},
+			{1.35, -0.3, 0.44}, {1.55, -0.5, 0.3}, {1.8, -0.85, 0.0}};
 	static final double[][] VAULT = {{0.0, 1.9, 0.0}, {0.15, 1.25, 0.12}, {0.32, 0.5, 0.55}, {0.48, -0.3, 0.6},
 			{0.65, -1.05, 0.05}, {0.8, -1.6, 0.0}};
 	/** How near the fence (blocks out from its middle) a zombie climbs, and a sprinter running in dives (no nearer than VAULT_MIN). */

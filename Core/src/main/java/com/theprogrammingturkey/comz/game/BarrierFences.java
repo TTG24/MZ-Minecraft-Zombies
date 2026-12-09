@@ -231,37 +231,60 @@ public final class BarrierFences
 		// the middle of the opening on its floor
 		World world = blocks.get(0).getWorld();
 		Fence f = new Fence(world, new Location(world, (x0 + x1) / 2f, y0 + 0.5, (z0 + z1) / 2f), face, woodOf(railOf(b)));
-		Random r = new Random(b.getID().hashCode() * 31L + x0 * 7L + z0);
-
-		// over the fence, in the block above it: four rails across the gap (every other one a hair nearer, so where two
-		// crooked ones meet they don't flicker into each other), the braces over them on the zombies' side
-		float[] rails = {1.15f, 1.38f, 1.62f, 1.85f};
-		for(int k = 0; k < rails.length; k++)
-		{
-			float h = rails[k];
-			float tilt = (float) Math.toRadians((r.nextBoolean() ? 1 : -1) * (0.6 + r.nextFloat() * 1.9));
-			float tall = 0.13f + r.nextFloat() * 0.03f;
-			float shift = (r.nextFloat() - 0.5f) * 0.06f;
-			// up to the walls on either side, not into them
-			float len = width - 0.04f - Math.abs(shift) * 2 - Math.abs((float) Math.sin(tilt)) * tall;
-			f.poses.add(board(shift, h + (r.nextFloat() - 0.5f) * 0.03f, (k % 2) * 0.006f, tilt, len, tall));
-		}
-		float lo = 1.12f + r.nextFloat() * 0.03f, hi = 1.85f + r.nextFloat() * 0.03f, ends = width / 2f - 0.08f;
-		for(int k = 0; k < 2; k++)
-		{
-			float rise = hi - lo, run = 2 * ends;
-			float tilt = (float) Math.atan2(rise, run) * (k == 0 ? 1 : -1);
-			float len = (float) Math.hypot(rise, run) - 0.1f;
-			f.poses.add(board(0, (lo + hi) / 2, (BOARD_T + 0.004f) * (k + 1), tilt, len, 0.15f));
-		}
-		// the braces come off first (they're on top), then the rails, each in an order of its own
-		List<Integer> braces = new ArrayList<>(List.of(4, 5)), across = new ArrayList<>(List.of(0, 1, 2, 3));
-		Collections.shuffle(braces, r);
-		Collections.shuffle(across, r);
-		for(int k = 0; k < BOARDS; k++)
-			f.order[k] = k < 2 ? braces.get(k) : across.get(k - 2);
+		// a layout of its own for every barrier, new each match
+		Random r = new Random();
+		layout(f, r, width);
 		f.shown = boardsFor(b.getStage());
 		return f;
+	}
+
+	/**
+	 * The boards nailed over the gap above the fence (from 1.0 to 2.0 up in the frame), each at its own random height, tilt
+	 * and length: mostly crooked boards across it, now and then one nailed on steeply, now and then a short one. Each is
+	 * nailed on over the ones before (a little nearer the zombies), and they come off in the other order, the last on first.
+	 */
+	private static void layout(Fence f, Random r, float width)
+	{
+		float bottom = 1.02f, top = 1.98f;
+		int steep = 0;
+		for(int k = 0; k < BOARDS; k++)
+		{
+			float tall = 0.13f + r.nextFloat() * 0.04f;
+			boolean diagonal = steep < 2 && r.nextFloat() < 0.3f;
+			boolean shortOne = !diagonal && r.nextFloat() < 0.2f;
+			// as steep as the gap allows a board this long, or just crooked
+			float full = width - 0.04f;
+			float maxTilt = (float) Math.asin(Math.min(0.95, (top - bottom - tall) / full));
+			float tilt = diagonal ? maxTilt * (0.55f + r.nextFloat() * 0.4f) : (float) Math.toRadians(1 + r.nextFloat() * 9);
+			tilt = Math.min(tilt, maxTilt) * (r.nextBoolean() ? 1 : -1);
+			if(diagonal)
+				steep++;
+			float sin = Math.abs((float) Math.sin(tilt)), cos = (float) Math.cos(tilt);
+			// across the opening up to the walls on either side, not into them (a short one part way, to one side)
+			float len = (full - tall * sin) / cos * (shortOne ? 0.55f + r.nextFloat() * 0.3f : 1f);
+			float spare = Math.max(0, (full - (len * cos + tall * sin)) / 2);
+			float shift = (r.nextFloat() * 2 - 1) * spare;
+			// up and down: its own band of the gap (so they spread over it), a little either way, never out of it
+			float half = (len * sin + tall * cos) / 2;
+			float lo = bottom + half, hi = top - half;
+			float v = lo >= hi ? (bottom + top) / 2 : lo + (hi - lo) * Math.max(0, Math.min(1, (k + 0.2f + r.nextFloat() * 0.6f) / BOARDS));
+			f.poses.add(board(shift, v, k * 0.012f, tilt, len, tall));
+		}
+		// nailed on in a random order of heights: the order they went on is shuffled, the last one on comes off first
+		List<Integer> idx = new ArrayList<>();
+		for(int k = 0; k < BOARDS; k++)
+			idx.add(k);
+		Collections.shuffle(idx, r);
+		List<Matrix4f> poses = new ArrayList<>(f.poses);
+		f.poses.clear();
+		for(int k = 0; k < BOARDS; k++)
+		{
+			// (its depth goes with its place in the order, not its height)
+			Matrix4f m = new Matrix4f(poses.get(idx.get(k)));
+			m.m32(k * 0.012f - BOARD_T / 2);
+			f.poses.add(m);
+			f.order[k] = BOARDS - 1 - k;
+		}
 	}
 
 	/** A board with its middle at (u, v, w) of the barricade's frame, turned by tilt in the opening's plane. */

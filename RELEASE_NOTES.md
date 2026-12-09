@@ -1,9 +1,16 @@
 # MinecraftZombies 1.14.2
 
+Goes with MZ-Movement 1.8.15 (and the server's zombie models with the new barrier_climb).
+
 ## Fixed since 1.14.1
 - **Every hit on a barrier tears a board off.** A barrier takes six hits to break but had five boards, so the first hit
-  took none off and looked like it did nothing. It has six now (four rails across the gap and the X of two braces): one
-  off with each hit, one back with each repair.
+  took none off and looked like it did nothing. It has six now: one off with each hit, one back with each repair.
+- **Every barrier boarded up its own way.** Each barrier gets a new random layout every match: crooked boards at their
+  own heights and tilts, now and then one nailed on steeply or a short one to one side, each nailed over the ones
+  before; the last one on comes off first. They always stay inside the gap over the fence.
+- **Zombies climb in over the fence without passing through it.** The climb was redone (the server moves them along
+  the new path): hauled up on the arms until the hips are over the top rail, a leg over folded and high, the trailing
+  leg held up behind, the other leg brought round over the rail.
 
 # MinecraftZombies 1.14.1
 
