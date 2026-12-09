@@ -43,6 +43,8 @@ public class SpawnManager
 	// Idle zombies: when each last hit a player (or a barrier, or was close to a player), and when it was last respawned
 	private final Map<Mob, Long> lastActive = new HashMap<>();
 	private final Map<Mob, Long> lastRespawn = new HashMap<>();
+	// Strays: since when each zombie has been far from every player (see checkStray)
+	private final Map<Mob, Long> farSince = new HashMap<>();
 	private int updatesSinceCrackRefresh;
 	// Mobs counted but not in the world, and for how many updates (see checkLost)
 	private final Map<Mob, Integer> lost = new HashMap<>();
@@ -216,6 +218,7 @@ public class SpawnManager
 		mobs.remove(mob);
 		lastActive.remove(mob);
 		lastRespawn.remove(mob);
+		farSince.remove(mob);
 		lost.remove(mob);
 
 		if(getZombiesAlive() == 0 && mobsSpawned >= mobsToSpawn)
@@ -245,8 +248,26 @@ public class SpawnManager
 	}
 
 	/**
+	 * How far a spawn is from a spot, squared, for picking spawns: a different floor counts three times as far (a spawn right
+	 * above or below is not "close").
+	 */
+	private static double spawnDistanceSquared(Location spawn, Location at)
+	{
+		double dx = spawn.getX() - at.getX(), dz = spawn.getZ() - at.getZ(), dy = (spawn.getY() - at.getY()) * 3;
+		return dx * dx + dy * dy + dz * dz;
+	}
+
+	/** config.gameSettings.spawnMaxDistance squared; 0 = no limit. */
+	private static double spawnMaxDistanceSquared()
+	{
+		double max = COMZombies.getPlugin().getConfig().getDouble("config.gameSettings.spawnMaxDistance", 48);
+		return max > 0 ? max * max : 0;
+	}
+
+	/**
 	 * A random spawn among the open ones closest to the location, a different floor counting three times as far (a spawn
-	 * right above or below is not "close"). Closer ones are picked a bit more often.
+	 * right above or below is not "close"). Closer ones are picked a bit more often. Of those, only the ones within
+	 * config.gameSettings.spawnMaxDistance (on a big map the nearest few can still be far off); if none is, the closest.
 	 *
 	 * @param allowed the spawns that may be used (see {@link #allowedFor}), null = any
 	 * @return null if no spawn is open
@@ -260,14 +281,17 @@ public class SpawnManager
 				open.add(sp);
 		if(open.isEmpty())
 			return null;
-		java.util.function.ToDoubleFunction<SpawnPoint> dist = sp ->
-		{
-			Location l = sp.getLocation();
-			double dx = l.getX() - at.getX(), dz = l.getZ() - at.getZ(), dy = (l.getY() - at.getY()) * 3;
-			return dx * dx + dy * dy + dz * dz;
-		};
+		java.util.function.ToDoubleFunction<SpawnPoint> dist = sp -> spawnDistanceSquared(sp.getLocation(), at);
 		open.sort(java.util.Comparator.comparingDouble(dist));
 		List<SpawnPoint> closest = open.subList(0, Math.min(count, open.size()));
+		double maxSq = spawnMaxDistanceSquared();
+		if(maxSq > 0)
+		{
+			int within = 0;
+			while(within < closest.size() && dist.applyAsDouble(closest.get(within)) <= maxSq)
+				within++;
+			closest = closest.subList(0, Math.max(1, within));
+		}
 		// Weighted: the closest is the likeliest (weights count, count-1, ... 1)
 		int total = 0;
 		for(int i = 0; i < closest.size(); i++)
@@ -345,13 +369,18 @@ public class SpawnManager
 		game.roomManager.refresh();
 		java.util.Set<SpawnPoint> allowed = allowedFor(player);
 		// Only the spawns nearest to a player are normally used, which in early rounds never includes a spawn that is far
-		// from everyone. So some of the time any open spawn is picked, whatever its distance.
+		// from everyone. So some of the time any open spawn is picked, whatever its distance: any within twice
+		// config.gameSettings.spawnMaxDistance of the player (on a map as big as Tranzit, "anywhere" was mostly so far off
+		// that those zombies never turned up).
 		double farChance = COMZombies.getPlugin().getConfig().getDouble("config.gameSettings.farSpawnChance", 0.25);
 		if(farChance > 0 && COMZombies.rand.nextDouble() < farChance)
 		{
+			double farSq = spawnMaxDistanceSquared() * 4;
 			List<SpawnPoint> open = new ArrayList<>();
 			for(SpawnPoint sp : game.spawnManager.getPoints())
-				if((allowed == null || allowed.contains(sp)) && canSpawn(sp))
+				if((allowed == null || allowed.contains(sp)) && canSpawn(sp) && (farSq <= 0
+						|| (sp.getLocation().getWorld() != null && sp.getLocation().getWorld().equals(player.getWorld())
+						&& spawnDistanceSquared(sp.getLocation(), player.getLocation()) <= farSq)))
 					open.add(sp);
 			if(!open.isEmpty())
 				selectPoint = open.get(COMZombies.rand.nextInt(open.size()));
@@ -418,7 +447,8 @@ public class SpawnManager
 				else
 				{
 					lost.remove(mob);
-					checkIdle(mob); // (ZombieBrain walks it and does its hitting)
+					if(!checkStray(mob))
+						checkIdle(mob); // (ZombieBrain walks it and does its hitting)
 				}
 				if(game.getStatus() != GameStatus.INGAME)
 					return;
@@ -456,6 +486,7 @@ public class SpawnManager
 		mobs.remove(mob);
 		lastActive.remove(mob);
 		lastRespawn.remove(mob);
+		farSince.remove(mob);
 		for(Barrier b : game.barrierManager.getBarriers())
 			b.forget(mob);
 		com.theprogrammingturkey.comz.game.ZombieBrain.forget(mob);
@@ -473,6 +504,62 @@ public class SpawnManager
 	private static String spot(Location at)
 	{
 		return at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ();
+	}
+
+	/**
+	 * A zombie that has been further than config.gameSettings.strayDistance (64) blocks from every player for
+	 * config.gameSettings.straySeconds (8) is moved to a spawn near the nearest player, where it rises again: on a big map
+	 * (Tranzit) zombies left behind (the players rode the bus away, or ran off) would otherwise take minutes to catch up, or
+	 * never. Only to a spawn nearer that player than the zombie is. Not denizens (they go back into their fog anyway).
+	 * strayDistance 0 = off.
+	 *
+	 * @return true if it was moved
+	 */
+	private boolean checkStray(Mob mob)
+	{
+		var config = COMZombies.getPlugin().getConfig();
+		double stray = config.getDouble("config.gameSettings.strayDistance", 64);
+		if(stray <= 0 || com.theprogrammingturkey.comz.game.Denizens.is(mob)
+				|| (mob instanceof org.bukkit.entity.Zombie z && com.theprogrammingturkey.comz.game.ZombieRise.isRising(z)))
+		{
+			farSince.remove(mob);
+			return false;
+		}
+		Player nearest = null;
+		double nearestSq = Double.MAX_VALUE;
+		for(Player p : game.getPlayersInGame())
+		{
+			if(!p.getWorld().equals(mob.getWorld()))
+				continue;
+			double d = p.getLocation().distanceSquared(mob.getLocation());
+			if(d < nearestSq)
+			{
+				nearestSq = d;
+				nearest = p;
+			}
+		}
+		long now = System.currentTimeMillis();
+		if(nearest == null || nearestSq <= stray * stray)
+		{
+			farSince.remove(mob);
+			return false;
+		}
+		long since = farSince.computeIfAbsent(mob, m -> now);
+		if(now - since < (long) (config.getDouble("config.gameSettings.straySeconds", 8) * 1000))
+			return false;
+		farSince.put(mob, now); // (tried: wait as long again before the next try, moved or not)
+		SpawnPoint point = nearOpenSpawn(nearest.getLocation(), allowedFor(nearest));
+		if(point == null || point.getLocation().getWorld() == null || !point.getLocation().getWorld().equals(nearest.getWorld())
+				|| point.getLocation().distanceSquared(nearest.getLocation()) >= nearestSq)
+			return false;
+		Location from = mob.getLocation();
+		if(!respawnAt(mob, point, nearest))
+			return false;
+		farSince.remove(mob);
+		lastActive.put(mob, now);
+		COMZombies.log.log(Level.FINE, "[MZ] {0}: a {1} {2} blocks from everyone at {3} rose again near {4}",
+				new Object[]{game.getName(), mob.getType().name().toLowerCase(), (int) Math.sqrt(nearestSq), spot(from), nearest.getName()});
+		return true;
 	}
 
 	/** The zombie hit a player (or a barrier): it is not idle. */
@@ -555,6 +642,12 @@ public class SpawnManager
 	public boolean respawnTowards(Mob mob, Player player)
 	{
 		SpawnPoint point = nearOpenSpawn(player.getLocation(), allowedFor(player));
+		return respawnAt(mob, point, player);
+	}
+
+	/** Moves the zombie to this spawn, where it rises again (facing towards the player) and picks its barrier afresh. */
+	private boolean respawnAt(Mob mob, SpawnPoint point, Player player)
+	{
 		if(point == null || point.getLocation().getWorld() == null)
 			return false;
 		lastRespawn.put(mob, System.currentTimeMillis());

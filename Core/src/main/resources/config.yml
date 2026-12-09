@@ -96,8 +96,16 @@ config:
     # Zombies spawn at one of this many open spawn points closest to a (random) player, the closest most often. A spawn
     # on another floor counts as much farther. Higher = more spread out, lower = closer to the players.
     spawnNearestCount: 4
-    # Chance (0 to 1) that a zombie spawns at ANY open spawn point instead of one near the players. 0 = nearest only.
+    # Of those, only spawns within this many blocks of the player are used (the nearest one if none is), so on a big map
+    # (Tranzit) zombies still come from near the players. 0 = no limit.
+    spawnMaxDistance: 48
+    # Chance (0 to 1) that a zombie spawns at ANY open spawn point within twice spawnMaxDistance of a player, instead of
+    # one of the nearest. 0 = nearest only.
     farSpawnChance: 0
+    # A zombie further than strayDistance blocks from every player for straySeconds rises again at a spawn near the
+    # nearest player (e.g. left behind when the players ride the bus away). 0 = off.
+    strayDistance: 64
+    straySeconds: 8
     # A zombie that hasn't hit a player or barrier for this many seconds, and isn't near a player, respawns near a player.
     # After idleKillSeconds without a hit it is removed instead (it counts as gone for the round). 0 = off.
     idleRespawnSeconds: 30

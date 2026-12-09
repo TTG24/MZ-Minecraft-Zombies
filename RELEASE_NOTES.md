@@ -1,3 +1,15 @@
+# MinecraftZombies 1.14.8
+
+Zombies come from near the players on big maps (Tranzit).
+
+- **Spawns near the players.** A zombie spawns at one of the open spawns nearest a player as before, but only ones
+  within `spawnMaxDistance` blocks (48; the nearest one if none is). The `farSpawnChance` spawns, which could be any
+  spawn on the map, now come from within twice that. On tzit (235 spawns over about 400 by 580 blocks) almost a third
+  of the zombies used to spawn 100 to 600 blocks away from everyone; now none spawn further than about 100.
+- **Stray zombies catch up.** A zombie further than `strayDistance` blocks (64) from every player for `straySeconds`
+  (8), for example one left behind when the players ride the bus away, rises again at a spawn near the nearest player.
+  Only when that spawn is nearer the player than the zombie; not denizens. `strayDistance: 0` turns it off.
+
 # MinecraftZombies 1.14.7
 
 The player panel for players without the mod.
