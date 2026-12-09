@@ -80,9 +80,10 @@ config:
     # false = each barrier pays the reward typed when it was made (or set with /z editbarrier: reward <n>).
     barrierRewardFromConfig: true
     barrierReward: 10
-    # Planks nailed over the barriers in a match (the bus's planks: five, each its own tilt; one comes off each stage the
-    # zombies break, back on as it is repaired). false: the barriers as before.
-    barrierPlanks: true
+    # In a match each fence barrier is shown as a barricade of its own fence's wood (posts, three rails and an X of braces;
+    # a board comes off each stage the zombies break, the posts go when it is broken through, all back as it is repaired).
+    # Plain blocks: seen the same with or without the client mod or the resource pack. false: the fence blocks as before.
+    barrierFences: true
 
     # ---- Zombies and spawning ----
     # Most zombies alive in an arena at once.

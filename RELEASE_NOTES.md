@@ -1,3 +1,17 @@
+# MinecraftZombies 1.13.4
+
+## Changed since 1.13.3
+- **Each barrier a barricade of its own.** The bus's planks are gone from the arena's barriers (they hung across the
+  whole two-block opening, the lowest down on the ground, apart from the fence behind them). In a match each fence
+  barrier is now shown as a barricade made of its own fence's wood (dark oak, spruce...): a post at each end of the
+  opening (and one in the middle of a three-wide one), three rails nailed across them on the zombies' side and an X of
+  two braces over those, each board a little crooked. Each stage the zombies break, a board comes off (the braces
+  first), falling to the floor on their side; broken through, the last board and the posts topple. Repaired, they go
+  back. It is made of plain blocks (block displays), so players see it the same with or without MZ-Movement or the
+  resource pack. The real fence blocks stay on the server, so zombies, paths and shots are as before; players are
+  shown invisible barrier blocks in their place. Barriers that aren't fences (iron bars...) stay as they were.
+  `gameSettings.barrierFences: false` shows the plain fence blocks again (replaces `barrierPlanks`).
+
 # MinecraftZombies 1.13.3
 
 ## Fixed since 1.13.2
