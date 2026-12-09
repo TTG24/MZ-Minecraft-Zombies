@@ -1,5 +1,5 @@
 """Every gun's own shot, made by AI: own_shot_jobs.json has a Stable Audio Open prompt for each gun (its calibre, action,
-era and character), 6 takes each (12 for a few) (sao_batch.py; take n is seed n). This picks each gun's best 3 takes, finishes them
+era and character), 6 takes each (12 for a few; 3 for the Ray Gun and Wunderwaffe) (sao_batch.py; take n is seed n). This picks each gun's best 3 takes, finishes them
 and puts them in a guns pack, in place of install_ai.py's shots (there, all guns of a kind shared the same 4 takes).
 
   picking    each take starts at its hit (prepare_takes.attack_start; a Ray Gun or Wunderwaffe zap that swells up, just
@@ -13,6 +13,7 @@ and puts them in a guns pack, in place of install_ai.py's shots (there, all guns
              a 12 kHz roll-off. Close to the real thing, with a little Minecraft crunch.
   Pack-a-Punch  a gun's own finished shot with sounds.py's electric zap over it (as before); the Ray Gun and the
              Wunderwaffe have their own Pack-a-Punched prompts (own_ray_gun_pap, own_wunderwaffe_pap) instead.
+  specials   the Ray Gun a deep void blast, the Wunderwaffe crackling high-voltage arcs; both pitched down (PITCH).
 
     python install_own.py <takes dir: own_<gun>_<n>.wav> <pack dir> [--repick]
 
@@ -89,8 +90,13 @@ def score(x, special):
     low = signal.sosfilt(signal.butter(2, 300, 'low', fs=SR, output='sos'), x[:int(0.25 * SR)])
     body = np.sqrt(np.mean(low ** 2)) / (np.sqrt(np.mean(x[:int(0.25 * SR)] ** 2)) + 1e-9)
     # (the Ray Gun and the Wunderwaffe: a zap that has to go off as the trigger is pulled, not swell up to it)
-    # (and a zap is mostly crackle and whine: one that is nearly all low rumble is not one)
-    s = -rise * 0.5 + 10 * min(body, 0.4) - (40 if body > 0.6 else 0) if special else -rise + 40 * body
+    # (the Wunderwaffe's zap is mostly crackle: one nearly all low rumble is not one; the Ray Gun's void blast may be deep)
+    if special == 'ray':
+        s = -rise * 0.5 + 30 * body
+    elif special:
+        s = -rise * 0.5 + 10 * min(body, 0.4) - (40 if body > 0.6 else 0)
+    else:
+        s = -rise + 40 * body
     double = not special and second_shot(e)
     return s, double, rise, body
 
@@ -135,8 +141,25 @@ def blocky(x, hold=2, bits=11, mix=0.4):
     return signal.sosfilt(signal.butter(2, 12000, 'low', fs=SR, output='sos'), y)
 
 
+# the Ray Gun and the Wunderwaffe brought down (a rate: 0.8 plays it at 80%, lower and longer): the takes came out too high
+PITCH = {'ray': 0.9, 'tesla': 0.8}
+
+
 def finish(x, gid, kind, size):
+    if kind in PITCH:
+        x = signal.resample(x, int(round(len(x) / PITCH[kind])))
     x = cut(x, LENGTH[kind])
+    if kind == 'ray':
+        # the void blast's rumble taken down to a third under 150 Hz (where small speakers play nothing anyway), so its
+        # warping and shimmer are what's heard once it is levelled
+        lo = signal.sosfiltfilt(signal.butter(4, 150, 'low', fs=SR, output='sos'), x)
+        x = (x - lo) + 0.3 * lo
+    if kind == 'tesla':
+        # the crackle's weight: the synthesized Wunderwaffe's low thump and thunder (sounds.tesla) under it
+        low = sounds.tesla('own_low_' + gid, gid.endswith('_pap'))
+        low = signal.sosfiltfilt(signal.butter(4, 250, 'low', fs=SR, output='sos'), low)
+        low = np.pad(low, (0, max(0, len(x) - len(low))))[:len(x)]
+        x = x / (np.abs(x).max() + 1e-9) + 0.45 * low / (np.abs(low).max() + 1e-9)
     if kind not in ('ray', 'tesla'):
         x = x / (np.abs(x).max() + 1e-9) + THUMP * thump(gid, kind, size, len(x))
     x = saturate(x, CREST_DB, int(0.15 * SR))
@@ -189,7 +212,7 @@ def main():
     guns += [(gid, kind, 1.0) for gid, kind in SPECIAL.items() if gid.endswith('_pap')]
     files = 0
     for gid, kind, size in guns:
-        special = kind in ('ray', 'tesla')
+        special = kind if kind in ('ray', 'tesla') else None
         if gid not in picks:
             picks[gid] = pick(takes, gid, special)
         plain, papped = [], []

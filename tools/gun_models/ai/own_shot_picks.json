@@ -29,16 +29,6 @@
   1,
   2
  ],
- "ray_gun": [
-  9,
-  11,
-  10
- ],
- "wunderwaffe": [
-  9,
-  6,
-  4
- ],
  "thompson": [
   1,
   4,
@@ -227,14 +217,24 @@
   4,
   1
  ],
- "ray_gun_pap": [
-  9,
+ "wunderwaffe": [
+  2,
   1,
-  11
+  0
  ],
  "wunderwaffe_pap": [
-  6,
+  2,
   1,
+  0
+ ],
+ "ray_gun": [
+  1,
+  0,
+  2
+ ],
+ "ray_gun_pap": [
+  1,
+  0,
   2
  ]
 }

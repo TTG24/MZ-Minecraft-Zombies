@@ -1,0 +1,914 @@
+{
+ "m1911__mag_out": [
+  1,
+  2
+ ],
+ "m1911__mag_in": [
+  2,
+  0
+ ],
+ "m1911__charge": [
+  2,
+  0
+ ],
+ "m1911__inspect": [
+  1,
+  2
+ ],
+ "m1911__dry": [
+  0,
+  1
+ ],
+ "b23r__mag_out": [
+  0,
+  2
+ ],
+ "b23r__mag_in": [
+  2,
+  0
+ ],
+ "b23r__charge": [
+  0,
+  2
+ ],
+ "b23r__inspect": [
+  0,
+  1
+ ],
+ "b23r__dry": [
+  0,
+  1
+ ],
+ "five_seven__mag_out": [
+  0,
+  1
+ ],
+ "five_seven__mag_in": [
+  2,
+  0
+ ],
+ "five_seven__charge": [
+  2,
+  1
+ ],
+ "five_seven__inspect": [
+  1,
+  2
+ ],
+ "five_seven__dry": [
+  1,
+  0
+ ],
+ "kap40__mag_out": [
+  0,
+  1
+ ],
+ "kap40__mag_in": [
+  2,
+  0
+ ],
+ "kap40__charge": [
+  2,
+  0
+ ],
+ "kap40__inspect": [
+  2,
+  0
+ ],
+ "kap40__dry": [
+  0,
+  1
+ ],
+ "ray_gun__mag_out": [
+  1,
+  2
+ ],
+ "ray_gun__mag_in": [
+  1,
+  2
+ ],
+ "ray_gun__charge": [
+  1,
+  2
+ ],
+ "ray_gun__inspect": [
+  1,
+  2
+ ],
+ "ray_gun__dry": [
+  2,
+  1
+ ],
+ "executioner__cyl_open": [
+  2,
+  0
+ ],
+ "executioner__cyl_close": [
+  0,
+  2
+ ],
+ "executioner__shell": [
+  1,
+  2
+ ],
+ "executioner__inspect": [
+  0,
+  2
+ ],
+ "executioner__dry": [
+  0,
+  1
+ ],
+ "python__cyl_open": [
+  0,
+  2
+ ],
+ "python__cyl_close": [
+  1,
+  2
+ ],
+ "python__shell": [
+  1,
+  2
+ ],
+ "python__inspect": [
+  2,
+  1
+ ],
+ "python__dry": [
+  0,
+  1
+ ],
+ "thompson__mag_out": [
+  0,
+  2
+ ],
+ "thompson__mag_in": [
+  0,
+  2
+ ],
+ "thompson__charge": [
+  2,
+  1
+ ],
+ "thompson__inspect": [
+  2,
+  1
+ ],
+ "thompson__dry": [
+  1,
+  0
+ ],
+ "mp40__mag_out": [
+  0,
+  1
+ ],
+ "mp40__mag_in": [
+  2,
+  1
+ ],
+ "mp40__charge": [
+  2,
+  1
+ ],
+ "mp40__inspect": [
+  2,
+  0
+ ],
+ "mp40__dry": [
+  1,
+  2
+ ],
+ "type100__mag_out": [
+  2,
+  0
+ ],
+ "type100__mag_in": [
+  2,
+  0
+ ],
+ "type100__charge": [
+  2,
+  0
+ ],
+ "type100__inspect": [
+  0,
+  1
+ ],
+ "type100__dry": [
+  1,
+  0
+ ],
+ "chicom__mag_out": [
+  0,
+  2
+ ],
+ "chicom__mag_in": [
+  2,
+  1
+ ],
+ "chicom__charge": [
+  2,
+  1
+ ],
+ "chicom__inspect": [
+  0,
+  1
+ ],
+ "chicom__dry": [
+  1,
+  0
+ ],
+ "mp5__mag_out": [
+  0,
+  2
+ ],
+ "mp5__mag_in": [
+  0,
+  2
+ ],
+ "mp5__charge": [
+  2,
+  0
+ ],
+ "mp5__inspect": [
+  0,
+  1
+ ],
+ "mp5__dry": [
+  1,
+  0
+ ],
+ "pdw57__mag_out": [
+  0,
+  2
+ ],
+ "pdw57__mag_in": [
+  0,
+  1
+ ],
+ "pdw57__charge": [
+  0,
+  2
+ ],
+ "pdw57__inspect": [
+  1,
+  0
+ ],
+ "pdw57__dry": [
+  1,
+  2
+ ],
+ "stg44__mag_out": [
+  0,
+  1
+ ],
+ "stg44__mag_in": [
+  2,
+  0
+ ],
+ "stg44__charge": [
+  0,
+  2
+ ],
+ "stg44__inspect": [
+  2,
+  1
+ ],
+ "stg44__dry": [
+  1,
+  2
+ ],
+ "gewehr43__mag_out": [
+  0,
+  2
+ ],
+ "gewehr43__mag_in": [
+  1,
+  2
+ ],
+ "gewehr43__charge": [
+  2,
+  0
+ ],
+ "gewehr43__inspect": [
+  1,
+  0
+ ],
+ "gewehr43__dry": [
+  0,
+  1
+ ],
+ "fg42__mag_out": [
+  0,
+  2
+ ],
+ "fg42__mag_in": [
+  2,
+  0
+ ],
+ "fg42__charge": [
+  0,
+  2
+ ],
+ "fg42__inspect": [
+  2,
+  0
+ ],
+ "fg42__dry": [
+  0,
+  2
+ ],
+ "an94__mag_out": [
+  0,
+  2
+ ],
+ "an94__mag_in": [
+  2,
+  0
+ ],
+ "an94__charge": [
+  2,
+  0
+ ],
+ "an94__inspect": [
+  2,
+  1
+ ],
+ "an94__dry": [
+  1,
+  2
+ ],
+ "m16a1__mag_out": [
+  0,
+  2
+ ],
+ "m16a1__mag_in": [
+  2,
+  0
+ ],
+ "m16a1__charge": [
+  0,
+  2
+ ],
+ "m16a1__inspect": [
+  1,
+  0
+ ],
+ "m16a1__dry": [
+  0,
+  2
+ ],
+ "fal__mag_out": [
+  0,
+  1
+ ],
+ "fal__mag_in": [
+  2,
+  0
+ ],
+ "fal__charge": [
+  1,
+  0
+ ],
+ "fal__inspect": [
+  1,
+  0
+ ],
+ "fal__dry": [
+  1,
+  2
+ ],
+ "m8a1__mag_out": [
+  2,
+  1
+ ],
+ "m8a1__mag_in": [
+  2,
+  0
+ ],
+ "m8a1__charge": [
+  2,
+  0
+ ],
+ "m8a1__inspect": [
+  1,
+  0
+ ],
+ "m8a1__dry": [
+  1,
+  2
+ ],
+ "m14__mag_out": [
+  0,
+  2
+ ],
+ "m14__mag_in": [
+  2,
+  0
+ ],
+ "m14__charge": [
+  0,
+  2
+ ],
+ "m14__inspect": [
+  1,
+  0
+ ],
+ "m14__dry": [
+  0,
+  1
+ ],
+ "m27__mag_out": [
+  0,
+  1
+ ],
+ "m27__mag_in": [
+  2,
+  0
+ ],
+ "m27__charge": [
+  0,
+  2
+ ],
+ "m27__inspect": [
+  1,
+  2
+ ],
+ "m27__dry": [
+  0,
+  1
+ ],
+ "mtar__mag_out": [
+  0,
+  2
+ ],
+ "mtar__mag_in": [
+  2,
+  0
+ ],
+ "mtar__charge": [
+  0,
+  1
+ ],
+ "mtar__inspect": [
+  1,
+  2
+ ],
+ "mtar__dry": [
+  2,
+  0
+ ],
+ "smr__mag_out": [
+  2,
+  0
+ ],
+ "smr__mag_in": [
+  2,
+  0
+ ],
+ "smr__charge": [
+  0,
+  2
+ ],
+ "smr__inspect": [
+  2,
+  1
+ ],
+ "smr__dry": [
+  0,
+  2
+ ],
+ "type25__mag_out": [
+  0,
+  2
+ ],
+ "type25__mag_in": [
+  2,
+  0
+ ],
+ "type25__charge": [
+  2,
+  1
+ ],
+ "type25__inspect": [
+  1,
+  2
+ ],
+ "type25__dry": [
+  1,
+  0
+ ],
+ "m1_garand__mag_out": [
+  0,
+  2
+ ],
+ "m1_garand__mag_in": [
+  2,
+  0
+ ],
+ "m1_garand__charge": [
+  2,
+  0
+ ],
+ "m1_garand__inspect": [
+  0,
+  1
+ ],
+ "m1_garand__dry": [
+  0,
+  1
+ ],
+ "m1_carbine__mag_out": [
+  0,
+  2
+ ],
+ "m1_carbine__mag_in": [
+  2,
+  0
+ ],
+ "m1_carbine__charge": [
+  0,
+  2
+ ],
+ "m1_carbine__inspect": [
+  1,
+  0
+ ],
+ "m1_carbine__dry": [
+  1,
+  0
+ ],
+ "svu__mag_out": [
+  0,
+  1
+ ],
+ "svu__mag_in": [
+  2,
+  0
+ ],
+ "svu__charge": [
+  0,
+  2
+ ],
+ "svu__inspect": [
+  0,
+  2
+ ],
+ "svu__dry": [
+  1,
+  2
+ ],
+ "barrett__mag_out": [
+  2,
+  0
+ ],
+ "barrett__mag_in": [
+  2,
+  0
+ ],
+ "barrett__charge": [
+  0,
+  2
+ ],
+ "barrett__inspect": [
+  2,
+  1
+ ],
+ "barrett__dry": [
+  0,
+  1
+ ],
+ "m1216__mag_out": [
+  1,
+  0
+ ],
+ "m1216__mag_in": [
+  0,
+  2
+ ],
+ "m1216__charge": [
+  2,
+  0
+ ],
+ "m1216__inspect": [
+  2,
+  0
+ ],
+ "m1216__dry": [
+  0,
+  1
+ ],
+ "s12__mag_out": [
+  0,
+  1
+ ],
+ "s12__mag_in": [
+  1,
+  2
+ ],
+ "s12__charge": [
+  2,
+  0
+ ],
+ "s12__inspect": [
+  0,
+  2
+ ],
+ "s12__dry": [
+  1,
+  2
+ ],
+ "ptrs41__mag_out": [
+  2,
+  0
+ ],
+ "ptrs41__mag_in": [
+  2,
+  0
+ ],
+ "ptrs41__charge": [
+  0,
+  2
+ ],
+ "ptrs41__inspect": [
+  2,
+  1
+ ],
+ "ptrs41__dry": [
+  1,
+  2
+ ],
+ "kar98k__bolt_open": [
+  0,
+  2
+ ],
+ "kar98k__bolt_close": [
+  2,
+  1
+ ],
+ "kar98k__shell": [
+  1,
+  2
+ ],
+ "kar98k__inspect": [
+  0,
+  1
+ ],
+ "kar98k__dry": [
+  0,
+  1
+ ],
+ "springfield__bolt_open": [
+  0,
+  2
+ ],
+ "springfield__bolt_close": [
+  0,
+  2
+ ],
+ "springfield__shell": [
+  0,
+  1
+ ],
+ "springfield__inspect": [
+  0,
+  1
+ ],
+ "springfield__dry": [
+  0,
+  1
+ ],
+ "arisaka__bolt_open": [
+  0,
+  1
+ ],
+ "arisaka__bolt_close": [
+  2,
+  1
+ ],
+ "arisaka__shell": [
+  0,
+  2
+ ],
+ "arisaka__inspect": [
+  0,
+  1
+ ],
+ "arisaka__dry": [
+  1,
+  2
+ ],
+ "dsr50__bolt_open": [
+  2,
+  0
+ ],
+ "dsr50__bolt_close": [
+  2,
+  0
+ ],
+ "dsr50__shell": [
+  1,
+  2
+ ],
+ "dsr50__inspect": [
+  2,
+  1
+ ],
+ "dsr50__dry": [
+  0,
+  2
+ ],
+ "trench_gun__pump": [
+  2,
+  0
+ ],
+ "trench_gun__shell": [
+  2,
+  1
+ ],
+ "trench_gun__inspect": [
+  2,
+  1
+ ],
+ "trench_gun__dry": [
+  1,
+  2
+ ],
+ "r870__pump": [
+  1,
+  2
+ ],
+ "r870__shell": [
+  1,
+  2
+ ],
+ "r870__inspect": [
+  0,
+  2
+ ],
+ "r870__dry": [
+  1,
+  2
+ ],
+ "double_barrel__break_open": [
+  2,
+  0
+ ],
+ "double_barrel__break_close": [
+  1,
+  2
+ ],
+ "double_barrel__shell": [
+  2,
+  1
+ ],
+ "double_barrel__inspect": [
+  2,
+  1
+ ],
+ "double_barrel__dry": [
+  1,
+  0
+ ],
+ "olympia__break_open": [
+  2,
+  0
+ ],
+ "olympia__break_close": [
+  2,
+  1
+ ],
+ "olympia__shell": [
+  0,
+  2
+ ],
+ "olympia__inspect": [
+  2,
+  1
+ ],
+ "olympia__dry": [
+  0,
+  1
+ ],
+ "sawed_off__break_open": [
+  2,
+  0
+ ],
+ "sawed_off__break_close": [
+  2,
+  1
+ ],
+ "sawed_off__shell": [
+  1,
+  2
+ ],
+ "sawed_off__inspect": [
+  1,
+  0
+ ],
+ "sawed_off__dry": [
+  1,
+  0
+ ],
+ "bar__mag_out": [
+  0,
+  1
+ ],
+ "bar__mag_in": [
+  2,
+  0
+ ],
+ "bar__charge": [
+  0,
+  2
+ ],
+ "bar__inspect": [
+  0,
+  1
+ ],
+ "bar__dry": [
+  0,
+  2
+ ],
+ "hamr__mag_out": [
+  0,
+  2
+ ],
+ "hamr__mag_in": [
+  2,
+  1
+ ],
+ "hamr__charge": [
+  0,
+  2
+ ],
+ "hamr__inspect": [
+  2,
+  1
+ ],
+ "hamr__dry": [
+  1,
+  0
+ ],
+ "lsat__mag_out": [
+  0,
+  1
+ ],
+ "lsat__mag_in": [
+  2,
+  1
+ ],
+ "lsat__charge": [
+  2,
+  0
+ ],
+ "lsat__inspect": [
+  2,
+  1
+ ],
+ "lsat__dry": [
+  1,
+  2
+ ],
+ "rpd__mag_out": [
+  0,
+  2
+ ],
+ "rpd__mag_in": [
+  2,
+  0
+ ],
+ "rpd__charge": [
+  0,
+  1
+ ],
+ "rpd__inspect": [
+  1,
+  0
+ ],
+ "rpd__dry": [
+  0,
+  2
+ ],
+ "wunderwaffe__mag_out": [
+  1,
+  0
+ ],
+ "wunderwaffe__mag_in": [
+  0,
+  1
+ ],
+ "wunderwaffe__charge": [
+  1,
+  0
+ ],
+ "wunderwaffe__inspect": [
+  0,
+  2
+ ],
+ "wunderwaffe__dry": [
+  0,
+  1
+ ]
+}

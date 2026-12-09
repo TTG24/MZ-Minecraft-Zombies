@@ -1,3 +1,16 @@
+# MinecraftZombies 1.14.1
+
+Goes with MZ-Movement 1.8.14 and the guns pack's own handling sounds (tools/gun_models/ai/install_handling.py).
+
+## New since 1.14.0
+- **Every gun sounds like itself.** Each gun's shot is its own (AI-made with Stable Audio Open from a prompt for that gun:
+  its calibre, action, era and character; the Ray Gun and the Wunderwaffe too, Pack-a-Punched ones their own), with a
+  light blocky crunch; before, all guns of a kind shared the same few takes. So are its handling sounds: magazine out and
+  in, charging handle or slide, bolt, pump, shells, break-action, cylinder, and its inspect, each gun its own set.
+- **Reload sounds without the mod.** Players without MZ-Movement hear the reload, the bolt or pump worked between shots
+  and a gun being picked up, at the moments the mod plays them (MZ-Movement players hear them from the mod, as before).
+- **Out of ammo, the gun clicks empty.** Its own dry fire instead of the menu button click, for everyone near.
+
 # MinecraftZombies 1.14.0
 
 Goes with MZ-Movement 1.8.13 (and the server's zombie models with barrier_climb / barrier_vault in BetterModel).

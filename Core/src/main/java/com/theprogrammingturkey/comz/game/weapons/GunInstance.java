@@ -127,7 +127,7 @@ public class GunInstance extends WeaponInstance
 			if(totalAmmo <= 0)
 			{
 				player.sendActionBar(com.theprogrammingturkey.comz.util.Colors.legacy(Colors.RED + "No ammo left to reload"));
-				player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
+				com.theprogrammingturkey.comz.util.HandlingSounds.dryFor(player);
 				return;
 			}
 
@@ -230,7 +230,8 @@ public class GunInstance extends WeaponInstance
 		if(totalAmmo == 0 && clipAmmo == 0)
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "No ammo!");
-			player.getWorld().playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
+			// the gun's own dry fire (its empty trigger)
+			com.theprogrammingturkey.comz.util.HandlingSounds.dry(player);
 			return false;
 		}
 

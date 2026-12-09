@@ -166,5 +166,7 @@ public final class GunAnimMessages
 		for(Player p : shooter.getWorld().getPlayers())
 			if(p.getListeningPluginChannels().contains(CHANNEL) && p.getLocation().distanceSquared(shooter.getLocation()) <= RANGE_SQUARED)
 				p.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
+		// the gun's handling sounds the mod plays with it, for those without the mod
+		HandlingSounds.mirror(shooter, kind, ticks);
 	}
 }
