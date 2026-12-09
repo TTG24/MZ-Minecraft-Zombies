@@ -24,8 +24,9 @@ import java.util.UUID;
 
 /**
  * Zombies getting in over a broken barrier's fence ({@link BarrierFences#keepsFence}: the fence stays, only the boards
- * over it come off). A zombie held to the barrier that comes up to the fence on its side climbs over it: hands on the
- * rail, a leg over, astride it hunched under the lintel, the other leg over, standing up inside (barrier_climb). A
+ * over it come off). A zombie held to the barrier that comes up to the fence on its side climbs over it: holding itself
+ * up on the rail, a leg over and stepping down inside, the other leg brought over, and off at the players
+ * (barrier_climb). A
  * sprinter still running in when it gets there dives over it instead, hands on the rail, and lands running
  * (barrier_vault). The server moves it along the animation's path as it plays (the client mod plays it from act 16 / 17,
  * MZMovementPlugin from "mz_act"); then it is in, and goes for the players.
@@ -36,8 +37,8 @@ import java.util.UUID;
  */
 public final class BarrierClimbs implements Listener
 {
-	static final double[][] CLIMB = {{0.0, 0.85, 0.0}, {0.35, 0.65, 0.0}, {0.65, 0.42, 0.42}, {0.95, 0.02, 0.47}, {1.1, -0.06, 0.46},
-			{1.35, -0.3, 0.44}, {1.55, -0.5, 0.3}, {1.8, -0.85, 0.0}};
+	static final double[][] CLIMB = {{0.0, 0.85, 0.0}, {0.3, 0.64, 0.0}, {0.6, 0.5, 0.36}, {0.85, 0.03, 0.39},
+			{1.05, -0.16, 0.37}, {1.25, -0.32, 0.34}, {1.42, -0.5, 0.2}, {1.65, -0.85, 0.0}};
 	static final double[][] VAULT = {{0.0, 1.9, 0.0}, {0.15, 1.25, 0.12}, {0.32, 0.5, 0.55}, {0.48, -0.3, 0.6},
 			{0.65, -1.05, 0.05}, {0.8, -1.6, 0.0}};
 	/** How near the fence (blocks out from its middle) a zombie climbs, and a sprinter running in dives (no nearer than VAULT_MIN). */
@@ -99,8 +100,9 @@ public final class BarrierClimbs implements Listener
 				it.remove();
 				mob.setGravity(true);
 				mob.setFallDistance(0);
-				if(c.path() == VAULT)
-					mob.setVelocity(new Vector(-c.nx() * 0.3, 0, -c.nz() * 0.3));
+				// on in, at the players: a sprinter's dive keeps its speed, one that climbed sets off
+				double push = c.path() == VAULT ? 0.3 : 0.15;
+				mob.setVelocity(new Vector(-c.nx() * push, 0, -c.nz() * push));
 				c.barrier().climbedIn(mob);
 			}
 		}

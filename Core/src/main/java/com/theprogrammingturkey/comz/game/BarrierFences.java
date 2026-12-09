@@ -27,10 +27,9 @@ import java.util.Set;
 
 /**
  * The arena's barriers in a match: the fence (or bars) in the window's bottom block stays as it is, and the gap over it
- * is boarded up, with boards of the fence's own wood: four rails across it and an X of two braces over those on the
- * zombies' side, each board a little crooked (random, the same for a barrier all match). As zombies break the barrier a
- * board comes off with each hit, the first one too (the braces first), falling to the floor on their side; repaired,
- * they go back.
+ * is boarded up on the zombies' side with boards of the fence's own wood, laid out at random for each barrier every
+ * match (see {@link #layout}). As zombies break the barrier a board comes off with each hit, the first one too (the last
+ * one nailed on first), falling to the floor on their side; repaired, they go back.
  * <p>
  * Broken through, the fence stays (see {@link #keepsFence}): the zombies climb in over it, or a sprinter dives over it
  * ({@link BarrierClimbs}). The boards are block displays of plain blocks, so every player sees them the same, with or
@@ -239,48 +238,55 @@ public final class BarrierFences
 	}
 
 	/**
-	 * The boards nailed over the gap above the fence (from 1.0 to 2.0 up in the frame), each at its own random height, tilt
-	 * and length: mostly crooked boards across it, now and then one nailed on steeply, now and then a short one. Each is
-	 * nailed on over the ones before (a little nearer the zombies), and they come off in the other order, the last on first.
+	 * The boards nailed over the gap above the fence (from 1.0 to 2.0 up in the frame), laid out at random: most across it,
+	 * reaching past its sides into the walls (as the bus's planks did), crooked or now and then nailed on steeply, spread
+	 * over the whole gap; and usually one or two nailed upright. Each is nailed on over the ones before (a little nearer
+	 * the zombies), and they come off in the other order, the last one on first.
 	 */
 	private static void layout(Fence f, Random r, float width)
 	{
 		float bottom = 1.02f, top = 1.98f;
+		float roll = r.nextFloat();
+		int upright = roll < 0.15f ? 0 : roll < 0.65f ? 1 : 2;
+		int across = BOARDS - upright;
+		List<Matrix4f> boards = new ArrayList<>();
+		// across: each its own band of the gap's height, so together they cover it
 		int steep = 0;
-		for(int k = 0; k < BOARDS; k++)
+		for(int k = 0; k < across; k++)
 		{
 			float tall = 0.13f + r.nextFloat() * 0.04f;
+			// past both sides into the walls, by 0.1 to 0.45 in all, off centre a little
+			float len = width + 0.1f + r.nextFloat() * 0.35f;
 			boolean diagonal = steep < 2 && r.nextFloat() < 0.3f;
-			boolean shortOne = !diagonal && r.nextFloat() < 0.2f;
-			// as steep as the gap allows a board this long, or just crooked
-			float full = width - 0.04f;
-			float maxTilt = (float) Math.asin(Math.min(0.95, (top - bottom - tall) / full));
-			float tilt = diagonal ? maxTilt * (0.55f + r.nextFloat() * 0.4f) : (float) Math.toRadians(1 + r.nextFloat() * 9);
+			float maxTilt = (float) Math.asin(Math.min(0.95, (top - bottom - tall) / len));
+			float tilt = diagonal ? maxTilt * (0.6f + r.nextFloat() * 0.35f) : (float) Math.toRadians(1 + r.nextFloat() * 10);
 			tilt = Math.min(tilt, maxTilt) * (r.nextBoolean() ? 1 : -1);
 			if(diagonal)
 				steep++;
 			float sin = Math.abs((float) Math.sin(tilt)), cos = (float) Math.cos(tilt);
-			// across the opening up to the walls on either side, not into them (a short one part way, to one side)
-			float len = (full - tall * sin) / cos * (shortOne ? 0.55f + r.nextFloat() * 0.3f : 1f);
-			float spare = Math.max(0, (full - (len * cos + tall * sin)) / 2);
-			float shift = (r.nextFloat() * 2 - 1) * spare;
-			// up and down: its own band of the gap (so they spread over it), a little either way, never out of it
 			float half = (len * sin + tall * cos) / 2;
 			float lo = bottom + half, hi = top - half;
-			float v = lo >= hi ? (bottom + top) / 2 : lo + (hi - lo) * Math.max(0, Math.min(1, (k + 0.2f + r.nextFloat() * 0.6f) / BOARDS));
-			f.poses.add(board(shift, v, k * 0.012f, tilt, len, tall));
+			float band = (k + 0.15f + r.nextFloat() * 0.7f) / across;
+			float v = lo >= hi ? (bottom + top) / 2 : lo + (hi - lo) * band;
+			boards.add(board((r.nextFloat() - 0.5f) * 0.2f, v, 0, tilt, len, tall));
 		}
-		// nailed on in a random order of heights: the order they went on is shuffled, the last one on comes off first
-		List<Integer> idx = new ArrayList<>();
-		for(int k = 0; k < BOARDS; k++)
-			idx.add(k);
-		Collections.shuffle(idx, r);
-		List<Matrix4f> poses = new ArrayList<>(f.poses);
+		// upright: from the fence to the lintel, somewhere along the gap, leaning a little
+		for(int k = 0; k < upright; k++)
+		{
+			float tall = 0.14f + r.nextFloat() * 0.05f;
+			float lean = (float) Math.toRadians((r.nextFloat() - 0.5f) * 10);
+			float len = (top - bottom - tall * Math.abs((float) Math.sin(lean))) / (float) Math.cos(lean);
+			// spread along the gap: one each side of the middle when there are two
+			float span = width / 2 - 0.25f;
+			float u = upright == 2 ? (k == 0 ? -1 : 1) * span * (0.3f + r.nextFloat() * 0.6f) : (r.nextFloat() * 2 - 1) * span;
+			boards.add(board(u, (bottom + top) / 2, 0, (float) (Math.PI / 2) + lean, len, tall));
+		}
+		// nailed on in a random order: each over the ones before, the last one on comes off first
+		Collections.shuffle(boards, r);
 		f.poses.clear();
 		for(int k = 0; k < BOARDS; k++)
 		{
-			// (its depth goes with its place in the order, not its height)
-			Matrix4f m = new Matrix4f(poses.get(idx.get(k)));
+			Matrix4f m = new Matrix4f(boards.get(k));
 			m.m32(k * 0.012f - BOARD_T / 2);
 			f.poses.add(m);
 			f.order[k] = BOARDS - 1 - k;

@@ -1,3 +1,15 @@
+# MinecraftZombies 1.14.3
+
+Goes with MZ-Movement 1.8.16 (and the server's zombie models with the new barrier_climb).
+
+## Changed since 1.14.2
+- **Barrier boards reach across like before.** Each barrier's six boards, laid out at random every match, run past
+  both sides of the gap into the walls again (no short ones), are spread over the whole gap (each its own band of its
+  height), now and then one nailed on steeply, and most barriers get one or two nailed upright as well.
+- **Zombies step in over the fence.** Holding themselves up on the rail, one leg over and stepping down inside, the
+  other brought round after it, then off at the players (with a little push to set them going). The server moves them
+  along the new climb's path.
+
 # MinecraftZombies 1.14.2
 
 Goes with MZ-Movement 1.8.15 (and the server's zombie models with the new barrier_climb).
