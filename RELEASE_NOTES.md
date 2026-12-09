@@ -1,85 +1,42 @@
 # MinecraftZombies 1.14.5
 
-Goes with MZ-Movement 1.8.18 (and the server's zombie models with barrier_climb_1..3).
+Barriers rebuilt: the fence stays, the gap over it is boarded up, and zombies climb in over it. Every gun has its own
+sound, its own handling sounds and its own texture.
 
-## Changed since 1.14.4
-- **Zombies climb in side on, one of three ways.** Over a broken barrier's fence a zombie turns side on with a hand on
-  the rail, leans away from the window and swings a leg over sideways, ducks under the window's top as its weight goes
-  over, then carries the other leg round as it turns to face in. Each climb picks one of three: leading with the right
-  leg, with the left, or a quicker, wilder one. The server moves it along that one's path.
+Goes with MZ-Movement 1.8.18, and the guns pack and the server's zombie models of the same day (players without the mod
+see the climbs on the BetterModel zombies and hear the guns from the pack).
 
-# MinecraftZombies 1.14.4
-
-Goes with MZ-Movement 1.8.17 (and the server's zombie models with the new barrier_climb).
-
-## Changed since 1.14.3
-- **Two upright boards on every barrier, the rest across.** Each barrier's layout is still random every match: two
-  boards nailed upright, one each side of the middle (anywhere on its side, leaning a little), and four across the gap
-  reaching into the walls, each a little crooked, spread over its height.
-- **Zombies climb in hand over hand.** One hand on the rail and that side's leg over, stepping down inside; then the
-  other hand and the other leg; leaning into the window only as far as the gap needs. The server moves them along the
-  new path.
-
-# MinecraftZombies 1.14.3
-
-Goes with MZ-Movement 1.8.16 (and the server's zombie models with the new barrier_climb).
-
-## Changed since 1.14.2
-- **Barrier boards reach across like before.** Each barrier's six boards, laid out at random every match, run past
-  both sides of the gap into the walls again (no short ones), are spread over the whole gap (each its own band of its
-  height), now and then one nailed on steeply, and most barriers get one or two nailed upright as well.
-- **Zombies step in over the fence.** Holding themselves up on the rail, one leg over and stepping down inside, the
-  other brought round after it, then off at the players (with a little push to set them going). The server moves them
-  along the new climb's path.
-
-# MinecraftZombies 1.14.2
-
-Goes with MZ-Movement 1.8.15 (and the server's zombie models with the new barrier_climb).
-
-## Fixed since 1.14.1
-- **Every hit on a barrier tears a board off.** A barrier takes six hits to break but had five boards, so the first hit
-  took none off and looked like it did nothing. It has six now: one off with each hit, one back with each repair.
-- **Every barrier boarded up its own way.** Each barrier gets a new random layout every match: crooked boards at their
-  own heights and tilts, now and then one nailed on steeply or a short one to one side, each nailed over the ones
-  before; the last one on comes off first. They always stay inside the gap over the fence.
-- **Zombies climb in over the fence without passing through it.** The climb was redone (the server moves them along
-  the new path): hauled up on the arms until the hips are over the top rail, a leg over folded and high, the trailing
-  leg held up behind, the other leg brought round over the rail.
-
-# MinecraftZombies 1.14.1
-
-Goes with MZ-Movement 1.8.14 and the guns pack's own handling sounds (tools/gun_models/ai/install_handling.py).
-
-## New since 1.14.0
-- **Every gun sounds like itself.** Each gun's shot is its own (AI-made with Stable Audio Open from a prompt for that gun:
-  its calibre, action, era and character; the Ray Gun and the Wunderwaffe too, Pack-a-Punched ones their own), with a
-  light blocky crunch; before, all guns of a kind shared the same few takes. So are its handling sounds: magazine out and
-  in, charging handle or slide, bolt, pump, shells, break-action, cylinder, and its inspect, each gun its own set.
+## New since 1.13.3
+- **Barriers: the fence below, the boards above.** The bus's planks are gone from the arena's barriers (they hung over
+  the whole two-block opening, the lowest down on the ground). The fence (or bars) in a window's bottom block stays as
+  it is, and the gap over it is boarded up on the zombies' side with six boards of the fence's own wood (dark oak,
+  spruce...): two nailed upright, one each side of the middle, and four across, reaching past the gap's sides into the
+  walls, each a little crooked, spread over its height. The layout is random for every barrier, every match. Each hit
+  the zombies land tears a board off (the last one nailed on first), which drops to the floor on their side; each repair
+  puts one back. The boards are plain blocks (block displays), seen the same with or without the mod or the resource
+  pack, and boards that went missing when their part of the arena was unloaded are put back when it loads again.
+- **Zombies climb in over the fence.** Broken through, a barrier's fence stays, and a zombie gets in over it side on,
+  one of three ways: a hand on the rail, leaning away from the window, a leg swung up and over sideways; ducking under
+  the window's top as its weight goes over; the other leg carried round over the rail as it turns to face in; then
+  straight at the players. One leads with the right leg, one with the left, one is quicker and wilder (a hop up, the
+  free arm clawing, a stumble as it lands). A sprinter still running in dives over instead, hands planted on the rail,
+  knees tucked, and lands running. The server moves them along the animation's path as it plays; two can come over
+  side by side in a wide window. Players can no longer walk out through a broken window.
+- **Every gun sounds like itself.** Each gun's shot is its own, AI-made (Stable Audio Open) from a prompt for that gun:
+  its calibre, action, era and character, with a light blocky crunch; before, all guns of a kind shared the same few
+  takes. The Ray Gun is an eerie warbling void zap, the Wunderwaffe crackling high-voltage arcs over a low thump, and
+  their Pack-a-Punched versions their own.
+- **Each gun's own handling sounds.** Magazine out and in, charging handle or slide, bolt, pump, shells, break-action,
+  cylinder, its inspect and its empty click: every gun its own set, none louder than the rest.
 - **Reload sounds without the mod.** Players without MZ-Movement hear the reload, the bolt or pump worked between shots
-  and a gun being picked up, at the moments the mod plays them (MZ-Movement players hear them from the mod, as before).
+  and a gun being picked up, at the moments the mod plays them.
 - **Out of ammo, the gun clicks empty.** Its own dry fire instead of the menu button click, for everyone near.
-
-# MinecraftZombies 1.14.0
-
-Goes with MZ-Movement 1.8.13 (and the server's zombie models with barrier_climb / barrier_vault in BetterModel).
-
-## Changed since 1.13.3
-- **Barriers: the fence below, the boards above.** The bus's planks are gone from the arena's barriers (they hung across
-  the whole two-block opening, the lowest down on the ground in front of the fence). The fence (or bars) in a window's
-  bottom block stays as it is, and the gap over it is boarded up with boards of the fence's own wood (dark oak,
-  spruce...): three rails across it and an X of two braces over them on the zombies' side, each board a little crooked.
-  Each stage the zombies break, a board comes off (the braces first) and drops to the floor on their side; repaired,
-  they go back. Plain blocks (block displays): players see them the same with or without MZ-Movement or the resource
-  pack. Boards that went missing when their part of the arena was unloaded are put back when it is loaded again.
-- **Zombies climb in over the fence.** Broken through, a barrier's fence stays: a zombie comes up to it, puts its hands
-  on the rail, swings a leg over, sits astride it hunched under the window's top, brings the other leg over and stands
-  up inside (barrier_climb). A sprinter still running in dives over it, hands planted on the rail, knees tucked, and
-  lands running (barrier_vault). The server moves them along the animation as it plays (MZ-Movement plays it from the
-  server's act, MZMovementPlugin's BetterModel zombies from "mz_act"). Two can come over side by side in a wide window.
-  Players can no longer walk out through a broken window.
+- **Each gun its own texture.** AI-made (SDXL) per gun and material: wood grain along the stock, worn bluing with bare
+  metal showing on the edges, stippled polymer, laid face by face on the gun's own sheet with Minecraft-style shading
+  (the guns pack; the Pack-a-Punch camo over the same detail).
 - `gameSettings.barrierFences` (replaces `barrierPlanks`): false shows the barriers as before (their blocks go when
-  broken and zombies walk through). Barriers with no fence, wall, bars or pane in them, or with no zombie side set,
-  work as before.
+  broken and zombies walk through). Barriers with no fence, wall, bars or pane in them, or no zombie side set, work as
+  before.
 
 # MinecraftZombies 1.13.3
 
