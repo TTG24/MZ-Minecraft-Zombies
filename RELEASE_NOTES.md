@@ -1,3 +1,13 @@
+# MinecraftZombies 1.14.5
+
+Goes with MZ-Movement 1.8.18 (and the server's zombie models with barrier_climb_1..3).
+
+## Changed since 1.14.4
+- **Zombies climb in side on, one of three ways.** Over a broken barrier's fence a zombie turns side on with a hand on
+  the rail, leans away from the window and swings a leg over sideways, ducks under the window's top as its weight goes
+  over, then carries the other leg round as it turns to face in. Each climb picks one of three: leading with the right
+  leg, with the left, or a quicker, wilder one. The server moves it along that one's path.
+
 # MinecraftZombies 1.14.4
 
 Goes with MZ-Movement 1.8.17 (and the server's zombie models with the new barrier_climb).

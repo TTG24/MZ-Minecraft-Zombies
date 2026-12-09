@@ -24,9 +24,9 @@ import java.util.UUID;
 
 /**
  * Zombies getting in over a broken barrier's fence ({@link BarrierFences#keepsFence}: the fence stays, only the boards
- * over it come off). A zombie held to the barrier that comes up to the fence on its side climbs over it: one hand on
- * the rail, that side's leg over and stepping down inside, then the other hand on it and the other leg over, and off at
- * the players (barrier_climb). A
+ * over it come off). A zombie held to the barrier that comes up to the fence on its side climbs over it side on, one of
+ * three ways (barrier_climb_1..3): a hand on the rail, leaning away, a leg swung over sideways; ducking under the window's
+ * top as its weight goes over; the other leg carried round as it turns to face in, and off at the players. A
  * sprinter still running in when it gets there dives over it instead, hands on the rail, and lands running
  * (barrier_vault). The server moves it along the animation's path as it plays (the client mod plays it from act 16 / 17,
  * MZMovementPlugin from "mz_act"); then it is in, and goes for the players.
@@ -37,15 +37,22 @@ import java.util.UUID;
  */
 public final class BarrierClimbs implements Listener
 {
-	static final double[][] CLIMB = {{0.0, 0.85, 0.0}, {0.3, 0.64, 0.0}, {0.6, 0.5, 0.32}, {0.85, 0.03, 0.34},
-			{1.05, -0.16, 0.34}, {1.25, -0.32, 0.32}, {1.42, -0.5, 0.18}, {1.65, -0.85, 0.0}};
+	/** 1 and 2 (2 is 1 mirrored, the other leg leading) and 3 (quicker): barrier_climb_1..3. */
+	static final double[][] CLIMB = {{0.0, 0.85, 0.0}, {0.3, 0.68, 0.33}, {0.45, 0.6, 0.39}, {0.6, 0.5, 0.4},
+			{0.9, 0.08, 0.39}, {1.05, -0.08, 0.37}, {1.2, -0.3, 0.35}, {1.35, -0.55, 0.3}, {1.5, -0.68, 0.12},
+			{1.7, -0.92, 0.0}};
+	static final double[][] CLIMB3 = {{0.0, 0.85, 0.0}, {0.246, 0.68, 0.33}, {0.369, 0.6, 0.39}, {0.492, 0.5, 0.4},
+			{0.738, 0.08, 0.39}, {0.861, -0.08, 0.37}, {0.984, -0.3, 0.35}, {1.107, -0.55, 0.3}, {1.23, -0.68, 0.12},
+			{1.394, -0.92, 0.0}};
 	static final double[][] VAULT = {{0.0, 1.9, 0.0}, {0.15, 1.25, 0.12}, {0.32, 0.5, 0.55}, {0.48, -0.3, 0.6},
 			{0.65, -1.05, 0.05}, {0.8, -1.6, 0.0}};
 	/** How near the fence (blocks out from its middle) a zombie climbs, and a sprinter running in dives (no nearer than VAULT_MIN). */
 	private static final double CLIMB_FROM = 1.35, VAULT_FROM = 2.4, VAULT_MIN = 1.4;
 	/** Two zombies climb over side by side only this far apart (blocks along the fence). */
 	private static final double LANE = 0.65;
-	private static final int ACT_CLIMB = 16, ACT_VAULT = 17;
+	/** The client mod's acts: climbing over one of three ways (barrier_climb_1, _2, _3), and the sprinter's dive. */
+	private static final int[] ACT_CLIMB = {16, 18, 19};
+	private static final int ACT_VAULT = 17;
 
 	/** One zombie on its way over: the fence's frame (way out, its middle's coordinate along it), where along it, and how it started. */
 	private record Climb(Barrier barrier, double[][] path, long start, int nx, int nz, double plane, double lane, double lat0,
@@ -180,13 +187,15 @@ public final class BarrierClimbs implements Listener
 		double inside = ZombiePathing.floorAt(world, cx, y0, cz, new HashMap<>());
 		if(Double.isNaN(inside) || Math.abs(inside - y0) > 1.0)
 			inside = y0;
-		double[][] path = vault ? VAULT : CLIMB;
+		// a way over of its own: 1, 2 (the other leg leading) or 3 (quicker, wilder)
+		int way = java.util.concurrent.ThreadLocalRandom.current().nextInt(3);
+		double[][] path = vault ? VAULT : way == 2 ? CLIMB3 : CLIMB;
 		CLIMBS.put(mob.getUniqueId(), new Climb(b, path, tick, nx, nz, plane, lane, lat, out, y0, dy, inside));
 		if(ZombieDuck.isDucking(mob))
 			ZombieDuck.stand(mob);
 		mob.getPathfinder().stopPathfinding();
 		if(mob instanceof Zombie && !Crawlers.isCrawler(mob) && !Denizens.is(mob))
-			SpecialZombies.act(mob, vault ? ACT_VAULT : ACT_CLIMB, vault ? "barrier_vault" : "barrier_climb");
+			SpecialZombies.act(mob, vault ? ACT_VAULT : ACT_CLIMB[way], vault ? "barrier_vault" : "barrier_climb_" + (way + 1));
 		Location fence = new Location(world, nx != 0 ? plane : lane, y0 + 0.5, nx != 0 ? lane : plane);
 		world.playSound(fence, "minecraft:block.wood.step", SoundCategory.HOSTILE, 0.8f, vault ? 1.2f : 0.8f);
 		move(mob, CLIMBS.get(mob.getUniqueId()));
