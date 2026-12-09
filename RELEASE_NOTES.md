@@ -1,3 +1,14 @@
+# MinecraftZombies 1.14.7
+
+The player panel for players without the mod.
+
+- **Player panel without the mod.** Players without MZ-Movement get the bottom-right panel too, drawn by the
+  server's resource pack (the new nomod-hud pack, sent only to players without the mod): their face from their skin,
+  their points with a "+50" as they change, a segmented health bar that leaves the lost part pale for a moment and
+  beats when low, and their teammates' faces, names and points above it (downed blinking red, dead grey). On a narrow
+  screen it moves up above the hotbar. It is the title of an invisible boss bar that the pack's text shader moves to
+  the corner; other boss bars (power-ups) show below it as before. The mod's own 3D panel is unchanged.
+
 # MinecraftZombies 1.14.6
 
 Zombies see BlockBlocker's barriers again, and players get a Black Ops style panel with their health and points.

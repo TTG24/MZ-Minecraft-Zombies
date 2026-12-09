@@ -152,6 +152,8 @@ public class COMZombies extends JavaPlugin
 		getServer().getMessenger().registerOutgoingPluginChannel(this, com.theprogrammingturkey.comz.game.ZombieRise.CHANNEL);
 		com.theprogrammingturkey.comz.util.RoundMessages.start(this);
 		com.theprogrammingturkey.comz.util.HudMessages.start(this);
+		// the same panel for players without the mod (a boss bar title the nomod-hud pack draws bottom right)
+		com.theprogrammingturkey.comz.util.HudPack.start(this);
 	}
 
 	public void loadConfigFiles()
