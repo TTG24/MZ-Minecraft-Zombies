@@ -10,6 +10,9 @@ Also prints, for third person, which way each muzzle points (it should be forwar
 import math, sys
 from PIL import Image, ImageDraw
 import guns
+import skins
+
+PAP = False  # --pap: the Pack-a-Punch sheets
 
 
 # ------------------------------------------------------------------------------------------------------------ maths
@@ -81,13 +84,55 @@ def quads(gid):
             o = r['origin']
             rot = {'x': rx, 'y': ry, 'z': rz}[r['axis']](r['angle'])
             rm = mul(tr(*o), mul(rot, tr(-o[0], -o[1], -o[2])))
-        u = e['faces']['north']['uv']
-        i = guns.NAMES.index(next(n for n in guns.NAMES if guns.swatch_uv(n) == u))
-        col = guns.SWATCH[guns.NAMES[i]][0]
-        for name, (cs, n) in FACES.items():
-            pts = [ap(rm, [(f, t)[cx][0], (f, t)[cy][1], (f, t)[cz][2]]) for cx, cy, cz in cs]
-            out.append((pts, apd(rm, n), col, bool(e.get('light_emission'))))
+        glow = bool(e.get('light_emission'))
+        if m['textures']['gun'].endswith(':item/gun'):
+            u = e['faces']['north']['uv']
+            i = guns.NAMES.index(next(n for n in guns.NAMES if guns.swatch_uv(n) == u))
+            col = guns.SWATCH[guns.NAMES[i]][0]
+            for name, (cs, n) in FACES.items():
+                pts = [ap(rm, [(f, t)[cx][0], (f, t)[cy][1], (f, t)[cz][2]]) for cx, cy, cz in cs]
+                out.append((pts, apd(rm, n), col, glow))
+            continue
+        # the gun's own sheet (skins.py): each face drawn texel by texel, the way Minecraft lays a face's uv on it
+        sheet = _sheet(gid)
+        for name, face in e['faces'].items():
+            o, ua, va, n = _face_axes(name, f, t)
+            u0, v0, u1, v1 = (c * skins.SIZE / 16 for c in face['uv'])
+            rot = face.get('rotation', 0)
+            nu, nv = max(1, round(u1 - u0)), max(1, round(v1 - v0))
+            ns, nt = (nv, nu) if rot in (90, 270) else (nu, nv)
+            for j in range(nt):
+                for k in range(ns):
+                    s0, s1, t0, t1 = k / ns, (k + 1) / ns, j / nt, (j + 1) / nt
+                    sc_, tc = (s0 + s1) / 2, (t0 + t1) / 2
+                    uu, vv = (tc, 1 - sc_) if rot == 90 else (1 - sc_, 1 - tc) if rot == 180 else (1 - tc, sc_) if rot == 270 else (sc_, tc)
+                    col = sheet[min(skins.SIZE - 1, int(v0 + vv * (v1 - v0)))][min(skins.SIZE - 1, int(u0 + uu * (u1 - u0)))][:3]
+                    corner = lambda s_, t_: ap(rm, [o[i] + ua[i] * s_ + va[i] * t_ for i in range(3)])
+                    out.append(([corner(s0, t0), corner(s1, t0), corner(s1, t1), corner(s0, t1)], apd(rm, n), col, glow))
     return out
+
+
+_SHEETS = {}
+
+
+def _sheet(gid):
+    if gid not in _SHEETS:
+        _SHEETS[gid] = skins.paint(gid)[1 if PAP else 0]
+    return _SHEETS[gid]
+
+
+def _face_axes(name, f, t):
+    """A face's top-left corner as seen from outside, its u (right) and v (down) edges, and its normal (Minecraft's)."""
+    x0, y0, z0 = f
+    x1, y1, z1 = t
+    return {
+        'north': ((x1, y1, z0), (x0 - x1, 0, 0), (0, y0 - y1, 0), (0, 0, -1)),
+        'south': ((x0, y1, z1), (x1 - x0, 0, 0), (0, y0 - y1, 0), (0, 0, 1)),
+        'west': ((x0, y1, z0), (0, 0, z1 - z0), (0, y0 - y1, 0), (-1, 0, 0)),
+        'east': ((x1, y1, z1), (0, 0, z0 - z1), (0, y0 - y1, 0), (1, 0, 0)),
+        'up': ((x0, y1, z0), (x1 - x0, 0, 0), (0, 0, z1 - z0), (0, 1, 0)),
+        'down': ((x0, y0, z1), (x1 - x0, 0, 0), (0, 0, z0 - z1), (0, -1, 0)),
+    }[name]
 
 
 def item_matrix(gid, ctx):
@@ -113,8 +158,9 @@ def draw(img, quads_, to_screen, light=(0.3, 0.8, 0.5)):
         k = 1.0 if glow else 0.55 + 0.45 * max(0, (n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / math.sqrt(sum(v * v for v in n) or 1))
         polys.append((sum(s[2] for s in sp) / 4, [(s[0], s[1]) for s in sp], tuple(int(c * k) for c in col)))
     d = ImageDraw.Draw(img)
+    textured = len(polys) > 400
     for _, pts, col in sorted(polys, key=lambda p: -p[0]):
-        d.polygon(pts, fill=col, outline=tuple(max(0, c - 25) for c in col))
+        d.polygon(pts, fill=col, outline=col if textured else tuple(max(0, c - 25) for c in col))
 
 
 # -------------------------------------------------------------------------------------------------------------- views
@@ -171,17 +217,32 @@ def muzzle_direction(gid):
     return [round(c / n, 2) for c in v]
 
 
-def gui(gid):
-    img = Image.new('RGB', (160, 160), (139, 139, 139))
+def gui(gid, size=160, turn=None):
+    """The inventory slot (16 px) drawn `size` wide. turn: (x, y) degrees to look at it from elsewhere (the close-ups)."""
+    img = Image.new('RGB', (size, size), (139, 139, 139))
     m = item_matrix(gid, 'gui')
-    k = 160  # the slot (16 px) drawn 160 wide: one item-space unit is 160 px
+    if turn:
+        m = mul(rx(turn[0]), mul(ry(turn[1]), m))
+    k = size
 
     def to_screen(p):
         x, y, z = ap(m, p)
-        return (80 + x * k, 80 - y * k, -z)
+        return (size / 2 + x * k, size / 2 - y * k, -z)
     draw(img, [(q[0], apd(m, q[1]), q[2], q[3]) for q in quads(gid)], to_screen, light=(0.4, 0.8, 0.4))
-    ImageDraw.Draw(img).rectangle([0, 0, 159, 159], outline=(60, 60, 60))
+    ImageDraw.Draw(img).rectangle([0, 0, size - 1, size - 1], outline=(60, 60, 60))
     return img
+
+
+def close_ups(out, ids):
+    """Each gun big, from the side and from above at an angle: to see its texture."""
+    ids = ids or [g for g in guns.GUNS if skins.textured(g)]
+    S = 520
+    sheet = Image.new('RGB', (S * 2, S * len(ids)), (30, 30, 30))
+    for i, gid in enumerate(ids):
+        sheet.paste(gui(gid, S), (0, i * S))
+        sheet.paste(gui(gid, S, turn=(30, 35)), (S, i * S))
+        ImageDraw.Draw(sheet).text((6, i * S + 6), guns.GUNS[gid]['name'], fill='white')
+    sheet.save(out)
 
 
 def render(out, ids=None):
@@ -198,4 +259,12 @@ def render(out, ids=None):
 
 
 if __name__ == '__main__':
-    render(sys.argv[1], sys.argv[2:])
+    args = sys.argv[1:]
+    if '--pap' in args:
+        args.remove('--pap')
+        PAP = True
+    if '--close' in args:
+        args.remove('--close')
+        close_ups(args[0], args[1:])
+    else:
+        render(args[0], args[1:])

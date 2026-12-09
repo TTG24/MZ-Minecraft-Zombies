@@ -908,9 +908,13 @@ def centred(boxes):
 
 
 def element(b):
-    uv = swatch_uv(b['mat'])
-    e = {'from': [round(v, 3) for v in b['from']], 'to': [round(v, 3) for v in b['to']],
-         'faces': {f: {'uv': uv, 'texture': '#gun'} for f in ('north', 'east', 'south', 'west', 'up', 'down')}}
+    if b.get('uvs'):
+        # the gun's own sheet (skins.py): each face its own place on it
+        faces = {f: dict(b['uvs'][f], texture='#gun') for f in ('north', 'east', 'south', 'west', 'up', 'down')}
+    else:
+        uv = swatch_uv(b['mat'])
+        faces = {f: {'uv': uv, 'texture': '#gun'} for f in ('north', 'east', 'south', 'west', 'up', 'down')}
+    e = {'from': [round(v, 3) for v in b['from']], 'to': [round(v, 3) for v in b['to']], 'faces': faces}
     if b['rot']:
         axis, ang, (oz, oy) = b['rot']
         ox = (b['from'][0] + b['to'][0]) / 2
@@ -1218,7 +1222,14 @@ for _g in ('frag_grenade', 'monkey_bomb', 'molotov', 'teddy_bear'):
 def model(gid, part=None):
     """part: None (the whole gun), 'nomag' (without its magazine) or 'mag' (the magazine alone), all placed alike."""
     g = GUNS[gid]
-    boxes, size = centred(g['boxes'])
+    import skins
+    own = skins.textured(gid)
+    if own:
+        u = skins.uvs(gid)
+        boxes, size = centred([dict(b, uvs=u[i]) for i, b in enumerate(g['boxes'])])
+    else:
+        boxes, size = centred(g['boxes'])
+    tex = NS + ':item/' + ('gun_' + gid if own else 'gun')
     if g.get('raw'):
         boxes = [dict(b) for b in g['boxes']]
     if part == 'nomag':
@@ -1257,7 +1268,7 @@ def model(gid, part=None):
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [round(s * 0.7, 4)] * 3},
         'fixed': {'rotation': [0, -90, 0], 'translation': [0, 0, 0], 'scale': [gui, gui, gui]},
     }
-    return {'textures': {'gun': NS + ':item/gun', 'particle': NS + ':item/gun'},
+    return {'textures': {'gun': tex, 'particle': tex},
             'elements': [element(b) for b in boxes], 'display': display}
 
 
@@ -1442,10 +1453,17 @@ def write_pack(out):
                                  'min_format': [46, 0], 'max_format': [97, 1]}})
     put('assets/%s/textures/item/gun.png' % NS, png(sheet()))
     put('assets/%s/textures/item/gun_pap.png' % NS, png(sheet(True)))
+    import skins
     for gid in GUNS:
+        pap = NS + ':item/gun_pap'
+        if skins.textured(gid):
+            own, own_pap = skins.paint(gid)
+            put('assets/%s/textures/item/gun_%s.png' % (NS, gid), png(own))
+            put('assets/%s/textures/item/gun_%s_pap.png' % (NS, gid), png(own_pap))
+            pap = NS + ':item/gun_%s_pap' % gid
         put('assets/%s/models/item/%s.json' % (NS, gid), model(gid))
         put('assets/%s/models/item/%s_pap.json' % (NS, gid),
-            {'parent': NS + ':item/' + gid, 'textures': {'gun': NS + ':item/gun_pap', 'particle': NS + ':item/gun_pap'}})
+            {'parent': NS + ':item/' + gid, 'textures': {'gun': pap, 'particle': pap}})
         names = [gid]
         parts = []
         if any(b['mag'] for b in GUNS[gid]['boxes']):
@@ -1458,8 +1476,7 @@ def write_pack(out):
             for part in parts:
                 put('assets/%s/models/item/%s_%s.json' % (NS, gid, part), model(gid, part))
                 put('assets/%s/models/item/%s_%s_pap.json' % (NS, gid, part),
-                    {'parent': NS + ':item/' + gid + '_' + part,
-                     'textures': {'gun': NS + ':item/gun_pap', 'particle': NS + ':item/gun_pap'}})
+                    {'parent': NS + ':item/' + gid + '_' + part, 'textures': {'gun': pap, 'particle': pap}})
                 names.append(gid + '_' + part)
         for name in names:
             for v in ('', '_pap'):
