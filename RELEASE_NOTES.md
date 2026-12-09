@@ -1,3 +1,15 @@
+# MinecraftZombies 1.14.4
+
+Goes with MZ-Movement 1.8.17 (and the server's zombie models with the new barrier_climb).
+
+## Changed since 1.14.3
+- **Two upright boards on every barrier, the rest across.** Each barrier's layout is still random every match: two
+  boards nailed upright, one each side of the middle (anywhere on its side, leaning a little), and four across the gap
+  reaching into the walls, each a little crooked, spread over its height.
+- **Zombies climb in hand over hand.** One hand on the rail and that side's leg over, stepping down inside; then the
+  other hand and the other leg; leaning into the window only as far as the gap needs. The server moves them along the
+  new path.
+
 # MinecraftZombies 1.14.3
 
 Goes with MZ-Movement 1.8.16 (and the server's zombie models with the new barrier_climb).

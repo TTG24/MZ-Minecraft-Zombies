@@ -238,31 +238,24 @@ public final class BarrierFences
 	}
 
 	/**
-	 * The boards nailed over the gap above the fence (from 1.0 to 2.0 up in the frame), laid out at random: most across it,
-	 * reaching past its sides into the walls (as the bus's planks did), crooked or now and then nailed on steeply, spread
-	 * over the whole gap; and usually one or two nailed upright. Each is nailed on over the ones before (a little nearer
-	 * the zombies), and they come off in the other order, the last one on first.
+	 * The boards nailed over the gap above the fence (from 1.0 to 2.0 up in the frame), laid out at random: four across it,
+	 * reaching past its sides into the walls (as the bus's planks did), each a little crooked, spread over the whole gap;
+	 * and two nailed upright, one each side of the middle. Each is nailed on over the ones before (a little nearer the
+	 * zombies), and they come off in the other order, the last one on first.
 	 */
 	private static void layout(Fence f, Random r, float width)
 	{
 		float bottom = 1.02f, top = 1.98f;
-		float roll = r.nextFloat();
-		int upright = roll < 0.15f ? 0 : roll < 0.65f ? 1 : 2;
-		int across = BOARDS - upright;
+		int upright = 2, across = BOARDS - upright;
 		List<Matrix4f> boards = new ArrayList<>();
-		// across: each its own band of the gap's height, so together they cover it
-		int steep = 0;
+		// across: each its own band of the gap's height, so together they cover it, each a little crooked
 		for(int k = 0; k < across; k++)
 		{
 			float tall = 0.13f + r.nextFloat() * 0.04f;
 			// past both sides into the walls, by 0.1 to 0.45 in all, off centre a little
 			float len = width + 0.1f + r.nextFloat() * 0.35f;
-			boolean diagonal = steep < 2 && r.nextFloat() < 0.3f;
 			float maxTilt = (float) Math.asin(Math.min(0.95, (top - bottom - tall) / len));
-			float tilt = diagonal ? maxTilt * (0.6f + r.nextFloat() * 0.35f) : (float) Math.toRadians(1 + r.nextFloat() * 10);
-			tilt = Math.min(tilt, maxTilt) * (r.nextBoolean() ? 1 : -1);
-			if(diagonal)
-				steep++;
+			float tilt = Math.min((float) Math.toRadians(1 + r.nextFloat() * 8), maxTilt) * (r.nextBoolean() ? 1 : -1);
 			float sin = Math.abs((float) Math.sin(tilt)), cos = (float) Math.cos(tilt);
 			float half = (len * sin + tall * cos) / 2;
 			float lo = bottom + half, hi = top - half;
@@ -270,7 +263,7 @@ public final class BarrierFences
 			float v = lo >= hi ? (bottom + top) / 2 : lo + (hi - lo) * band;
 			boards.add(board((r.nextFloat() - 0.5f) * 0.2f, v, 0, tilt, len, tall));
 		}
-		// upright: from the fence to the lintel, somewhere along the gap, leaning a little
+		// two upright, from the fence to the lintel, one each side of the middle (anywhere on its side), leaning a little
 		for(int k = 0; k < upright; k++)
 		{
 			float tall = 0.14f + r.nextFloat() * 0.05f;
@@ -278,7 +271,7 @@ public final class BarrierFences
 			float len = (top - bottom - tall * Math.abs((float) Math.sin(lean))) / (float) Math.cos(lean);
 			// spread along the gap: one each side of the middle when there are two
 			float span = width / 2 - 0.25f;
-			float u = upright == 2 ? (k == 0 ? -1 : 1) * span * (0.3f + r.nextFloat() * 0.6f) : (r.nextFloat() * 2 - 1) * span;
+			float u = (k == 0 ? -1 : 1) * span * (0.2f + r.nextFloat() * 0.75f);
 			boards.add(board(u, (bottom + top) / 2, 0, (float) (Math.PI / 2) + lean, len, tall));
 		}
 		// nailed on in a random order: each over the ones before, the last one on comes off first
