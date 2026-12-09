@@ -27,9 +27,10 @@ import java.util.Set;
 
 /**
  * The arena's barriers in a match: the fence (or bars) in the window's bottom block stays as it is, and the gap over it
- * is boarded up, with boards of the fence's own wood: three rails across it and an X of two braces over those on the
+ * is boarded up, with boards of the fence's own wood: four rails across it and an X of two braces over those on the
  * zombies' side, each board a little crooked (random, the same for a barrier all match). As zombies break the barrier a
- * board comes off each stage (the braces first), falling to the floor on their side; repaired, they go back.
+ * board comes off with each hit, the first one too (the braces first), falling to the floor on their side; repaired,
+ * they go back.
  * <p>
  * Broken through, the fence stays (see {@link #keepsFence}): the zombies climb in over it, or a sprinter dives over it
  * ({@link BarrierClimbs}). The boards are block displays of plain blocks, so every player sees them the same, with or
@@ -38,7 +39,8 @@ import java.util.Set;
  */
 public final class BarrierFences
 {
-	private static final int BOARDS = 5, FALL_TICKS = 10;
+	/** One board for each hit a barrier takes to break (its stage goes -1, intact, to 5, broken through: six). */
+	private static final int BOARDS = 6, FALL_TICKS = 10;
 	private static final float BOARD_T = 0.07f;
 
 	private static final class Fence
@@ -145,10 +147,10 @@ public final class BarrierFences
 		}
 	}
 
-	/** How many boards a barrier at this stage shows: all until it is hit, one fewer each stage, none broken through. */
+	/** How many boards a barrier at this stage shows: all until it is hit, one off with each hit (the first too), none broken through. */
 	private static int boardsFor(int stage)
 	{
-		return stage < 0 ? BOARDS : Math.max(0, Math.min(BOARDS, BOARDS - stage));
+		return stage < 0 ? BOARDS : Math.max(0, Math.min(BOARDS, BOARDS - 1 - stage));
 	}
 
 	private static boolean rail(Material m)
@@ -231,15 +233,18 @@ public final class BarrierFences
 		Fence f = new Fence(world, new Location(world, (x0 + x1) / 2f, y0 + 0.5, (z0 + z1) / 2f), face, woodOf(railOf(b)));
 		Random r = new Random(b.getID().hashCode() * 31L + x0 * 7L + z0);
 
-		// over the fence, in the block above it: three rails across the gap, the braces over them on the zombies' side
-		for(float h : new float[]{1.2f, 1.5f, 1.8f})
+		// over the fence, in the block above it: four rails across the gap (every other one a hair nearer, so where two
+		// crooked ones meet they don't flicker into each other), the braces over them on the zombies' side
+		float[] rails = {1.15f, 1.38f, 1.62f, 1.85f};
+		for(int k = 0; k < rails.length; k++)
 		{
-			float tilt = (float) Math.toRadians((r.nextBoolean() ? 1 : -1) * (0.8 + r.nextFloat() * 2.7));
-			float tall = 0.16f + r.nextFloat() * 0.04f;
+			float h = rails[k];
+			float tilt = (float) Math.toRadians((r.nextBoolean() ? 1 : -1) * (0.6 + r.nextFloat() * 1.9));
+			float tall = 0.13f + r.nextFloat() * 0.03f;
 			float shift = (r.nextFloat() - 0.5f) * 0.06f;
 			// up to the walls on either side, not into them
 			float len = width - 0.04f - Math.abs(shift) * 2 - Math.abs((float) Math.sin(tilt)) * tall;
-			f.poses.add(board(shift, h + (r.nextFloat() - 0.5f) * 0.05f, 0, tilt, len, tall));
+			f.poses.add(board(shift, h + (r.nextFloat() - 0.5f) * 0.03f, (k % 2) * 0.006f, tilt, len, tall));
 		}
 		float lo = 1.12f + r.nextFloat() * 0.03f, hi = 1.85f + r.nextFloat() * 0.03f, ends = width / 2f - 0.08f;
 		for(int k = 0; k < 2; k++)
@@ -250,11 +255,11 @@ public final class BarrierFences
 			f.poses.add(board(0, (lo + hi) / 2, (BOARD_T + 0.004f) * (k + 1), tilt, len, 0.15f));
 		}
 		// the braces come off first (they're on top), then the rails, each in an order of its own
-		List<Integer> braces = new ArrayList<>(List.of(3, 4)), rails = new ArrayList<>(List.of(0, 1, 2));
+		List<Integer> braces = new ArrayList<>(List.of(4, 5)), across = new ArrayList<>(List.of(0, 1, 2, 3));
 		Collections.shuffle(braces, r);
-		Collections.shuffle(rails, r);
+		Collections.shuffle(across, r);
 		for(int k = 0; k < BOARDS; k++)
-			f.order[k] = k < 2 ? braces.get(k) : rails.get(k - 2);
+			f.order[k] = k < 2 ? braces.get(k) : across.get(k - 2);
 		f.shown = boardsFor(b.getStage());
 		return f;
 	}

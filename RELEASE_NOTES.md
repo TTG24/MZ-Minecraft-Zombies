@@ -1,3 +1,10 @@
+# MinecraftZombies 1.14.2
+
+## Fixed since 1.14.1
+- **Every hit on a barrier tears a board off.** A barrier takes six hits to break but had five boards, so the first hit
+  took none off and looked like it did nothing. It has six now (four rails across the gap and the X of two braces): one
+  off with each hit, one back with each repair.
+
 # MinecraftZombies 1.14.1
 
 Goes with MZ-Movement 1.8.14 and the guns pack's own handling sounds (tools/gun_models/ai/install_handling.py).
