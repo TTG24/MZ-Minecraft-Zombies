@@ -198,8 +198,10 @@ public class Barrier
 
 		if(stage >= 5)
 		{
-			for(Block b : blocks.keySet())
-				BlockUtils.setBlockToAir(b);
+			// (With barrier fences the fence stays: only the boards over it were torn off, and zombies climb in over it)
+			if(!com.theprogrammingturkey.comz.game.BarrierFences.keepsFence(this))
+				for(Block b : blocks.keySet())
+					BlockUtils.setBlockToAir(b);
 			playAtBarrier(ConfigManager.getMainConfig().barrierBreakSound, 1f);
 			return true;
 		}
@@ -631,6 +633,12 @@ public class Barrier
 		other.initBarrier(mob);
 	}
 
+	/** The zombie has climbed in over this barrier's fence (BarrierClimbs): it is inside, and goes for the players. */
+	public void climbedIn(Mob mob)
+	{
+		release(mob);
+	}
+
 	private void release(Mob mob)
 	{
 		slots.remove(mob);
@@ -655,7 +663,8 @@ public class Barrier
 	 */
 	public Location approachFor(Mob mob)
 	{
-		if(zombieSide != null && stage >= 5 && isNear(mob, CLIMB_FROM))
+		// (A barrier that keeps its fence: the zombie walks up to it on its side like before, and BarrierClimbs takes it over)
+		if(zombieSide != null && stage >= 5 && isNear(mob, CLIMB_FROM) && !com.theprogrammingturkey.comz.game.BarrierFences.keepsFence(this))
 		{
 			Location in = climbTarget(mob);
 			if(in != null)

@@ -80,9 +80,10 @@ config:
     # false = each barrier pays the reward typed when it was made (or set with /z editbarrier: reward <n>).
     barrierRewardFromConfig: true
     barrierReward: 10
-    # In a match each fence barrier is shown as a barricade of its own fence's wood (posts, three rails and an X of braces;
-    # a board comes off each stage the zombies break, the posts go when it is broken through, all back as it is repaired).
-    # Plain blocks: seen the same with or without the client mod or the resource pack. false: the fence blocks as before.
+    # In a match the gap over each barrier's fence (or bars) is boarded up with its own fence's wood (three rails and an X of
+    # braces; a board comes off each stage the zombies break, back on as it is repaired). Broken through, the fence stays
+    # and zombies climb in over it (sprinters dive over it). Plain blocks: seen the same with or without the client mod or
+    # the resource pack. false: the barriers as before (their blocks go when broken, zombies walk through).
     barrierFences: true
 
     # ---- Zombies and spawning ----

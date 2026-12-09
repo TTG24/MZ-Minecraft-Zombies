@@ -1,16 +1,24 @@
-# MinecraftZombies 1.13.4
+# MinecraftZombies 1.14.0
+
+Goes with MZ-Movement 1.8.13 (and the server's zombie models with barrier_climb / barrier_vault in BetterModel).
 
 ## Changed since 1.13.3
-- **Each barrier a barricade of its own.** The bus's planks are gone from the arena's barriers (they hung across the
-  whole two-block opening, the lowest down on the ground, apart from the fence behind them). In a match each fence
-  barrier is now shown as a barricade made of its own fence's wood (dark oak, spruce...): a post at each end of the
-  opening (and one in the middle of a three-wide one), three rails nailed across them on the zombies' side and an X of
-  two braces over those, each board a little crooked. Each stage the zombies break, a board comes off (the braces
-  first), falling to the floor on their side; broken through, the last board and the posts topple. Repaired, they go
-  back. It is made of plain blocks (block displays), so players see it the same with or without MZ-Movement or the
-  resource pack. The real fence blocks stay on the server, so zombies, paths and shots are as before; players are
-  shown invisible barrier blocks in their place. Barriers that aren't fences (iron bars...) stay as they were.
-  `gameSettings.barrierFences: false` shows the plain fence blocks again (replaces `barrierPlanks`).
+- **Barriers: the fence below, the boards above.** The bus's planks are gone from the arena's barriers (they hung across
+  the whole two-block opening, the lowest down on the ground in front of the fence). The fence (or bars) in a window's
+  bottom block stays as it is, and the gap over it is boarded up with boards of the fence's own wood (dark oak,
+  spruce...): three rails across it and an X of two braces over them on the zombies' side, each board a little crooked.
+  Each stage the zombies break, a board comes off (the braces first) and drops to the floor on their side; repaired,
+  they go back. Plain blocks (block displays): players see them the same with or without MZ-Movement or the resource
+  pack. Boards that went missing when their part of the arena was unloaded are put back when it is loaded again.
+- **Zombies climb in over the fence.** Broken through, a barrier's fence stays: a zombie comes up to it, puts its hands
+  on the rail, swings a leg over, sits astride it hunched under the window's top, brings the other leg over and stands
+  up inside (barrier_climb). A sprinter still running in dives over it, hands planted on the rail, knees tucked, and
+  lands running (barrier_vault). The server moves them along the animation as it plays (MZ-Movement plays it from the
+  server's act, MZMovementPlugin's BetterModel zombies from "mz_act"). Two can come over side by side in a wide window.
+  Players can no longer walk out through a broken window.
+- `gameSettings.barrierFences` (replaces `barrierPlanks`): false shows the barriers as before (their blocks go when
+  broken and zombies walk through). Barriers with no fence, wall, bars or pane in them, or with no zombie side set,
+  work as before.
 
 # MinecraftZombies 1.13.3
 

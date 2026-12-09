@@ -10,7 +10,6 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Orientable;
 import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Transformation;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -25,71 +24,51 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.UUID;
 
 /**
- * A barricade of its own over each of the arena's fence barriers in a match, made of the fence's wood: posts at the
- * ends of the opening (and one in the middle of a wide one), three rails nailed across them on the zombies' side and an
- * X of two braces over those, each board a little crooked (random, the same for a barrier all match). As zombies break
- * the barrier a board comes off each stage (the braces first, falling away on their side, spinning); when it is broken
- * through, the last board and the posts go. Repaired, they go back.
+ * The arena's barriers in a match: the fence (or bars) in the window's bottom block stays as it is, and the gap over it
+ * is boarded up, with boards of the fence's own wood: three rails across it and an X of two braces over those on the
+ * zombies' side, each board a little crooked (random, the same for a barrier all match). As zombies break the barrier a
+ * board comes off each stage (the braces first), falling to the floor on their side; repaired, they go back.
  * <p>
- * It is built of block displays of plain blocks, so every player sees it the same, with or without the client mod or
- * the resource pack. The barrier's real fence blocks stay on the server (zombies, paths and shots work as before);
- * players are shown invisible barrier blocks there instead, re-sent every second like the Pack-a-Punch machine's
- * tables (a chunk sent afresh shows the real blocks). Barriers that aren't fences (iron bars and such) stay as they are.
+ * Broken through, the fence stays (see {@link #keepsFence}): the zombies climb in over it, or a sprinter dives over it
+ * ({@link BarrierClimbs}). The boards are block displays of plain blocks, so every player sees them the same, with or
+ * without the client mod or the resource pack. Displays that are gone (their chunk was unloaded: they aren't saved) are
+ * put back once it is loaded again.
  */
 public final class BarrierFences
 {
 	private static final int BOARDS = 5, FALL_TICKS = 10;
-	private static final double RANGE = 64;
-	private static final float POST = 0.2f, BOARD_T = 0.07f, POST_HEIGHT = 1.45f;
-
-	/** One piece of a barricade: where it is in the barricade's own frame, and its size. */
-	private record Piece(BlockDisplay display, Matrix4f pose, boolean post)
-	{
-	}
+	private static final float BOARD_T = 0.07f;
 
 	private static final class Fence
 	{
 		final World world;
-		/** Where the displays stand: inside one of the barrier's cells, so they are lit like it. */
+		/** Where the displays stand: inside the barrier's fence block, so they are lit like it. */
 		final Location at;
 		/** From the barricade's frame (x along the opening, y up from its floor, z out to the zombies' side) to the world's. */
 		final Quaternionf face;
-		/** The barricade's frame's origin (middle of the opening on its floor), from {@link #at}. */
-		final float[] origin;
-		/** The way out to the zombies' side, in the world. */
-		final float ox, oz;
-		/** The boards ({@link #BOARDS}), then the posts. */
-		final List<Piece> pieces = new ArrayList<>();
+		final BlockData wood;
+		/** Each board's pose in the frame, and its display. */
+		final List<Matrix4f> poses = new ArrayList<>();
+		final List<BlockDisplay> displays = new ArrayList<>();
 		/** Which board comes off first, second, ... */
 		final int[] order = new int[BOARDS];
-		final int[] falling;
+		final int[] falling = new int[BOARDS];
 		int shown = BOARDS;
-		boolean postsUp = true;
-		/** The barrier's cells to show as barrier blocks (its fence blocks). */
-		final List<Block> cells = new ArrayList<>();
-		final Set<UUID> sentTo = new HashSet<>();
-		/** Cells standing last tick, and ticks left to keep re-sending after one came back (the server's own block update follows ours). */
-		int standing = -1, burst;
 
-		Fence(World world, Location at, Quaternionf face, float[] origin, float ox, float oz, int pieces)
+		Fence(World world, Location at, Quaternionf face, BlockData wood)
 		{
 			this.world = world;
 			this.at = at;
 			this.face = face;
-			this.origin = origin;
-			this.ox = ox;
-			this.oz = oz;
-			this.falling = new int[pieces];
+			this.wood = wood;
 		}
 	}
 
 	private static final Map<Barrier, Fence> FENCES = new HashMap<>();
-	/** Barriers that get none (not a fence), so they aren't looked at again each tick. */
+	/** Barriers that get none (no fence or bars in them), so they aren't looked at again each tick. */
 	private static final Set<Barrier> NONE = new HashSet<>();
-	private static int ticks;
 
 	private BarrierFences()
 	{
@@ -113,9 +92,18 @@ public final class BarrierFences
 		return COMZombies.getPlugin().getConfig().getBoolean("config.gameSettings.barrierFences", true);
 	}
 
+	/**
+	 * Does this barrier keep its fence when broken through (zombies climb in over it, {@link BarrierClimbs}), rather than
+	 * its blocks going? With barrierFences on, for a barrier with a fence, wall, bars or pane in it and its zombies' side
+	 * known (which way in is over it).
+	 */
+	public static boolean keepsFence(Barrier b)
+	{
+		return on() && b.getZombieSide() != null && railOf(b) != null;
+	}
+
 	private static void tick()
 	{
-		ticks++;
 		Set<Barrier> live = new HashSet<>();
 		if(on())
 			for(Game game : GameManager.INSTANCE.getGames())
@@ -130,16 +118,19 @@ public final class BarrierFences
 					Fence f = FENCES.get(b);
 					if(f == null)
 					{
-						f = make(b);
-						if(f == null)
+						if(b.getBlocks().isEmpty() || railOf(b) == null)
 						{
 							NONE.add(b);
 							continue;
 						}
+						f = make(b);
 						FENCES.put(b, f);
 					}
+					if(!f.world.isChunkLoaded(f.at.getBlockX() >> 4, f.at.getBlockZ() >> 4))
+						continue;
+					if(f.displays.isEmpty() || f.displays.stream().anyMatch(d -> !d.isValid()))
+						spawnAll(f);
 					update(b, f);
-					sendBarriers(f);
 				}
 			}
 		NONE.retainAll(live);
@@ -160,14 +151,20 @@ public final class BarrierFences
 		return stage < 0 ? BOARDS : Math.max(0, Math.min(BOARDS, BOARDS - stage));
 	}
 
-	/** The fence its blocks are made of (the commonest), or null: none of them is a fence. */
-	private static Material fenceOf(Barrier b)
+	private static boolean rail(Material m)
+	{
+		String n = m.name();
+		return n.endsWith("_FENCE") || n.endsWith("_WALL") || n.endsWith("_PANE") || n.equals("IRON_BARS");
+	}
+
+	/** The fence (or wall, bars, pane) its blocks are made of (the commonest), or null: none of them is. */
+	private static Material railOf(Barrier b)
 	{
 		Map<Material, Integer> count = new HashMap<>();
 		for(Block k : b.getBlocks())
 		{
 			Material m = b.getMaterial(k);
-			if(m != null && m.name().endsWith("_FENCE"))
+			if(m != null && rail(m))
 				count.merge(m, 1, Integer::sum);
 		}
 		Material best = null;
@@ -188,36 +185,28 @@ public final class BarrierFences
 		return null;
 	}
 
-	/** The fence's wood (DARK_OAK_FENCE: dark oak logs for the posts, stripped dark oak for the boards). */
-	private static BlockData[] woodOf(Material fence)
+	/** The boards' wood: the fence's own (DARK_OAK_FENCE: stripped dark oak), spruce for bars and the like. */
+	private static BlockData woodOf(Material rail)
 	{
-		String w = fence.name().substring(0, fence.name().length() - "_FENCE".length());
-		Material post = first(w + "_LOG", w + "_STEM", w + "_BLOCK", w + "S", w + "_PLANKS");
-		Material board = first("STRIPPED_" + w + "_LOG", "STRIPPED_" + w + "_STEM", w + "_PLANKS", w + "S");
+		String n = rail.name();
+		Material board = null;
+		if(n.endsWith("_FENCE"))
+		{
+			String w = n.substring(0, n.length() - "_FENCE".length());
+			board = first("STRIPPED_" + w + "_LOG", "STRIPPED_" + w + "_STEM", w + "_PLANKS");
+		}
 		if(board == null)
-			board = Material.STRIPPED_OAK_LOG;
-		if(post == null)
-			post = board;
-		return new BlockData[]{along(post, org.bukkit.Axis.Y), along(board, org.bukkit.Axis.X)};
-	}
-
-	private static BlockData along(Material m, org.bukkit.Axis axis)
-	{
-		BlockData d = m.createBlockData();
-		if(d instanceof Orientable o && o.getAxes().contains(axis))
-			o.setAxis(axis);
+			board = Material.STRIPPED_SPRUCE_LOG;
+		BlockData d = board.createBlockData();
+		if(d instanceof Orientable o && o.getAxes().contains(org.bukkit.Axis.X))
+			o.setAxis(org.bukkit.Axis.X);
 		return d;
 	}
 
-	/** The barricade laid out over a barrier (null: it has no blocks, or they aren't a fence). */
+	/** The boards laid out over a barrier's gap. */
 	private static Fence make(Barrier b)
 	{
 		List<Block> blocks = b.getBlocks();
-		if(blocks.isEmpty() || blocks.get(0).getWorld() == null)
-			return null;
-		Material fenceMat = fenceOf(b);
-		if(fenceMat == null)
-			return null;
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
 		for(Block k : blocks)
 		{
@@ -230,69 +219,35 @@ public final class BarrierFences
 		BlockFace side = b.getZombieSide();
 		// across the opening: along x when it faces north or south (or is wider along x), else along z
 		boolean alongX = side == BlockFace.NORTH || side == BlockFace.SOUTH || (side != BlockFace.EAST && side != BlockFace.WEST && x1 - x0 >= z1 - z0);
-		float ox = 0, oz = 0;
 		Quaternionf face;
 		if(alongX)
-		{
-			oz = side == BlockFace.NORTH ? -1 : 1;
-			face = oz > 0 ? new Quaternionf() : new Quaternionf().rotateY((float) Math.PI);
-		}
+			face = side == BlockFace.NORTH ? new Quaternionf().rotateY((float) Math.PI) : new Quaternionf();
 		else
-		{
-			ox = side == BlockFace.WEST ? -1 : 1;
-			face = new Quaternionf().rotateY((float) (ox > 0 ? Math.PI / 2 : -Math.PI / 2));
-		}
+			face = new Quaternionf().rotateY((float) (side == BlockFace.WEST ? -Math.PI / 2 : Math.PI / 2));
 		float width = alongX ? x1 - x0 : z1 - z0;
-		// the middle of the opening on its floor; the displays stand half a block up, inside one of the barrier's cells
-		float cx = (x0 + x1) / 2f, cz = (z0 + z1) / 2f;
+		// the displays stand in the middle of the opening, half a block up (inside its bottom row); the frame's origin is
+		// the middle of the opening on its floor
 		World world = blocks.get(0).getWorld();
-		Location at = new Location(world, cx, y0 + 0.5, cz);
-		Fence f = new Fence(world, at, face, new float[]{0, -0.5f, 0}, ox, oz, BOARDS + (width >= 3 ? 3 : 2));
-		for(Block k : blocks)
-			if(b.getMaterial(k) == fenceMat)
-				f.cells.add(k);
-		BlockData[] wood = woodOf(fenceMat);
+		Fence f = new Fence(world, new Location(world, (x0 + x1) / 2f, y0 + 0.5, (z0 + z1) / 2f), face, woodOf(railOf(b)));
 		Random r = new Random(b.getID().hashCode() * 31L + x0 * 7L + z0);
 
-		float half = width / 2f;
-		// rails on the zombies' side of the posts, the braces over them
-		float railOut = POST / 2 + BOARD_T / 2 + 0.002f;
-		List<Matrix4f> boards = new ArrayList<>();
-		float[] heights = {0.3f, 0.78f, 1.24f};
-		for(float h : heights)
+		// over the fence, in the block above it: three rails across the gap, the braces over them on the zombies' side
+		for(float h : new float[]{1.2f, 1.5f, 1.8f})
 		{
 			float tilt = (float) Math.toRadians((r.nextBoolean() ? 1 : -1) * (0.8 + r.nextFloat() * 2.7));
-			float tall = 0.17f + r.nextFloat() * 0.04f;
+			float tall = 0.16f + r.nextFloat() * 0.04f;
 			float shift = (r.nextFloat() - 0.5f) * 0.06f;
 			// up to the walls on either side, not into them
 			float len = width - 0.04f - Math.abs(shift) * 2 - Math.abs((float) Math.sin(tilt)) * tall;
-			boards.add(board(shift, h + (r.nextFloat() - 0.5f) * 0.08f, railOut, tilt, len, tall));
+			f.poses.add(board(shift, h + (r.nextFloat() - 0.5f) * 0.05f, 0, tilt, len, tall));
 		}
-		float lo = 0.22f + r.nextFloat() * 0.06f, hi = 1.3f + r.nextFloat() * 0.06f, ends = half - POST / 2 - 0.02f;
+		float lo = 1.12f + r.nextFloat() * 0.03f, hi = 1.85f + r.nextFloat() * 0.03f, ends = width / 2f - 0.08f;
 		for(int k = 0; k < 2; k++)
 		{
 			float rise = hi - lo, run = 2 * ends;
 			float tilt = (float) Math.atan2(rise, run) * (k == 0 ? 1 : -1);
-			float len = (float) Math.hypot(rise, run) - 0.12f;
-			boards.add(board(0, (lo + hi) / 2, railOut + BOARD_T * (k + 1) + 0.002f * (k + 1), tilt, len, 0.16f));
-		}
-		for(Matrix4f m : boards)
-			f.pieces.add(new Piece(spawn(f, wood[1]), m, false));
-		// the posts, each leaning a little, at the ends (and the middle of a wide opening)
-		List<Float> posts = new ArrayList<>(List.of(-half + POST / 2 + 0.03f, half - POST / 2 - 0.03f));
-		if(width >= 3)
-			posts.add((r.nextFloat() - 0.5f) * 0.2f);
-		for(float u : posts)
-		{
-			float height = POST_HEIGHT + (r.nextFloat() - 0.5f) * 0.1f;
-			Matrix4f m = new Matrix4f()
-					.translate(u, 0, 0)
-					.rotateZ((float) Math.toRadians((r.nextFloat() - 0.5f) * 3))
-					.rotateX((float) Math.toRadians((r.nextFloat() - 0.5f) * 3))
-					.translate(0, height / 2 + 0.001f, 0)
-					.scale(POST, height, POST)
-					.translate(-0.5f, -0.5f, -0.5f);
-			f.pieces.add(new Piece(spawn(f, wood[0]), m, true));
+			float len = (float) Math.hypot(rise, run) - 0.1f;
+			f.poses.add(board(0, (lo + hi) / 2, (BOARD_T + 0.004f) * (k + 1), tilt, len, 0.15f));
 		}
 		// the braces come off first (they're on top), then the rails, each in an order of its own
 		List<Integer> braces = new ArrayList<>(List.of(3, 4)), rails = new ArrayList<>(List.of(0, 1, 2));
@@ -301,9 +256,6 @@ public final class BarrierFences
 		for(int k = 0; k < BOARDS; k++)
 			f.order[k] = k < 2 ? braces.get(k) : rails.get(k - 2);
 		f.shown = boardsFor(b.getStage());
-		f.postsUp = f.shown > 0;
-		for(int k = 0; k < f.pieces.size(); k++)
-			pose(f, k, false);
 		return f;
 	}
 
@@ -317,15 +269,26 @@ public final class BarrierFences
 				.translate(-0.5f, -0.5f, -0.5f);
 	}
 
-	private static BlockDisplay spawn(Fence f, BlockData block)
+	/** The displays made afresh (the first time, or after their chunk was unloaded), as the barrier is now. */
+	private static void spawnAll(Fence f)
 	{
-		return f.world.spawn(f.at, BlockDisplay.class, e ->
+		for(BlockDisplay d : f.displays)
+			if(d.isValid())
+				d.remove();
+		f.displays.clear();
+		for(int k = 0; k < BOARDS; k++)
 		{
-			e.setPersistent(false);
-			e.setBlock(block);
-			e.setInterpolationDuration(2);
-			hide(e);
-		});
+			f.falling[k] = 0;
+			f.displays.add(f.world.spawn(f.at, BlockDisplay.class, e ->
+			{
+				e.setPersistent(false);
+				e.setBlock(f.wood);
+				e.setInterpolationDuration(2);
+				hide(e);
+			}));
+		}
+		for(int k = 0; k < BOARDS; k++)
+			pose(f, k, false);
 	}
 
 	/** A stage on or off since last time: the boards that come off fall, those put back are there again. */
@@ -335,8 +298,7 @@ public final class BarrierFences
 		while(f.shown > want)
 		{
 			f.shown--;
-			int k = f.order[BOARDS - 1 - f.shown];
-			f.falling[k] = FALL_TICKS;
+			f.falling[f.order[BOARDS - 1 - f.shown]] = FALL_TICKS;
 		}
 		while(f.shown < want)
 		{
@@ -345,17 +307,7 @@ public final class BarrierFences
 			f.shown++;
 			pose(f, k, false);
 		}
-		boolean posts = want > 0;
-		if(posts != f.postsUp)
-		{
-			f.postsUp = posts;
-			for(int k = BOARDS; k < f.pieces.size(); k++)
-			{
-				f.falling[k] = posts ? 0 : FALL_TICKS;
-				pose(f, k, false);
-			}
-		}
-		for(int k = 0; k < f.pieces.size(); k++)
+		for(int k = 0; k < BOARDS; k++)
 			if(f.falling[k] > 0)
 			{
 				f.falling[k]--;
@@ -363,11 +315,9 @@ public final class BarrierFences
 			}
 	}
 
-	/** Whether piece k is up: a post while the barrier stands, a board unless among the first (BOARDS - shown) to come off. */
+	/** Whether board k is on: it isn't among the first (BOARDS - shown) of the order to come off. */
 	private static boolean up(Fence f, int k)
 	{
-		if(k >= BOARDS)
-			return f.postsUp;
 		for(int i = 0; i < BOARDS - f.shown; i++)
 			if(f.order[i] == k)
 				return false;
@@ -376,8 +326,7 @@ public final class BarrierFences
 
 	private static void pose(Fence f, int k, boolean fallen)
 	{
-		Piece p = f.pieces.get(k);
-		BlockDisplay d = p.display();
+		BlockDisplay d = f.displays.get(k);
 		if(!d.isValid())
 			return;
 		d.setInterpolationDelay(0);
@@ -387,21 +336,20 @@ public final class BarrierFences
 			hide(d);
 			return;
 		}
-		// the barricade's frame in the world, from where the display stands
-		Matrix4f m = new Matrix4f().rotate(f.face).translate(f.origin[0], f.origin[1], f.origin[2]);
+		Matrix4f pose = f.poses.get(k);
+		// the barricade's frame in the world, from where the displays stand (half a block above its floor)
+		Matrix4f m = new Matrix4f().rotate(f.face).translate(0, -0.5f, 0);
 		if(f.falling[k] > 0)
 		{
-			// torn off, on the zombies' side (+z in the frame): a board drops to the floor turning over onto its face,
-			// a post topples outward from its foot
+			// torn off: dropping to the floor on the zombies' side (+z in the frame), turning over onto its face
 			float t = 1 - f.falling[k] / (float) FALL_TICKS;
-			Vector3f pivot = p.pose().transformPosition(new Vector3f(0.5f, p.post() ? 0 : 0.5f, 0.5f));
-			float drop = p.post() ? 0 : (pivot.y - 0.06f) * t * t;
-			m.translate(0, -drop, (p.post() ? 0.1f : 0.5f) * t)
-					.translate(pivot)
+			Vector3f mid = pose.transformPosition(new Vector3f(0.5f, 0.5f, 0.5f));
+			m.translate(0, -(mid.y - 0.06f) * t * t, 0.5f * t)
+					.translate(mid)
 					.rotateX((float) (Math.PI / 2) * t)
-					.translate(-pivot.x, -pivot.y, -pivot.z);
+					.translate(-mid.x, -mid.y, -mid.z);
 		}
-		m.mul(p.pose());
+		m.mul(pose);
 		d.setTransformationMatrix(m);
 	}
 
@@ -410,49 +358,11 @@ public final class BarrierFences
 		d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(), new Quaternionf()));
 	}
 
-	/**
-	 * The barrier's standing fence blocks shown as barrier blocks: to each player who comes near, to everyone near every
-	 * second, and for a few ticks after one stands again (repaired: the server sends the real block that tick).
-	 */
-	private static void sendBarriers(Fence f)
-	{
-		List<Block> standing = new ArrayList<>();
-		for(Block c : f.cells)
-			if(!c.getType().isAir())
-				standing.add(c);
-		if(standing.size() > f.standing && f.standing >= 0)
-			f.burst = 3;
-		f.standing = standing.size();
-		boolean all = ticks % 20 == 0 || f.burst > 0;
-		if(f.burst > 0)
-			f.burst--;
-		BlockData barrier = Material.BARRIER.createBlockData();
-		Set<UUID> near = new HashSet<>();
-		for(Player p : f.world.getPlayers())
-		{
-			if(p.getLocation().distanceSquared(f.at) > RANGE * RANGE)
-				continue;
-			near.add(p.getUniqueId());
-			if(all || !f.sentTo.contains(p.getUniqueId()))
-				for(Block c : standing)
-					p.sendBlockChange(c.getLocation(), barrier);
-		}
-		f.sentTo.clear();
-		f.sentTo.addAll(near);
-	}
-
-	/** The displays gone and the real blocks back, for everyone in that world. */
 	private static void remove(Fence f)
 	{
-		for(Piece p : f.pieces)
-			if(p.display().isValid())
-				p.display().remove();
-		f.pieces.clear();
-		if(f.world == null || org.bukkit.Bukkit.getWorld(f.world.getUID()) == null)
-			return;
-		for(Player p : f.world.getPlayers())
-			for(Block c : f.cells)
-				if(f.world.isChunkLoaded(c.getX() >> 4, c.getZ() >> 4))
-					p.sendBlockChange(c.getLocation(), c.getBlockData());
+		for(BlockDisplay d : f.displays)
+			if(d.isValid())
+				d.remove();
+		f.displays.clear();
 	}
 }

@@ -144,7 +144,7 @@ public final class ZombieDuck
 			scale.setBaseValue(SCALE);
 	}
 
-	private static void stand(Mob mob)
+	static void stand(Mob mob)
 	{
 		CLEAR.remove(mob.getUniqueId());
 		mob.removeMetadata(META, COMZombies.getPlugin());

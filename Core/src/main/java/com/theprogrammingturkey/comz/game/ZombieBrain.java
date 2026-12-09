@@ -194,6 +194,13 @@ public final class ZombieBrain
 			s.walking = false;
 			return;
 		}
+		// Climbing in over a barrier's fence: BarrierClimbs moves it
+		if(BarrierClimbs.holds(mob))
+		{
+			s.route = null;
+			s.walking = false;
+			return;
+		}
 		// Hanging on the bus at a window, or broken into it: the bus moves it
 		if(game.busManager.holds(mob))
 		{
@@ -298,7 +305,8 @@ public final class ZombieBrain
 
 		boolean walkedBefore = s.walking;
 		s.walking = false;
-		s.mayDuck = held != null && held.getStage() >= 5;
+		// (not at a fence it climbs over: it stays on its feet for that)
+		s.mayDuck = held != null && held.getStage() >= 5 && !BarrierFences.keepsFence(held);
 
 		if(player != null)
 		{

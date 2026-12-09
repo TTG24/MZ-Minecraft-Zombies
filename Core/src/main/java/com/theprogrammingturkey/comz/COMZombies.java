@@ -141,6 +141,7 @@ public class COMZombies extends JavaPlugin
 		com.theprogrammingturkey.comz.game.PapMachines.start(this);
 		com.theprogrammingturkey.comz.game.bus.Buses.start(this);
 		com.theprogrammingturkey.comz.game.BarrierFences.start();
+		com.theprogrammingturkey.comz.game.BarrierClimbs.start(this);
 		com.theprogrammingturkey.comz.game.bus.BusTool.start(this, com.theprogrammingturkey.comz.commands.BusCommand::draw);
 		com.theprogrammingturkey.comz.game.SpecialZombies.start(this);
 		com.theprogrammingturkey.comz.game.Denizens.start(this);
@@ -267,6 +268,7 @@ public class COMZombies extends JavaPlugin
 		com.theprogrammingturkey.comz.game.PapMachines.clearAll();
 		com.theprogrammingturkey.comz.game.bus.Buses.clearAll();
 		com.theprogrammingturkey.comz.game.BarrierFences.clearAll();
+		com.theprogrammingturkey.comz.game.BarrierClimbs.clearAll();
 		com.theprogrammingturkey.comz.game.ZombieDebug.clear();
 		GameManager.INSTANCE.endAll();
 		// Players still in an arena (including post-match spectators) go home now: scheduled tasks no longer run here.
