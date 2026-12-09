@@ -39,6 +39,7 @@ public final class ZombiePathing
 
 	private static Object blockBlocker;
 	private static Method isBarrierCell;
+	private static Method isBarrierGround;
 	private static Method crossesBarrier;
 	private static boolean lookedUp;
 
@@ -453,11 +454,22 @@ public final class ZombiePathing
 				return Double.NaN;
 			floor = y + top;
 		}
-		else if(barrierCell(world, x, y - 1, z))
-			floor = y; // the top of a BlockBlocker barrier is ground, like a stone block's
 		else
 		{
 			Block below = world.getBlockAt(x, y - 1, z);
+			if(barrierCell(world, x, y - 1, z))
+			{
+				// The top of a solid BlockBlocker barrier is ground, like a stone block's. The top of a thin piece of one (the
+				// shape of a railing's bars copied up into the air above them) is a wall's: never stood on. (A real block in
+				// a thin barrier cell, the bars themselves, is stood on as it is.)
+				if(groundTop(world, x, y - 1, z))
+				{
+					floor = y;
+					return bodyFits(world, x, floor, z) ? floor : Double.NaN;
+				}
+				if(isPassable(below))
+					return Double.NaN;
+			}
 			double top = isPassable(below) ? 0 : collisionTop(below);
 			// A thin cover below is the floor of the cell it is in, not of this one (no two cells for one place to stand)
 			if(top <= 0.13 || top > 1.0001)
@@ -680,19 +692,44 @@ public final class ZombiePathing
 		return result;
 	}
 
-	/** Finds BlockBlocker's methods once (both lookups below need them). */
+	/** When BlockBlocker was last looked for and was installed but not enabled yet (0: not waiting for it). */
+	private static long waitingSince;
+
+	/**
+	 * Finds BlockBlocker's methods (the lookups below need them). The two plugins soft-depend on each other, so this one
+	 * can be enabled first and work out its windows' sides before BlockBlocker is enabled: then it looks again (at most once
+	 * a second) until BlockBlocker is up. (It used to give up on that first look for good, so zombies never saw a single
+	 * BlockBlocker barrier: they walked their routes onto railings and into the barriers' walls.)
+	 */
 	private static void lookUp()
 	{
 		if(lookedUp)
 			return;
-		lookedUp = true;
+		long now = System.currentTimeMillis();
+		if(waitingSince != 0 && now - waitingSince < 1000)
+			return;
 		try
 		{
 			Plugin bb = Bukkit.getPluginManager().getPlugin("BlockBlocker");
-			if(bb != null && bb.isEnabled())
+			if(bb != null && !bb.isEnabled())
+			{
+				waitingSince = now; // installed, not enabled yet: look again in a second
+				return;
+			}
+			lookedUp = true;
+			if(bb != null)
 			{
 				isBarrierCell = bb.getClass().getMethod("isBarrierCell", World.class, int.class, int.class, int.class);
 				blockBlocker = bb;
+				try
+				{
+					isBarrierGround = bb.getClass().getMethod("isBarrierGround", World.class, int.class, int.class, int.class);
+				}
+				catch(NoSuchMethodException older)
+				{
+					isBarrierGround = null; // an older BlockBlocker: every barrier cell's top is ground, as before
+				}
+				COMZombies.log.info("[ZombiePathing] Zombies' routes go round BlockBlocker's barriers.");
 				try
 				{
 					crossesBarrier = bb.getClass().getMethod("crossesBarrier", World.class, double.class, double.class, double.class,
@@ -706,7 +743,27 @@ public final class ZombiePathing
 		}
 		catch(ReflectiveOperationException | LinkageError ignored)
 		{
+			lookedUp = true;
 			isBarrierCell = null;
+		}
+	}
+
+	/**
+	 * For a BlockBlocker barrier cell ({@link #barrierCell} true): is it solid like a block, so its top is ground? A thin
+	 * piece (the shape of a railing's bars copied into the air above them) is a wall only: never stood on. An older
+	 * BlockBlocker that can't tell: yes, as before.
+	 */
+	private static boolean groundTop(World world, int x, int y, int z)
+	{
+		if(isBarrierGround == null)
+			return true;
+		try
+		{
+			return (Boolean) isBarrierGround.invoke(blockBlocker, world, x, y, z);
+		}
+		catch(ReflectiveOperationException | RuntimeException e)
+		{
+			return true;
 		}
 	}
 
@@ -728,12 +785,19 @@ public final class ZombiePathing
 		return thinRail(feet) && at.getY() < feet.getY() + 1 && barrierCell(at.getWorld(), feet.getX(), feet.getY() + 1, feet.getZ());
 	}
 
-	/** Is the mob standing on top of a thin railing (iron bars...) with a BlockBlocker barrier where it stands? */
+	/**
+	 * Is the mob standing on top of a thin railing (iron bars...) with a BlockBlocker barrier where it stands, or up on a
+	 * thin barrier piece (the railing's shape copied up above it: a wall, not somewhere to stand)?
+	 */
 	public static boolean onRailUnderBarrier(org.bukkit.entity.Entity mob)
 	{
 		Location at = mob.getLocation();
+		World world = at.getWorld();
 		int x = at.getBlockX(), y = (int) Math.floor(at.getY() + 0.01), z = at.getBlockZ();
-		return thinRail(at.getWorld().getBlockAt(x, y - 1, z)) && barrierCell(at.getWorld(), x, y, z);
+		Block below = world.getBlockAt(x, y - 1, z);
+		if(thinRail(below) && barrierCell(world, x, y, z))
+			return true;
+		return below.isPassable() && barrierCell(world, x, y - 1, z) && !groundTop(world, x, y - 1, z);
 	}
 
 	/** The middle of the nearest cell within 2 blocks where a zombie can stand, 0 to 2 blocks below its feet; or null. */

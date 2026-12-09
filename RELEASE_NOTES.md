@@ -1,3 +1,19 @@
+# MinecraftZombies 1.14.6
+
+Zombies see BlockBlocker's barriers again, and players get a Black Ops style panel with their health and points.
+
+Goes with BlockBlocker 1.2.0 and MZ-Movement 1.8.19.
+
+- **Zombies go round BlockBlocker's barriers.** The two plugins load each other, so MinecraftZombies often started
+  first, looked for BlockBlocker once before it was enabled and never looked again: its route planner saw none of the
+  barriers. Zombies walked their routes onto railings and into the barriers' walls, jumped up on top of iron-bar
+  rails, and got stuck on the rail just inside a window. It now looks again until BlockBlocker is up.
+- **A barrier over a railing is a wall, not a ledge.** The top of a thin barrier piece (the shape of a railing's bars
+  carried up above them) is never somewhere a zombie plans to stand; one pushed up there is put back down beside it.
+  Solid barriers can still be stood on, as before.
+- **Player panel for the mod.** The player's own points and every teammate's (name, points, downed or dead) are sent
+  to MZ-Movement for its bottom-right panel.
+
 # MinecraftZombies 1.14.5
 
 Barriers rebuilt: the fence stays, the gap over it is boarded up, and zombies climb in over it. Every gun has its own

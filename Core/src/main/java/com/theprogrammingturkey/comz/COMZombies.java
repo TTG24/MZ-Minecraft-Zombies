@@ -151,6 +151,7 @@ public class COMZombies extends JavaPlugin
 		getServer().getMessenger().registerOutgoingPluginChannel(this, com.theprogrammingturkey.comz.util.GameOverMessages.CHANNEL);
 		getServer().getMessenger().registerOutgoingPluginChannel(this, com.theprogrammingturkey.comz.game.ZombieRise.CHANNEL);
 		com.theprogrammingturkey.comz.util.RoundMessages.start(this);
+		com.theprogrammingturkey.comz.util.HudMessages.start(this);
 	}
 
 	public void loadConfigFiles()
