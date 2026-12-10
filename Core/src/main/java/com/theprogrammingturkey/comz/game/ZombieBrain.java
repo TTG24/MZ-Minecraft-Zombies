@@ -187,8 +187,8 @@ public final class ZombieBrain
 			s.route = null;
 			return;
 		}
-		// A denizen leaping onto or riding on a player's head: Denizens moves it
-		if(Denizens.isLatched(mob))
+		// A denizen leaping onto or riding on a player's head, or running off back into the ground: Denizens moves it
+		if(Denizens.isLatched(mob) || Denizens.isRetreating(mob))
 		{
 			s.route = null;
 			s.walking = false;

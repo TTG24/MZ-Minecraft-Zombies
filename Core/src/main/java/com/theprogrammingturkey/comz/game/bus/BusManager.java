@@ -78,18 +78,21 @@ public final class BusManager
 		return bus != null && bus.siege.holds(mob);
 	}
 
-	/** Where a mob hunting this player goes instead of at them: they're on the bus, so a window of it. Null: at them. */
+	/**
+	 * Where a mob hunting this player goes instead of at them: they're in the bus (or on its roof), so a window of it (or
+	 * under them, to leap up). Null: at them, as anywhere else, also when they stand on its step, ladder or side outside.
+	 */
 	public org.bukkit.Location goalFor(org.bukkit.entity.Mob mob, Player player)
 	{
-		if(bus == null || !bus.recentlyAboard(player))
+		if(bus == null || !bus.siege.behindWindows(player))
 			return null;
 		return bus.siege.goalFor(mob, player);
 	}
 
-	/** A player on the bus can't be clawed by a mob that isn't in it (through its walls). */
+	/** A player in the bus (or on its roof) can't be clawed by a mob that isn't in it (through its walls). */
 	public boolean shields(org.bukkit.entity.Mob mob, Player player)
 	{
-		return bus != null && bus.recentlyAboard(player) && !bus.siege.isInside(mob);
+		return bus != null && bus.siege.behindWindows(player) && !bus.siege.isInside(mob);
 	}
 
 	/** Whether this player is on the bus (in a seat, or standing in or on it). */

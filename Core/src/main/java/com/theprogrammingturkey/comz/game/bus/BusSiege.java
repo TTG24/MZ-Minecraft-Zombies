@@ -254,9 +254,13 @@ final class BusSiege
 					|| mob.getLocation().distanceSquared(c) > 12 * 12)
 				continue;
 			Location l = mob.getLocation();
+			// Only after a player it can't get at any other way: the one it hunts (its nearest) in the bus or on its roof. One
+			// hunting a player outside (beside it, on its step or ladder) walks round to them, even past a window.
+			Player target = bus.game.spawnManager.getNearestPlayer(mob);
+			if(target == null || !behindWindows(target))
+				continue;
 			// its player up on the roof: from beside the bus, up it leaps (a few at a time)
-			Player target = nearest(aboard, l);
-			if(target != null && onRoof(target))
+			if(onRoof(target))
 			{
 				double[] q = bus.local(l.getX(), l.getY(), l.getZ(), bus.now());
 				float[] area = shape.roofArea;
@@ -465,28 +469,19 @@ final class BusSiege
 	}
 
 	/** Whether a player is up on the roof. */
+	/**
+	 * Whether zombies have to come through the bus to get at this player: they're on it, and in its body (between its walls)
+	 * or up on its roof; not on its step, its ladder or clinging to its side, where they can be got at from outside.
+	 */
+	boolean behindWindows(Player p)
+	{
+		return bus.recentlyAboard(p) && (bus.shields(p) || onRoof(p));
+	}
+
 	private boolean onRoof(Player p)
 	{
 		Location l = p.getLocation();
 		return bus.local(l.getX(), l.getY(), l.getZ(), bus.now())[1] >= shape.roofTop - 0.4;
-	}
-
-	private static Player nearest(List<Player> players, Location l)
-	{
-		Player best = null;
-		double bestD = Double.MAX_VALUE;
-		for(Player p : players)
-		{
-			if(p.getWorld() != l.getWorld())
-				continue;
-			double d = p.getLocation().distanceSquared(l);
-			if(d < bestD)
-			{
-				bestD = d;
-				best = p;
-			}
-		}
-		return best;
 	}
 
 	/** Zombies leaping onto the roof: moved along the leap's path as their animation plays; then up there. */

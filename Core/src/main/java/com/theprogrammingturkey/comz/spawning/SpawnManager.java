@@ -216,6 +216,7 @@ public class SpawnManager
 			return;
 
 		mobs.remove(mob);
+		MobCollision.remove(mob);
 		lastActive.remove(mob);
 		lastRespawn.remove(mob);
 		farSince.remove(mob);
@@ -420,6 +421,7 @@ public class SpawnManager
 
 			Mob ent = roundSpawner.spawnEntity(game, finalPoint, wave);
 			mobs.add(ent);
+			MobCollision.add(ent);
 
 			if(extractionDelay == 0)
 				mobsSpawned++;
@@ -484,6 +486,7 @@ public class SpawnManager
 		COMZombies.log.log(Level.WARNING, "[MZ] {0}: the {1} at {2} never got into the world; spawning another in its place", new Object[]{game.getName(), mob.getType().name().toLowerCase(), spot(at)});
 		lost.remove(mob);
 		mobs.remove(mob);
+		MobCollision.remove(mob);
 		lastActive.remove(mob);
 		lastRespawn.remove(mob);
 		farSince.remove(mob);
@@ -679,7 +682,10 @@ public class SpawnManager
 		Mob ent = new ZombieSpawner().spawnEntity(game, new SpawnPoint(at, game, org.bukkit.Material.AIR, "debug"), Math.max(1, game.getWave()));
 		com.theprogrammingturkey.comz.game.SpecialZombies.forceNext = null;
 		if(ent != null)
+		{
 			mobs.add(ent);
+			MobCollision.add(ent);
+		}
 		return ent;
 	}
 
@@ -687,6 +693,7 @@ public class SpawnManager
 	public void addExtra(Mob mob)
 	{
 		mobs.add(mob);
+		MobCollision.add(mob);
 		game.scoreboard.update();
 	}
 

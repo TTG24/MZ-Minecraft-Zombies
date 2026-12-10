@@ -1,3 +1,20 @@
+# MinecraftZombies 1.14.9
+
+Smarter zombies at the bus, denizens that slink back into the ground, and no more zombies jammed in doorways.
+
+- **Bus windows only for players in the bus.** Zombies go for (and hang on at) the bus's windows, or its open doors,
+  only when the player they're after is inside the bus or up on its roof. A player standing beside it, on its step or
+  its ladder, is hunted on foot like anywhere else, even past a window, and can be clawed there. Before, anyone
+  counting as "on the bus" (step and ladder included) sent every nearby zombie onto the windows.
+- **Denizens go back into the ground.** Once the player a denizen is after leaves fog of `minFogDensity` (5) or more,
+  it screeches, runs off away from them (towards thick fog if there is any that way), and digs itself into the ground
+  with dirt flying. The same when it has been out of the fog itself for `leaveSeconds`, or its player goes down. One on
+  a player's head still rides them until it's knocked off.
+- **Zombies don't block each other.** A match's zombies, hellhounds and denizens pass through each other, so two can
+  no longer jam a one-block doorway; players still bump into them and can't walk through. They share a team on the
+  main scoreboard (`mz_zombies`) that only collides with other teams. `zombiesCollide: true` brings the old pushing
+  back.
+
 # MinecraftZombies 1.14.8
 
 Zombies come from near the players on big maps (Tranzit).

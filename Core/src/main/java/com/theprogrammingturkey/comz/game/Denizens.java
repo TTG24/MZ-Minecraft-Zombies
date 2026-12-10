@@ -42,7 +42,10 @@ import java.util.UUID;
 /**
  * Denizens: small, fast fog creatures that come out of thick fog at players in a match (config.gameSettings.denizens).
  * They only come where an Ambience fog area is at least minFogDensity thick (5 by default), and only at a player standing
- * in such fog: out of the fog for leaveSeconds, one dissolves back into it.
+ * in such fog. <b>The retreat:</b> once the player it is after (its nearest) is out of that fog, one runs off away from
+ * them (towards thick fog, if there is any about) for a moment and digs itself back into the ground, dirt flying, and is
+ * gone (no points, no body). So does one that has itself been out of the thick fog for leaveSeconds, and one whose
+ * player went down. Not one on a player's head: it rides them wherever they go.
  *
  * A denizen is a special zombie of kind "denizen" (SpecialZombies: its head marker and "mz_kind", so the client mod and
  * MZMovementPlugin draw it with the mz_denizen model, big head and all) that is a crawler from birth ("mz_crawler", set
@@ -108,6 +111,33 @@ public final class Denizens
 
 	/** By the denizen's id. */
 	private static final Map<UUID, Latch> LATCHES = new HashMap<>();
+
+	/** A denizen going back into the ground: running off, then digging in. */
+	private static final class Retreat
+	{
+		final Game game;
+		final Mob mob;
+		final long since;
+		final Location goal;
+		/** When it started digging in (-1: still running), where, and what it digs through. */
+		long digSince = -1;
+		Location hole;
+		org.bukkit.block.data.BlockData dirt;
+
+		Retreat(Game game, Mob mob, long since, Location goal)
+		{
+			this.game = game;
+			this.mob = mob;
+			this.since = since;
+			this.goal = goal;
+		}
+	}
+
+	/** By the denizen's id. */
+	private static final Map<UUID, Retreat> RETREATS = new HashMap<>();
+	/** How long it runs before digging in (ticks; sooner when it gets where it was going), how far away it runs (blocks),
+	 * and how long digging in takes. */
+	private static final int RUN_TICKS = 30, RUN_DISTANCE = 8, DIG_TICKS = 24;
 	/** True while a scratch's damage is being dealt (EntityListener: scratchHearts hearts). */
 	public static boolean scratching;
 
@@ -159,6 +189,7 @@ public final class Denizens
 		}, plugin);
 		Bukkit.getScheduler().runTaskTimer(plugin, Denizens::tick, 40L, EVERY);
 		Bukkit.getScheduler().runTaskTimer(plugin, Denizens::follow, 1L, 1L);
+		Bukkit.getScheduler().runTaskTimer(plugin, Denizens::retreats, 1L, 1L);
 	}
 
 	/** SpecialZombies' zombie_act action 4: "this entity is a denizen" (the client can't count on reading its head marker). */
@@ -183,6 +214,12 @@ public final class Denizens
 	public static boolean isLatched(Entity e)
 	{
 		return e != null && LATCHES.containsKey(e.getUniqueId());
+	}
+
+	/** Is this denizen running off to dig back into the ground (Denizens moves it: the zombie brain leaves it be)? */
+	public static boolean isRetreating(Entity e)
+	{
+		return e != null && RETREATS.containsKey(e.getUniqueId());
 	}
 
 	/** The player this denizen is leaping onto or on, or null. */
@@ -293,16 +330,27 @@ public final class Denizens
 			for(Mob mob : new ArrayList<>(game.spawnManager.getEntities()))
 				if(is(mob) && mob.isValid())
 					mine.add(mob);
-			// Out of the thick fog too long: back into it (not one on a player: it rides them wherever they go)
+			// Its player out of the thick fog, or itself out of it too long: back into the ground (not one on a player: it
+			// rides them wherever they go)
 			long leave = (long) (setting("leaveSeconds", 6) * 20);
 			for(Mob d : mine)
 			{
 				alive.add(d.getUniqueId());
-				if(isLatched(d) || com.theprogrammingturkey.comz.game.features.ZombieBurn.isBurning(d) || thick(d.getLocation())
-						|| thick(d.getLocation().add(0, 1, 0)))
+				if(isRetreating(d) || isLatched(d) || com.theprogrammingturkey.comz.game.features.ZombieBurn.isBurning(d))
+				{
+					outside.remove(d.getUniqueId());
+					continue;
+				}
+				Player hunted = game.spawnManager.getNearestPlayer(d);
+				if(hunted == null || !(thick(hunted.getLocation()) || thick(hunted.getLocation().add(0, 1, 0))))
+				{
+					retreat(game, d, hunted);
+					continue;
+				}
+				if(thick(d.getLocation()) || thick(d.getLocation().add(0, 1, 0)))
 					outside.remove(d.getUniqueId());
 				else if(outside.merge(d.getUniqueId(), EVERY, Long::sum) >= leave)
-					dissolve(game, d);
+					retreat(game, d, hunted);
 			}
 			// None come out while one is on someone
 			if(!on || game.getWave() < setting("fromRound", 1) || now < nextSpawn.getOrDefault(game.getName(), 0L) || anyLatchIn(game))
@@ -435,15 +483,105 @@ public final class Denizens
 		return z;
 	}
 
-	/** Back into the fog: gone in a puff of it (no points, no body). */
+	/** Gone from the match (no points, no body). */
 	static void dissolve(Game game, Mob mob)
 	{
-		Location c = mob.getLocation().add(0, 0.4, 0);
-		mob.getWorld().spawnParticle(Particle.LARGE_SMOKE, c, 24, 0.4, 0.3, 0.4, 0.02);
 		outside.remove(mob.getUniqueId());
+		RETREATS.remove(mob.getUniqueId());
 		ZombieBrain.forget(mob);
 		SpecialZombies.forget(mob);
 		game.spawnManager.killMob(mob);
+	}
+
+	/**
+	 * It goes back into the ground: a screech, then it runs off away from `from` (the player it was after; null: any way),
+	 * towards thick fog if there is some that way, and digs in ({@link #retreats}).
+	 */
+	static void retreat(Game game, Mob mob, Player from)
+	{
+		if(isRetreating(mob) || isLatched(mob) || !mob.isValid())
+			return;
+		outside.remove(mob.getUniqueId());
+		Location at = mob.getLocation();
+		Vector away = from != null && from.getWorld() == at.getWorld() ? at.toVector().subtract(from.getLocation().toVector()).setY(0) : new Vector();
+		if(away.lengthSquared() < 1.0E-4)
+			away = new Vector(COMZombies.rand.nextDouble() - 0.5, 0, COMZombies.rand.nextDouble() - 0.5);
+		away.normalize();
+		// of a few ways roughly away from them, one into thick fog if there is one
+		Location goal = null;
+		for(int i = 0; i < 7 && goal == null; i++)
+		{
+			double turn = (i == 0 ? 0 : (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.45);
+			Vector dir = away.clone().rotateAroundY(turn);
+			Location spot = at.clone().add(dir.multiply(RUN_DISTANCE));
+			if(thick(spot) || thick(spot.clone().add(0, 1, 0)))
+				goal = spot;
+		}
+		if(goal == null)
+			goal = at.clone().add(away.clone().multiply(RUN_DISTANCE));
+		RETREATS.put(mob.getUniqueId(), new Retreat(game, mob, Bukkit.getCurrentTick(), goal));
+		// (not ZombieBrain.forget: a brain starting afresh stops the mob's pathfinding before it sees it is retreating)
+		mob.getPathfinder().moveTo(goal, 1.25);
+		mob.getWorld().playSound(at, "mz:denizen_screech", SoundCategory.HOSTILE, 1.2f, 0.75f + COMZombies.rand.nextFloat() * 0.1f);
+	}
+
+	/** Every tick: the denizens going back into the ground run off, then dig in, sinking out of sight with dirt flying. */
+	private static void retreats()
+	{
+		if(RETREATS.isEmpty())
+			return;
+		long now = Bukkit.getCurrentTick();
+		for(Retreat r : new ArrayList<>(RETREATS.values()))
+		{
+			Mob d = r.mob;
+			if(!d.isValid() || d.isDead() || r.game.getStatus() != Game.GameStatus.INGAME)
+			{
+				RETREATS.remove(d.getUniqueId());
+				continue;
+			}
+			if(r.digSince < 0)
+			{
+				long ran = now - r.since;
+				boolean there = d.getLocation().distanceSquared(r.goal) < 2.0;
+				if(ran < RUN_TICKS && !there && (ran < 6 || d.getPathfinder().hasPath()))
+				{
+					if(ran % 10 == 0)
+						d.getPathfinder().moveTo(r.goal, 1.25);
+					continue;
+				}
+				// digging in, where it stands (on the ground: it drops first if it's in the air)
+				if(!d.isOnGround() && ran < RUN_TICKS + 20)
+					continue;
+				d.getPathfinder().stopPathfinding();
+				d.setAI(false);
+				d.setGravity(false);
+				d.setVelocity(new Vector());
+				r.digSince = now;
+				r.hole = d.getLocation();
+				Block ground = r.hole.clone().subtract(0, 0.2, 0).getBlock();
+				r.dirt = ground.getType().isSolid() ? ground.getBlockData() : Material.DIRT.createBlockData();
+				d.getWorld().playSound(r.hole, r.dirt.getSoundGroup().getBreakSound(), SoundCategory.HOSTILE, 1.0f, 0.8f);
+				continue;
+			}
+			long t = now - r.digSince;
+			if(t >= DIG_TICKS)
+			{
+				d.getWorld().spawnParticle(Particle.BLOCK, r.hole.clone().add(0, 0.1, 0), 18, 0.3, 0.05, 0.3, 0.1, r.dirt);
+				dissolve(r.game, d);
+				continue;
+			}
+			// down into the ground, head first (it's a crawler: low already), quicker as it goes, wriggling a little
+			double k = (t + 1) / (double) DIG_TICKS;
+			Location at = r.hole.clone().subtract(0, 1.1 * k * k, 0);
+			at.setYaw(r.hole.getYaw() + (float) Math.sin(t * 1.3) * 12f);
+			at.setPitch(0);
+			d.teleport(at);
+			d.setFallDistance(0);
+			if(t % 2 == 0)
+				d.getWorld().spawnParticle(Particle.BLOCK, r.hole.clone().add(0, 0.1, 0), 10, 0.3, 0.05, 0.3, 0.15, r.dirt);
+			if(t % 5 == 0)
+				d.getWorld().playSound(r.hole, r.dirt.getSoundGroup().getHitSound(), SoundCategory.HOSTILE, 0.9f, 0.6f + COMZombies.rand.nextFloat() * 0.3f);
+		}
 	}
 
 	// ------------------------------------------------------------------------------------------------------- latching
@@ -490,9 +628,10 @@ public final class Denizens
 					|| !l.game.getPlayersInGame().contains(p) || l.game.downedPlayerManager.isDownedPlayer(p)
 					|| p.getGameMode() == GameMode.SPECTATOR)
 			{
-				// They went down (or left): it lets go and goes back into the fog
+				// They went down (or left): it lets go, drops off them and goes back into the ground
 				release(l, true);
-				dissolve(l.game, d);
+				place(d, landing(p));
+				retreat(l.game, d, p);
 				continue;
 			}
 			Location head = headOf(p);
@@ -634,6 +773,7 @@ public final class Denizens
 			place(mob, landing(l.player));
 		}
 		outside.remove(mob.getUniqueId());
+		RETREATS.remove(mob.getUniqueId());
 		ZombieBrain.forget(mob);
 		SpecialZombies.forget(mob);
 		return true;

@@ -114,6 +114,9 @@ config:
     zombieSafeFallDistance: 16
     # Zombies crouch to get through a broken window with something low in the way (a gap at least a block tall).
     zombiesDuck: true
+    # Zombies (and hellhounds, denizens) bump into each other. false: they pass through each other, so two can't block a
+    # doorway one block wide; players still bump into them either way.
+    zombiesCollide: false
     # Keep a match's zombies running wherever the players are. Without it, ones far from every player (past spigot.yml's
     # entity-activation-range) stall at windows, and past the simulation distance they stop.
     keepZombiesActive: true
@@ -160,8 +163,9 @@ config:
     # Small, fast crawling fog creatures. They only come out where an Ambience fog area (the Ambience plugin 1.8.0+) is at
     # least minFogDensity thick, at a player standing in it: one every spawnSeconds or so, between minDistance and
     # maxDistance blocks away, up to maxAlive at once (perExtraPlayer more for each player after the first). They are extra
-    # to the round (not counted, never hold it open, no power-ups, no points). Out of the thick fog for leaveSeconds, one
-    # goes back into it. speed: times an ordinary zombie's.
+    # to the round (not counted, never hold it open, no power-ups, no points). Once the player it is after is out of the
+    # thick fog (or it has been out of it itself for leaveSeconds), one runs off and digs back into the ground.
+    # speed: times an ordinary zombie's.
     # One that reaches a player leaps onto their head and scratches at their face every scratchSeconds, for scratchHearts
     # hearts (Juggernog or not). Only one can be on anyone at a time, and no more come out while one is. Shots pass it by: the
     # player knocks it off with knifeHits knife swings (any round).
