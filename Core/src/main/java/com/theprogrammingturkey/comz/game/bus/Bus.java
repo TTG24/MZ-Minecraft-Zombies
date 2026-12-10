@@ -368,6 +368,28 @@ public final class Bus
 	}
 
 	/**
+	 * Whether the bus stands in the way from `from` to `to`: the straight line between them (on the ground, up to the bus's
+	 * roof) crosses its body, a little grown.
+	 */
+	public boolean between(Location from, Location to)
+	{
+		if(from.getWorld() != world || to.getWorld() != world)
+			return false;
+		double[] here = now();
+		double[] a = local(from.getX(), from.getY(), from.getZ(), here), b = local(to.getX(), to.getY(), to.getZ(), here);
+		double len = Math.hypot(b[0] - a[0], b[2] - a[2]);
+		int steps = Math.max(1, (int) Math.ceil(len / 0.25));
+		for(int i = 0; i <= steps; i++)
+		{
+			double k = i / (double) steps;
+			double[] q = {a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k};
+			if(inFootprint(q, 0.4) && q[1] > -1.5 && q[1] < shape.roofTop)
+				return true;
+		}
+		return false;
+	}
+
+	/**
 	 * A way round the bus for a mob at `from` stuck getting to `to` (it is between them): the corner of the bus (a little
 	 * out from it, on the ground) that makes the shortest walk from one to the other.
 	 */

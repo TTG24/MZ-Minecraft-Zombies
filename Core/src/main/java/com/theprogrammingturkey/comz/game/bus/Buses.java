@@ -429,11 +429,23 @@ public final class Buses implements Listener
 		return false;
 	}
 
-	/** A way round the bus near `from` for a mob stuck getting to `to` (null: no bus near). */
+	/** Whether a bus near `from` stands in the way to `to`. */
+	public static boolean inWay(Location from, Location to)
+	{
+		for(Bus bus : RUNNING)
+			if(bus.near(from, 9) && bus.between(from, to))
+				return true;
+		return false;
+	}
+
+	/**
+	 * A way round the bus near `from` for a mob stuck getting to `to`: only when that bus is in the way (null: no bus near,
+	 * or none between them; a mob held up beside a bus for some other reason isn't sent round it).
+	 */
 	public static Location cornerToward(Location from, Location to)
 	{
 		for(Bus bus : RUNNING)
-			if(bus.near(from, 9))
+			if(bus.near(from, 9) && bus.between(from, to))
 				return bus.cornerToward(from, to);
 		return null;
 	}

@@ -281,7 +281,9 @@ public final class ZombieBrain
 			}
 		}
 		// Getting nowhere by a bus (it is between it and where it is going): round the bus by its nearest end first
-		if(s.round != null && (tick - s.roundSince > 100 || s.round.getWorld() != at.getWorld() || at.distanceSquared(s.round) < 1.0))
+		// (given up once it's at the corner, after 5 seconds, or once the bus isn't in the way any more: it may have driven off)
+		if(s.round != null && (tick - s.roundSince > 100 || s.round.getWorld() != at.getWorld() || at.distanceSquared(s.round) < 1.0
+				|| !com.theprogrammingturkey.comz.game.bus.Buses.inWay(at, goal)))
 			s.round = null;
 		if(s.round == null && s.progressFrom != null && tick - s.progressSince > 40 && at.distanceSquared(goal) > 4)
 		{

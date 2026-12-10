@@ -1,3 +1,10 @@
+# MinecraftZombies 1.14.10
+
+- **Zombies no longer circle the bus for nothing.** A zombie near the bus that made no headway for two seconds (held
+  up for any reason, even right next to its player) was sent off round the bus to its nearest corner, and from there to
+  the next. Now that detour is only taken when the bus really stands between the zombie and where it's going, and it
+  is dropped as soon as the bus isn't in the way any more.
+
 # MinecraftZombies 1.14.9
 
 Smarter zombies at the bus, denizens that slink back into the ground, and no more zombies jammed in doorways.
