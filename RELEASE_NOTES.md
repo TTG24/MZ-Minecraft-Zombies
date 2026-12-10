@@ -1,14 +1,15 @@
 # MinecraftZombies 1.14.10
 
+A Black Ops style player panel, zombies that come from near the players on Tranzit, smarter zombies at the bus,
+denizens that slink back into the ground, and zombies no longer jammed in doorways.
+
+Goes with MZ-Movement 1.8.21, MZMovementPlugin 0.4.6, BlockBlocker 1.2.0 and the server's zombie models of the same day.
+
+## New since 1.14.5
 - **Zombies no longer circle the bus for nothing.** A zombie near the bus that made no headway for two seconds (held
   up for any reason, even right next to its player) was sent off round the bus to its nearest corner, and from there to
   the next. Now that detour is only taken when the bus really stands between the zombie and where it's going, and it
   is dropped as soon as the bus isn't in the way any more.
-
-# MinecraftZombies 1.14.9
-
-Smarter zombies at the bus, denizens that slink back into the ground, and no more zombies jammed in doorways.
-
 - **Bus windows only for players in the bus.** Zombies go for (and hang on at) the bus's windows, or its open doors,
   only when the player they're after is inside the bus or up on its roof. A player standing beside it, on its step or
   its ladder, is hunted on foot like anywhere else, even past a window, and can be clawed there. Before, anyone
@@ -21,11 +22,6 @@ Smarter zombies at the bus, denizens that slink back into the ground, and no mor
   no longer jam a one-block doorway; players still bump into them and can't walk through. They share a team on the
   main scoreboard (`mz_zombies`) that only collides with other teams. `zombiesCollide: true` brings the old pushing
   back.
-
-# MinecraftZombies 1.14.8
-
-Zombies come from near the players on big maps (Tranzit).
-
 - **Spawns near the players.** A zombie spawns at one of the open spawns nearest a player as before, but only ones
   within `spawnMaxDistance` blocks (48; the nearest one if none is). The `farSpawnChance` spawns, which could be any
   spawn on the map, now come from within twice that. On tzit (235 spawns over about 400 by 580 blocks) almost a third
@@ -33,24 +29,12 @@ Zombies come from near the players on big maps (Tranzit).
 - **Stray zombies catch up.** A zombie further than `strayDistance` blocks (64) from every player for `straySeconds`
   (8), for example one left behind when the players ride the bus away, rises again at a spawn near the nearest player.
   Only when that spawn is nearer the player than the zombie; not denizens. `strayDistance: 0` turns it off.
-
-# MinecraftZombies 1.14.7
-
-The player panel for players without the mod.
-
 - **Player panel without the mod.** Players without MZ-Movement get the bottom-right panel too, drawn by the
   server's resource pack (the new nomod-hud pack, sent only to players without the mod): their face from their skin,
   their points with a "+50" as they change, a segmented health bar that leaves the lost part pale for a moment and
   beats when low, and their teammates' faces, names and points above it (downed blinking red, dead grey). On a narrow
   screen it moves up above the hotbar. It is the title of an invisible boss bar that the pack's text shader moves to
   the corner; other boss bars (power-ups) show below it as before. The mod's own 3D panel is unchanged.
-
-# MinecraftZombies 1.14.6
-
-Zombies see BlockBlocker's barriers again, and players get a Black Ops style panel with their health and points.
-
-Goes with BlockBlocker 1.2.0 and MZ-Movement 1.8.19.
-
 - **Zombies go round BlockBlocker's barriers.** The two plugins load each other, so MinecraftZombies often started
   first, looked for BlockBlocker once before it was enabled and never looked again: its route planner saw none of the
   barriers. Zombies walked their routes onto railings and into the barriers' walls, jumped up on top of iron-bar
