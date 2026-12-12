@@ -225,7 +225,8 @@ config:
     # How close (in blocks) a player must be for a zombie at a barrier to hit them through it. 0 = never.
     barrierAttackRange: 2.2
     # Barrier sounds. zombieDamage and playerRepair are on/off switches (any entry = on, empty list = muted): the clips
-    # themselves come from the server resource pack (mz:zombie_damage, mz:repair), so players without it hear nothing.
+    # themselves come from the server resource pack (mz:zombie_damage; a plank back on: mz:barrier_plank), so players
+    # without it hear nothing.
     # zombieBreak is a vanilla sound name. Invalid names log a warning and use the defaults.
     barrierSounds:
       zombieDamage: [ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, ENTITY_ZOMBIE_ATTACK_IRON_DOOR]
@@ -254,6 +255,8 @@ config:
     # pack). 0 = off; below 1 it also carries less far (Minecraft hears a sound out to 16 x its volume blocks).
     # activeVolume: each power-up's own sound while it is in effect, for everyone in the match (Max Ammo and Carpenter
     # once; Insta-kill, Double points and Fire sale for their timer; the Nuke until its last zombie drops). 0 = off.
+    # pickupSprite: where a power-up is picked up, its sprite (font mz:pickup in the server pack) pops up, rises and fades
+    # out, for the players with the pack. false = off.
     powerUps:
       randomDropPercent: 3
       firstScoreDrop: 2000
@@ -261,6 +264,7 @@ config:
       maxPerRound: 0
       humVolume: 1.0
       activeVolume: 0.8
+      pickupSprite: true
     # Seconds a dropped power-up stays on the ground.
     perkLife: 15
     # true = every mystery box location is active at once. false = one box at a time, moving around.

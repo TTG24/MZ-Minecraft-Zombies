@@ -21,6 +21,12 @@ public abstract class BaseGun extends Weapon
 	/** "semi" (a shot a click), "auto" (fires while the trigger is held: the client mod), or "burst" (`burst` shots a click). */
 	public String fireMode = "semi";
 	public int burst = 3;
+	/**
+	 * Pellets a shot fires, each going its own way round the aim (spread like a shotgun's) and doing damage / pellets.
+	 * guns.json "pellets"; shotguns default to 7, everything else to 1 (the Executioner, a revolver firing shotgun shells,
+	 * sets it).
+	 */
+	public int pellets = 1;
 	/** Chain lightning (the Wunderwaffe, ChainLightning): how many zombies a shot kills in all, jumping up to chainRange blocks. */
 	public int chain = 0;
 	public double chainRange = 7;
@@ -65,6 +71,7 @@ public abstract class BaseGun extends Weapon
 		this.sound = gunSound != null ? gunSound : ApiCompat.getSound(defaultSound);
 		this.fireMode = CustomConfig.getString(json, "fire_mode", "semi").toLowerCase(java.util.Locale.ROOT);
 		this.burst = Math.max(2, CustomConfig.getInt(json, "burst", 3));
+		this.pellets = Math.max(1, Math.min(20, CustomConfig.getInt(json, "pellets", getWeaponType() == WeaponType.SHOTGUNS ? 7 : 1)));
 		this.chain = Math.max(0, CustomConfig.getInt(json, "chain", 0));
 		this.chainRange = CustomConfig.getDouble(json, "chain_range", 7);
 		this.splashRadius = Math.max(0, CustomConfig.getDouble(json, "splash_radius", 0));

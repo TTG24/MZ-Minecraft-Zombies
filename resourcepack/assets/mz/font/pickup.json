@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mz:font/pickup.png",
+      "height": 32,
+      "ascent": 19,
+      "chars": [
+        "\ue100\ue101\ue102\ue103\ue104\ue105",
+        "\ue110\ue111\ue112\ue113\ue114\ue115",
+        "\ue120\ue121\ue122\ue123\ue124\ue125",
+        "\ue130\ue131\ue132\ue133\ue134\ue135",
+        "\ue140\ue141\ue142\ue143\ue144\ue145",
+        "\ue150\ue151\ue152\ue153\ue154\ue155"
+      ]
+    }
+  ]
+}

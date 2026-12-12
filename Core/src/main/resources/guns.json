@@ -42,6 +42,7 @@
         "max_distance": 15.0,
         "particle_color": "808080",
         "multi_hit": true,
+        "pellets": 7,
         "pack_a_punch_gun": {
           "name": "Voice of Justice",
           "material": "STONE_HOE",
@@ -53,6 +54,7 @@
           "max_distance": 15.0,
           "particle_color": "AA00AA",
           "multi_hit": true,
+          "pellets": 7,
           "item_model": "mzguns:executioner_pap",
           "fire_mode": "semi"
         },

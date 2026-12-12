@@ -549,6 +549,8 @@ public class PowerUpManager
 			Player taker = takerOf(d);
 			if(taker != null)
 			{
+				// its sprite left where it was, popping up and fading away
+				com.theprogrammingturkey.comz.game.features.PowerUpPickupFx.play(d.where(), d.type, game.getPlayersAndSpectators());
 				d.remove();
 				it.remove();
 				collect(taker, d.type);

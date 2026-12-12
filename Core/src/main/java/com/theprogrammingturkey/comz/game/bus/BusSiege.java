@@ -49,7 +49,7 @@ import java.util.UUID;
  */
 final class BusSiege
 {
-	private static final int FALL_TICKS = 10, REPAIR_TICKS = 12, ATTACK_TICKS = 20, SPRINT_GRACE = 200;
+	private static final int FALL_TICKS = 10, ATTACK_TICKS = 20, SPRINT_GRACE = 200;
 
 	private final Bus bus;
 	private final BusShape shape;
@@ -78,7 +78,20 @@ final class BusSiege
 	private final Map<UUID, String> told = new HashMap<>();
 	/** Zombies that broke in: where they are in the bus (x, z). */
 	private final Map<UUID, double[]> inside = new HashMap<>();
-	private final Map<UUID, Integer> lastAttack = new HashMap<>(), lastRepair = new HashMap<>();
+	private final Map<UUID, Integer> lastAttack = new HashMap<>();
+	/**
+	 * Boarding up a window works as repairing a barrier does (DoorProximityManager): F starts it, a board goes back on a
+	 * second later and then one a second, until the window is whole, the player moves off, or presses F again (with hold
+	 * to repair: lets go of F). At most one board a second at each window, however many are at it. Before, each press put
+	 * a board back, so pressing F fast boarded a window up at once.
+	 */
+	private record Repair(int window, long nextNanos, boolean hold, long lastHeldNanos)
+	{
+	}
+	private final Map<UUID, Repair> repairs = new HashMap<>();
+	/** When a board last went back on at each window (System.nanoTime; 0: not yet). */
+	private final long[] lastBoard;
+	private static final long BOARD_NANOS = 1_000_000_000L, HOLD_RELEASE_NANOS = 700_000_000L;
 	/** Zombies the fog set sprinting: their speed before, and whether they were marked a sprinter by it (1) or already (0). */
 	private final Map<UUID, double[]> sprinting = new HashMap<>();
 	private int sprintUntil = -1;
@@ -94,6 +107,7 @@ final class BusSiege
 		nextTear = new int[n];
 		plankAt = new int[n];
 		java.util.Arrays.fill(plankAt, -1);
+		lastBoard = new long[n];
 		for(int i = 0; i < n; i++)
 		{
 			boards[i] = shape.windows.get(i).boards().size();
@@ -177,6 +191,7 @@ final class BusSiege
 				if(f[k] > 0)
 					f[k]--;
 		keepOut();
+		repairs();
 		if(!inMatch())
 			return;
 		List<Player> aboard = new ArrayList<>();
@@ -975,8 +990,26 @@ final class BusSiege
 
 	// ------------------------------------------------------------------------------------------------------- repair
 
-	/** F by a window with boards off, inside: one back on (a barrier repair's points), now and then. Null: none near. */
+	/**
+	 * F by a window with boards off, inside: start boarding it up (see {@link Repair}); while at it, F stops (or, holding
+	 * F to repair, keeps it going). Null: no window to board up near.
+	 */
 	Bus.Prompt repairPrompt(Player p)
+	{
+		var prompts = com.theprogrammingturkey.comz.game.managers.DoorProximityManager.INSTANCE;
+		Repair r = repairs.get(p.getUniqueId());
+		if(r != null && canKeepRepairing(p, r.window()))
+			return new Bus.Prompt(prompts.repairTooltip(false, true, r.hold()), 0, () -> press(p, r.window()));
+		int window = windowBy(p);
+		if(window < 0)
+			return null;
+		boolean hold = com.theprogrammingturkey.comz.util.Accessibility.get(p.getUniqueId()).holdRepair();
+		String text = hold ? prompts.repairTooltip(false, false, true) : Bus.message("repair", "&aPress {key} to board up the window");
+		return new Bus.Prompt(text, 0, () -> press(p, window));
+	}
+
+	/** The nearest window with boards off that the player is inside the bus by, or -1. */
+	private int windowBy(Player p)
 	{
 		Location l = p.getLocation();
 		int best = -1;
@@ -985,35 +1018,99 @@ final class BusSiege
 		{
 			if(boards[i] >= shape.windows.get(i).boards().size())
 				continue;
-			BusShape.Window w = shape.windows.get(i);
-			Vector at = bus.world(new Vector3f(w.side() * 1.0f, shape.floor, (float) ((w.z0() + w.z1()) / 2)));
-			double d = (at.getX() - l.getX()) * (at.getX() - l.getX()) + (at.getZ() - l.getZ()) * (at.getZ() - l.getZ());
-			if(d < bestD && Math.abs(l.getY() - at.getY()) < 1.5)
+			double d = gapSquared(l, i);
+			if(d < bestD)
 			{
 				bestD = d;
 				best = i;
 			}
 		}
-		if(best < 0)
-			return null;
-		final int window = best;
-		return new Bus.Prompt(Bus.message("repair", "&aPress {key} to board up the window"), 0, () -> repair(window, p));
+		return best;
 	}
 
-	private void repair(int i, Player p)
+	/** Squared distance (across the floor) from the spot to where one stands to board up the window; infinite when on another level. */
+	private double gapSquared(Location l, int i)
 	{
-		int tick = Bukkit.getCurrentTick();
-		Integer last = lastRepair.get(p.getUniqueId());
-		if(last != null && tick - last < REPAIR_TICKS)
+		BusShape.Window w = shape.windows.get(i);
+		Vector at = bus.world(new Vector3f(w.side() * 1.0f, shape.floor, (float) ((w.z0() + w.z1()) / 2)));
+		if(Math.abs(l.getY() - at.getY()) >= 1.5)
+			return Double.POSITIVE_INFINITY;
+		return (at.getX() - l.getX()) * (at.getX() - l.getX()) + (at.getZ() - l.getZ()) * (at.getZ() - l.getZ());
+	}
+
+	private boolean canKeepRepairing(Player p, int window)
+	{
+		return p.isOnline() && p.isValid() && !p.isDead() && p.getWorld().equals(bus.world)
+				&& !bus.game.downedPlayerManager.isDownedPlayer(p)
+				&& boards[window] < shape.windows.get(window).boards().size() && gapSquared(p.getLocation(), window) < 1.9 * 1.9;
+	}
+
+	/** F at a window: start boarding it up, or, already at it, stop (holding F to repair: still holding). */
+	private void press(Player p, int window)
+	{
+		long now = System.nanoTime();
+		Repair r = repairs.get(p.getUniqueId());
+		if(r != null)
+		{
+			if(r.hold())
+				repairs.put(p.getUniqueId(), new Repair(r.window(), r.nextNanos(), true, now));
+			else
+				repairs.remove(p.getUniqueId());
 			return;
-		if(boards[i] >= shape.windows.get(i).boards().size())
+		}
+		if(!canKeepRepairing(p, window))
 			return;
-		lastRepair.put(p.getUniqueId(), tick);
+		boolean hold = com.theprogrammingturkey.comz.util.Accessibility.get(p.getUniqueId()).holdRepair();
+		repairs.put(p.getUniqueId(), new Repair(window, now + BOARD_NANOS, hold, now));
+	}
+
+	/** Every tick: those boarding up put a board back when it's due, and stop when they can't go on. */
+	private void repairs()
+	{
+		if(repairs.isEmpty())
+			return;
+		long now = System.nanoTime();
+		for(Iterator<Map.Entry<UUID, Repair>> it = repairs.entrySet().iterator(); it.hasNext(); )
+		{
+			Map.Entry<UUID, Repair> e = it.next();
+			Repair r = e.getValue();
+			Player p = Bukkit.getPlayer(e.getKey());
+			if(p == null || !canKeepRepairing(p, r.window()) || (r.hold() && now - r.lastHeldNanos() > HOLD_RELEASE_NANOS))
+			{
+				it.remove();
+				continue;
+			}
+			if(now - r.nextNanos() >= 0)
+			{
+				if(board(r.window(), p))
+					it.remove();
+				else
+					e.setValue(new Repair(r.window(), now + BOARD_NANOS, r.hold(), r.lastHeldNanos()));
+			}
+		}
+	}
+
+	/**
+	 * One board back on at the window, if none went on there in the last second (as Barrier.repair): its sound, and a
+	 * barrier repair's points in a match. True once the window is whole.
+	 */
+	private boolean board(int i, Player p)
+	{
+		int size = shape.windows.get(i).boards().size();
+		if(boards[i] >= size)
+			return true;
+		long now = System.nanoTime();
+		if(lastBoard[i] != 0 && now - lastBoard[i] < BOARD_NANOS)
+			return false;
+		lastBoard[i] = now;
 		falling[i][boards[i]] = 0;
 		boards[i]++;
 		BusShape.Window w = shape.windows.get(i);
 		Vector at = bus.world(new Vector3f(w.side() * (Math.abs(w.latch().x) - 0.45f), 2.3f, (float) ((w.z0() + w.z1()) / 2)));
-		bus.world.playSound(new Location(bus.world, at.getX(), at.getY(), at.getZ()), "mz:repair", SoundCategory.PLAYERS, 1f, 1f);
+		Location spot = new Location(bus.world, at.getX(), at.getY(), at.getZ());
+		// the plank's own sound; the slams (mz:repair) stay, as nothing else plays at the bus's windows (no repair loop)
+		bus.world.playSound(spot, Barrier.PLANK_SOUND, SoundCategory.BLOCKS, 1f, 1f);
+		bus.world.playSound(spot, "mz:repair", SoundCategory.PLAYERS, 1f, 1f);
 		if(inMatch())
 		{
 			int pay = Barrier.configReward() * (bus.game.isDoublePoints() ? 2 : 1);
@@ -1023,6 +1120,7 @@ final class BusSiege
 				PointManager.INSTANCE.notifyPlayer(p);
 			}
 		}
+		return boards[i] >= size;
 	}
 
 	// ---------------------------------------------------------------------------------------------------------- fog

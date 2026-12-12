@@ -139,22 +139,65 @@ public class Door
 		spawnsInRoomDoorLeadsTo = points;
 	}
 
+	/**
+	 * The debris clearing away (mz:door_open: one of four takes, picked at random), from the middle of each of the door's
+	 * doorways, in the world its blocks are in. One door can be several gaps far apart (on tzit, two doorways 8 to 15
+	 * blocks from each other): from the middle of them all, the sound came out of the wall between them, half as loud or
+	 * not heard at all at the one being bought.
+	 */
 	public void playerDoorOpenSound()
 	{
-		World world = game.getWorld();
-		if(!blocks.isEmpty())
+		if(blocks.isEmpty())
+			return;
+		World world = blocks.keySet().iterator().next().getWorld();
+		List<int[]> where = new ArrayList<>();
+		for(Block b : blocks.keySet())
+			where.add(new int[]{b.getX(), b.getY(), b.getZ()});
+		for(double[] c : doorwayCentres(where, 4))
+			world.playSound(new Location(world, c[0], c[1], c[2]), "mz:door_open", org.bukkit.SoundCategory.BLOCKS, 1f, 1f);
+	}
+
+	/**
+	 * The door's blocks in groups that hang together (each within 2 blocks of another of its group on every axis: a doorway,
+	 * a gap of air in it included), and the middle of each group (block centres), the biggest groups first, at most max.
+	 */
+	public static List<double[]> doorwayCentres(List<int[]> blocks, int max)
+	{
+		List<int[]> left = new ArrayList<>(blocks);
+		List<List<int[]>> groups = new ArrayList<>();
+		while(!left.isEmpty())
 		{
-			// the debris clearing away (mz:door_open: one of four takes, picked at random), from the middle of the door
-			double x = 0, y = 0, z = 0;
-			for(Block b : blocks.keySet())
+			List<int[]> group = new ArrayList<>();
+			group.add(left.remove(left.size() - 1));
+			for(int i = 0; i < group.size(); i++)
 			{
-				x += b.getX() + 0.5;
-				y += b.getY() + 0.5;
-				z += b.getZ() + 0.5;
+				int[] b = group.get(i);
+				for(java.util.Iterator<int[]> it = left.iterator(); it.hasNext(); )
+				{
+					int[] o = it.next();
+					if(Math.abs(o[0] - b[0]) <= 2 && Math.abs(o[1] - b[1]) <= 2 && Math.abs(o[2] - b[2]) <= 2)
+					{
+						group.add(o);
+						it.remove();
+					}
+				}
 			}
-			int n = blocks.size();
-			world.playSound(new org.bukkit.Location(world, x / n, y / n, z / n), "mz:door_open", org.bukkit.SoundCategory.BLOCKS, 1f, 1f);
+			groups.add(group);
 		}
+		groups.sort((a, b) -> Integer.compare(b.size(), a.size()));
+		List<double[]> out = new ArrayList<>();
+		for(List<int[]> group : groups.subList(0, Math.min(max, groups.size())))
+		{
+			double x = 0, y = 0, z = 0;
+			for(int[] b : group)
+			{
+				x += b[0] + 0.5;
+				y += b[1] + 0.5;
+				z += b[2] + 0.5;
+			}
+			out.add(new double[]{x / group.size(), y / group.size(), z / group.size()});
+		}
+		return out;
 	}
 
 	private void loadSigns(JsonArray signs)

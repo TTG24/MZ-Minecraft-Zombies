@@ -124,6 +124,16 @@ public final class HitResolver
 		shooter.sendPluginMessage(COMZombies.getPlugin(), QUERY, data.array());
 	}
 
+	/**
+	 * The server's own guess, at once, at what each ray hits (every zombie, as the player saw them {@link #lag} ticks ago):
+	 * what {@link #resolve} hands over straight away for a player without the mod. For a player with it, resolve waits for
+	 * their client's answer, a round trip; this is for what can't wait that long (the knife's sound).
+	 */
+	public static List<List<Hit>> predict(Player shooter, Game game, List<Ray> rays)
+	{
+		return test(shooter, game, rays, mob -> true);
+	}
+
 	/** A zombie both sides draw from a model, so one the client can answer for. */
 	private static boolean modelled(Mob mob)
 	{

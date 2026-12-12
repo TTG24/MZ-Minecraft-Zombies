@@ -63,7 +63,7 @@ public class DoorSign implements IGameSign
 			PointManager.INSTANCE.takePoints(player, door.getCost());
 			PointManager.INSTANCE.notifyPlayer(player);
 			CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Door opened!");
-			com.theprogrammingturkey.comz.util.MzSounds.purchase(player);
+			com.theprogrammingturkey.comz.util.MzSounds.purchase(player, com.theprogrammingturkey.comz.util.MzSounds.DOOR_PURCHASE_VOLUME);
 		}
 	}
 

@@ -244,11 +244,31 @@ public class Barrier
 			clearRepairSign();
 
 		restoreMissing();
-		// The repair sound is now the bundled resource-pack slams (mz:repair), which pick a
-		// random clip each play. The config value is only a mute switch (empty = no sound).
+		// A plank back on: its own sound (mz:barrier_plank) from the middle of the window; the repair loop (RepairLoop)
+		// plays meanwhile. Before 1.14.17 this was mz:repair, the slams, from a random block of the barrier. The config
+		// value is only a mute switch (empty = no sound).
 		if(ConfigManager.getMainConfig().barrierRepairSound != null)
-			playAtBarrier("mz:repair", 1f);
+			playPlank();
 		return stage <= -1;
+	}
+
+	/** The server pack's sound of one plank going back on a window (normal barriers and the bus's windows). */
+	public static final String PLANK_SOUND = "mz:barrier_plank";
+
+	private void playPlank()
+	{
+		if(blocks.isEmpty())
+			return;
+		double x = 0, y = 0, z = 0;
+		for(Block b : blocks.keySet())
+		{
+			x += b.getX() + 0.5;
+			y += b.getY() + 0.5;
+			z += b.getZ() + 0.5;
+		}
+		int n = blocks.size();
+		org.bukkit.World world = blocks.keySet().iterator().next().getWorld();
+		world.playSound(new Location(world, x / n, y / n, z / n), PLANK_SOUND, org.bukkit.SoundCategory.BLOCKS, 1f, 1f);
 	}
 
 	/**

@@ -40,6 +40,14 @@ import java.util.UUID;
  * Every left click swings the arm, whether it was aimed at a zombie, a block or the air, so the swing is what counts;
  * Minecraft's own attack on a mob is called off. A swing another plugin cancels (MZMovementPlugin's cooldown)
  * does nothing.
+ * <p>
+ * Its sound plays on the tick of the swing: the slash when the blade meets a zombie, the clash on a block, else the
+ * swing through the air. Which one is the server's own look at the zombies as the player saw them
+ * ({@link HitResolver#predict}): for a player with the client mod the cut itself waits for their client to say what it
+ * hit (a round trip, and more when the client is slow to answer), and the sound used to wait with it. Should the client's
+ * answer differ (rare), a cut the guess missed still gets its slash. The swing through the air was MZMovementPlugin's,
+ * played two ticks late (it waits to see whether the swing hit); with that plugin on, it is played here at once, and the
+ * mz_melee_hit mark (set on every swing that made a sound) tells it not to play its own.
  */
 public class KnifeListener implements Listener
 {
@@ -119,32 +127,78 @@ public class KnifeListener implements Listener
 		double reach = ConfigManager.getMainConfig().meleeRange + REACH_SLACK;
 		RayTrace.BlockHit wall = new RayTrace(from, dir).blockHit(player.getWorld(), reach, game, true);
 		HitResolver.Ray ray = new HitResolver.Ray(from, dir, wall == null ? reach : wall.distance());
-		HitResolver.resolve(player, game, List.of(ray), met ->
+		List<HitResolver.Ray> rays = List.of(ray);
+		// The sound now, on the swing's own tick (see the class comment): slash, clash or the swing through the air
+		boolean slashed = false;
+		for(HitResolver.Hit hit : HitResolver.predict(player, game, rays).get(0))
+			if(cuttable(hit.mob()))
+			{
+				slashed = true;
+				break;
+			}
+		if(slashed)
+			slash(player);
+		else if(wall != null)
+			clash(player, from, dir, wall);
+		else
+			swingThroughAir(player);
+		final boolean heardSlash = slashed;
+		HitResolver.resolve(player, game, rays, met ->
 		{
 			for(HitResolver.Hit hit : met.get(0))
 			{
 				Mob mob = hit.mob();
-				AttributeInstance maxHealth = mob.getAttribute(ApiCompat.MAX_HEALTH);
-				if(!mob.isValid() || mob.isDead() || maxHealth == null)
+				if(!cuttable(mob))
 					continue;
+				AttributeInstance maxHealth = mob.getAttribute(ApiCompat.MAX_HEALTH);
 				BloodMessages.nextHit(hit.point().clone(), dir.clone(), BloodMessages.SLASH);
 				game.damageMob(mob, player, (float) (maxHealth.getValue() / game.getWave()), false, true);
-				// The cut landed: play the slash, and tell other plugins so they do not also play the "swing" sound
-				player.getWorld().playSound(player.getLocation(), "mz:knife_slash", SoundCategory.PLAYERS, 1.0F, 1.0F);
-				player.setMetadata("mz_melee_hit", new org.bukkit.metadata.FixedMetadataValue(COMZombies.getPlugin(), Bukkit.getCurrentTick()));
+				if(!heardSlash)
+					slash(player); // the cut landed where the guess saw none: late, but it still gets its sound
 				return;
-			}
-			if(wall != null)
-			{
-				// The blade hits something solid: a scrape of steel over the material's own hit sound (and no air swing on top)
-				org.bukkit.Location spot = from.clone().add(dir.clone().multiply(wall.distance())).toLocation(player.getWorld());
-				player.getWorld().playSound(spot, "mz:knife_clash", SoundCategory.PLAYERS, 1.0F, 0.95F + (float) Math.random() * 0.1F);
-				player.getWorld().playSound(spot, wall.block().getBlockData().getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 1.0F, 0.8F);
-				player.setMetadata("mz_melee_hit", new org.bukkit.metadata.FixedMetadataValue(COMZombies.getPlugin(), Bukkit.getCurrentTick()));
 			}
 			if(wall != null)
 				ImpactMessages.send(wall.block(), from.clone().add(dir.clone().multiply(wall.distance())), wall.face(),
 						ImpactMessages.KNIFE, dir);
 		});
+	}
+
+	private static boolean cuttable(Mob mob)
+	{
+		return mob.isValid() && !mob.isDead() && mob.getAttribute(ApiCompat.MAX_HEALTH) != null;
+	}
+
+	/** The cut landing: the slash, and the mark that tells other plugins a sound was played for this swing. */
+	private static void slash(Player player)
+	{
+		player.getWorld().playSound(player.getLocation(), "mz:knife_slash", SoundCategory.PLAYERS, 1.0F, 1.0F);
+		markSounded(player);
+	}
+
+	/** The blade hitting something solid: a scrape of steel over the material's own hit sound. */
+	private static void clash(Player player, Vector from, Vector dir, RayTrace.BlockHit wall)
+	{
+		Location spot = from.clone().add(dir.clone().multiply(wall.distance())).toLocation(player.getWorld());
+		player.getWorld().playSound(spot, "mz:knife_clash", SoundCategory.PLAYERS, 1.0F, 0.95F + (float) Math.random() * 0.1F);
+		player.getWorld().playSound(spot, wall.block().getBlockData().getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 1.0F, 0.8F);
+		markSounded(player);
+	}
+
+	/**
+	 * The swing through the air: MZMovementPlugin's sound (mz:bowie_swing, as it plays it: on the player, at its default
+	 * sounds.swordVolume of 1), played here on the swing's tick instead of two ticks after. Without that plugin, none.
+	 */
+	private static void swingThroughAir(Player player)
+	{
+		if(!Bukkit.getPluginManager().isPluginEnabled("MZMovementPlugin"))
+			return;
+		player.getWorld().playSound(player, "mz:bowie_swing", SoundCategory.PLAYERS, 1.0F, 1.0F);
+		markSounded(player);
+	}
+
+	/** MZMovementPlugin plays its swing sound two ticks after a swing unless this mark is from that swing's tick or later. */
+	private static void markSounded(Player player)
+	{
+		player.setMetadata("mz_melee_hit", new org.bukkit.metadata.FixedMetadataValue(COMZombies.getPlugin(), Bukkit.getCurrentTick()));
 	}
 }

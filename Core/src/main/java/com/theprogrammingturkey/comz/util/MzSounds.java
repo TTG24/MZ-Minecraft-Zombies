@@ -13,8 +13,17 @@ public final class MzSounds
 	/** The cash register style sound for a purchase: only the buyer hears it. */
 	public static void purchase(Player player)
 	{
-		player.playSound(player.getLocation(), "mz:purchase", SoundCategory.PLAYERS, 1f, 1f);
+		purchase(player, 1f);
 	}
+
+	/** The purchase sound, quieter (a door: under the door's own sound, mz:door_open, which plays at the same moment). */
+	public static void purchase(Player player, float volume)
+	{
+		player.playSound(player.getLocation(), "mz:purchase", SoundCategory.PLAYERS, volume, 1f);
+	}
+
+	/** How loud the purchase sound is for a door: half, so the door clearing away (as loud, and as long) is heard over it. */
+	public static final float DOOR_PURCHASE_VOLUME = 0.5f;
 
 	/** Buying a gun (or its ammo) off the wall: a till's ka-ching, the gun taken down and racked, a low hum. Only the buyer. */
 	public static void wallBuy(Player player)

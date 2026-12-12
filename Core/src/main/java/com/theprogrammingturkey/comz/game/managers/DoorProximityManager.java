@@ -495,9 +495,15 @@ public class DoorProximityManager
 
 	private String barrierTooltip(Barrier barrier, boolean repairing, boolean hold)
 	{
+		return repairTooltip(barrier.getStage() <= -1, repairing, hold);
+	}
+
+	/** The barrier repair prompt (config.barrierProximity.tooltip.*): fully repaired, repairing or not, hold to repair or not. */
+	public String repairTooltip(boolean repaired, boolean repairing, boolean hold)
+	{
 		String path = "config.barrierProximity.tooltip.";
-		String state = barrier.getStage() <= -1 ? "repaired" : (repairing ? "repairing" : "repair") + (hold ? "-hold" : "");
-		String fallback = barrier.getStage() <= -1 ? "&aBarrier fully repaired" : hold ? (repairing
+		String state = repaired ? "repaired" : (repairing ? "repairing" : "repair") + (hold ? "-hold" : "");
+		String fallback = repaired ? "&aBarrier fully repaired" : hold ? (repairing
 				? "&aRepairing one stage per second &7- Keep holding {key}"
 				: "&aHold {key} to repair &7- 1 stage per second") : (repairing
 				? "&aRepairing one stage per second &7- Press {key} to stop"
@@ -544,7 +550,7 @@ public class DoorProximityManager
 		PointManager.INSTANCE.takePoints(player, door.getCost());
 		PointManager.INSTANCE.notifyPlayer(player);
 		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Door opened!");
-		com.theprogrammingturkey.comz.util.MzSounds.purchase(player);
+		com.theprogrammingturkey.comz.util.MzSounds.purchase(player, com.theprogrammingturkey.comz.util.MzSounds.DOOR_PURCHASE_VOLUME);
 
 		// Door is open now — clear the tooltip
 		nearDoors.remove(player);

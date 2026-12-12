@@ -252,8 +252,8 @@ public class WeaponListener implements Listener
 	/** How wide the hip-fire cone is for each kind of gun: the most a shot turns off the line (radians). */
 	private static double hipSpread(com.theprogrammingturkey.comz.game.weapons.BaseGun gun)
 	{
-		if(gun.splashRadius > 0 || gun.chain > 0)
-			return 0;
+		if(gun.splashRadius > 0 || gun.chain > 0 || gun.pellets > 1)
+			return 0; // (pellets spread anyway)
 		return switch(gun.getWeaponType())
 		{
 			case PISTOLS -> 0.05;
@@ -320,9 +320,8 @@ public class WeaponListener implements Listener
 					else if(gun.wasShot())
 					{
 						fired = true;
-						int shots = 1;
-						if(gun.getType().getWeaponType() == WeaponType.SHOTGUNS)
-							shots = 7;
+						// one shot, or a shotgun's pellets (BaseGun.pellets: shotguns, and the Executioner)
+						int shots = gun.getType().pellets;
 
 						// Each shot (or pellet): where it goes and the wall that would stop it; then what it meets on the way
 						com.theprogrammingturkey.comz.game.weapons.BaseGun type = gun.getType();
