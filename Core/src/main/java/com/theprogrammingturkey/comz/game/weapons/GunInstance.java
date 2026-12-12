@@ -133,10 +133,14 @@ public class GunInstance extends WeaponInstance
 
 			isReloading = true;
 			Game game = GameManager.INSTANCE.getGame(player);
+			// Speed Cola: reloads take half as long
+			long reloadTicks = ConfigManager.getMainConfig().reloadTime * 20L;
+			if(game.perkManager.hasPerk(player, PerkType.SPEED_COLA))
+				reloadTicks = Math.max(1, reloadTicks / 2);
 			com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.RELOAD,
-					ConfigManager.getMainConfig().reloadTime * 20L);
+					reloadTicks);
 			final var reloadingGun = gun;
-			COMZombies.scheduleTask(ConfigManager.getMainConfig().reloadTime * 20L, () ->
+			COMZombies.scheduleTask(reloadTicks, () ->
 			{
 				// The player left, or this gun was swapped or upgraded meanwhile: nothing to finish (it would overwrite the new gun)
 				if(GameManager.INSTANCE.getGame(player) != game || gun != reloadingGun)
@@ -266,7 +270,8 @@ public class GunInstance extends WeaponInstance
 		updateWeapon();
 
 		Game game = GameManager.INSTANCE.getGame(player);
-		long delay = game.perkManager.hasPerk(player, PerkType.SPEED_COLA) ? (long) (this.gun.fireDelay / 1.25) : this.gun.fireDelay;
+		// Double Tap: the gun fires faster (Speed Cola is the reload, above)
+		long delay = game.perkManager.hasPerk(player, PerkType.DOUBLE_TAP) ? (long) (this.gun.fireDelay / 1.25) : this.gun.fireDelay;
 		long anim = delay;
 		if(triggerSpeed())
 		{
