@@ -1,0 +1,128 @@
+{
+  "entity.zombie.death": {
+    "replace": true,
+    "sounds": [
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_0"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_1"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_2",
+        "weight": 2
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_2",
+        "weight": 1,
+        "pitch": 0.92
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_2",
+        "weight": 1,
+        "pitch": 1.08
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_3"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_4"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_death_ai_5"
+      }
+    ]
+  },
+  "entity.zombie.ambient": {
+    "replace": true,
+    "sounds": [
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_0"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_1",
+        "weight": 2
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_1",
+        "weight": 1,
+        "pitch": 0.92
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_1",
+        "weight": 1,
+        "pitch": 1.08
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_2"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_3"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_4"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_ambient_ai_5"
+      }
+    ]
+  },
+  "entity.zombie.hurt": {
+    "replace": true,
+    "sounds": [
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_0"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_1"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_2"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_3"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_4",
+        "weight": 2
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_4",
+        "weight": 1,
+        "pitch": 0.92
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_4",
+        "weight": 1,
+        "pitch": 1.08
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zombie_hurt_ai_5"
+      }
+    ]
+  }
+}
