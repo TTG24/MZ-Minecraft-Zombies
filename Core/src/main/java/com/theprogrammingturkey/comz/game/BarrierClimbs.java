@@ -63,6 +63,30 @@ public final class BarrierClimbs implements Listener
 	private static final Map<UUID, Climb> CLIMBS = new HashMap<>();
 	private static long tick;
 
+	/**
+	 * A zombie at its broken window that the checks below keep from starting over (when it first was, in ticks, and why):
+	 * walking to a spot never lands exactly on it, and one that stopped a little beside the opening, or a little high or
+	 * already in the fence, stood there for good, its brain sure it had arrived and this sure it hadn't. After NUDGE_AFTER
+	 * it is started over anyway, from where it is (the climb's first stretch brings it into place), and that is logged.
+	 */
+	private record Waiting(long since, String why)
+	{
+	}
+
+	private static final Map<UUID, Waiting> WAITING = new HashMap<>();
+	private static final int NUDGE_AFTER = 30;
+	/** How near the window a zombie counts as at it, for that (along the fence beyond the opening; up or down). */
+	private static final double AT_BESIDE = 0.8, AT_HEIGHT = 1.3;
+	/** How far beside the opening a zombie's middle may be and still start over normally: its body is still in front of it. */
+	private static final double BODY_HALF = 0.3;
+
+	/** Why this zombie, at its broken window, has not started over (for /zombies debug zombies), or null. */
+	public static String waitingWhy(Entity e)
+	{
+		Waiting w = WAITING.get(e.getUniqueId());
+		return w == null ? null : w.why();
+	}
+
 	private BarrierClimbs()
 	{
 	}
@@ -81,6 +105,7 @@ public final class BarrierClimbs implements Listener
 
 	public static void clearAll()
 	{
+		WAITING.clear();
 		for(UUID id : CLIMBS.keySet())
 			if(Bukkit.getEntity(id) instanceof Mob m && m.isValid())
 				m.setGravity(true);
@@ -102,6 +127,7 @@ public final class BarrierClimbs implements Listener
 				it.remove();
 				continue;
 			}
+			WAITING.remove(e.getKey());
 			if(move(mob, c))
 			{
 				it.remove();
@@ -113,6 +139,7 @@ public final class BarrierClimbs implements Listener
 				c.barrier().climbedIn(mob);
 			}
 		}
+		java.util.Set<UUID> seen = new java.util.HashSet<>();
 		for(Game game : GameManager.INSTANCE.getGames())
 		{
 			if(game.getStatus() != Game.GameStatus.INGAME)
@@ -123,9 +150,14 @@ public final class BarrierClimbs implements Listener
 					continue;
 				Barrier b = game.barrierManager.heldBy(mob);
 				if(b != null && b.getStage() >= 5 && BarrierFences.keepsFence(b))
+				{
+					seen.add(mob.getUniqueId());
 					tryStart(mob, b);
+				}
 			}
 		}
+		// gone, released, climbing, or its window repaired: no longer waiting
+		WAITING.keySet().retainAll(seen);
 	}
 
 	private static double keyed(double[][] path, int column, double s)
@@ -170,16 +202,45 @@ public final class BarrierClimbs implements Listener
 		double out = ((nx != 0 ? at.getX() : at.getZ()) - plane) * sign;
 		double lat = nx != 0 ? at.getZ() : at.getX();
 		double dy = at.getY() - y0;
-		if(Math.abs(dy) > 0.6 || lat < lo1 + 0.1 || lat > hi1 - 0.1 || out <= 0)
-			return;
+		double beside = Math.max(lo1 - lat, lat - hi1);          // how far its middle is past the opening's end (< 0: in front of it)
 		boolean running = mob.hasMetadata(ZombieSounds.SPRINTER) && !Crawlers.isCrawler(mob) && !Denizens.is(mob);
 		boolean vault = running && out >= VAULT_MIN && out <= VAULT_FROM;
+		// (Its middle may be a little beside the opening, as long as its body is in front of it: the climb slides it into
+		// its lane over the first stretch. Up to the edge only, it stopped just beside a window open on its side and waited
+		// there for good.)
+		String why = Math.abs(dy) > 0.6 ? "too high or low" : beside > BODY_HALF ? "beside the window" : out <= 0 ? "already in the fence"
+				: null;
 		if(!vault && out > CLIMB_FROM)
+		{
+			WAITING.remove(mob.getUniqueId());                   // still on its way, or waiting its turn behind another
 			return;
+		}
 		double lane = Math.max(lo1 + 0.35, Math.min(hi1 - 0.35, lat));
 		for(Climb c : CLIMBS.values())
 			if(c.barrier() == b && Math.abs(c.lane() - lane) < LANE)
+			{
+				WAITING.remove(mob.getUniqueId());               // waiting for the one going over beside it
 				return;
+			}
+		if(why != null)
+		{
+			// Kept from starting: at the window and still so after NUDGE_AFTER, it goes over anyway; not at it, it walks on
+			if(out < -0.6 || beside > AT_BESIDE || Math.abs(dy) > AT_HEIGHT)
+			{
+				WAITING.remove(mob.getUniqueId());
+				return;
+			}
+			Waiting w = WAITING.computeIfAbsent(mob.getUniqueId(), id -> new Waiting(tick, why));
+			if(tick - w.since() < NUDGE_AFTER)
+				return;
+			WAITING.remove(mob.getUniqueId());
+			COMZombies.log.info(String.format("[BarrierClimbs] %s at barrier %s did not start over (%s: %.2f out, %.2f beside, %.2f up) for %ds: started it",
+					mob.getType().name().toLowerCase(), b.getID(), why, out, beside, dy, NUDGE_AFTER / 20));
+			vault = false;
+			out = Math.max(0.2, Math.min(CLIMB_FROM, out));     // from just its side of the fence (one in it is put back out)
+			dy = Math.max(-0.6, Math.min(0.6, dy));
+		}
+		WAITING.remove(mob.getUniqueId());
 		// the floor inside, where it ends up (a step or a slab there)
 		World world = mob.getWorld();
 		double insideN = plane - sign;

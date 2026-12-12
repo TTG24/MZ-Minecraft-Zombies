@@ -259,7 +259,9 @@ public final class ZombieBrain
 			return;
 		}
 		Location at = mob.getLocation();
+		String notOver = held != null ? BarrierClimbs.waitingWhy(mob) : null;
 		s.job = held != null ? (held.getStage() >= 5 && held.getZombieSide() != null ? "climbing in at " : "window ") + held.getID()
+				+ (notOver != null ? " (not starting: " + notOver + ")" : "")
 				: lure != null ? "after the monkey bomb" : bus != null ? "after the bus" : player != null ? "hunting " + player.getName() : "idle";
 		// Who is at the goal, for "is it in reach from there": the player's real size (crouched, prone), or a zombie's at
 		// a window spot
