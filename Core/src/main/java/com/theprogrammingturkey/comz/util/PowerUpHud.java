@@ -40,6 +40,8 @@ public final class PowerUpHud
 	}
 
 	private static final Map<Game, Shown> SHOWN = new HashMap<>();
+	/** What runs in each game: id, the tick it ends, its length in ticks (for the no-mod HUD, HudPack). */
+	private static final Map<Game, List<long[]>> RUNNING = new HashMap<>();
 	private static boolean registered;
 
 	private PowerUpHud()
@@ -72,6 +74,12 @@ public final class PowerUpHud
 			registered = true;
 		}
 		Shown s = SHOWN.computeIfAbsent(game, g -> new Shown());
+		List<long[]> running = new java.util.ArrayList<>();
+		for(Map.Entry<PowerUp, Long> e : endsAt.entrySet())
+			if(id(e.getKey()) != 0)
+				running.add(new long[]{id(e.getKey()), e.getValue(), lengths.getOrDefault(e.getKey(), 600)});
+		running.sort((a, b) -> Long.compare(a[0], b[0]));
+		RUNNING.put(game, running);
 		List<Player> players = game.getPlayersAndSpectators();
 
 		// Boss bars for players without the mod
@@ -103,7 +111,7 @@ public final class PowerUpHud
 			}
 			Set<UUID> should = new HashSet<>();
 			for(Player pl : players)
-				if(!modded(pl))
+				if(!modded(pl) && !HudPack.covers(pl))
 				{
 					should.add(pl.getUniqueId());
 					if(viewers.add(pl.getUniqueId()))
@@ -143,6 +151,7 @@ public final class PowerUpHud
 	/** Takes everything off screen for this game (it ended, or nothing runs any more). */
 	public static void clear(Game game)
 	{
+		RUNNING.remove(game);
 		Shown s = SHOWN.remove(game);
 		if(s == null)
 			return;
@@ -154,6 +163,17 @@ public final class PowerUpHud
 			if(pl != null && modded(pl))
 				send(pl, Map.of(), Map.of(), 0);
 		}
+	}
+
+	/** The power-ups running in this game: {id, the tick it ends, its length}, by id; those that have ended are left out. */
+	public static List<long[]> running(Game game)
+	{
+		long now = org.bukkit.Bukkit.getCurrentTick();
+		List<long[]> out = new java.util.ArrayList<>();
+		for(long[] r : RUNNING.getOrDefault(game, List.of()))
+			if(r[1] > now)
+				out.add(r);
+		return out;
 	}
 
 	private static void hideAll(BossBar bar, Set<UUID> viewers)

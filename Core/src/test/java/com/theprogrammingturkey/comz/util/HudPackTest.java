@@ -2,6 +2,7 @@ package com.theprogrammingturkey.comz.util;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.junit.jupiter.api.Test;
 
@@ -10,16 +11,18 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The no-mod player panel's title: padded to exactly the panel's width (the shader places it by that), and every colour
- * carries the shader's mark. Writes a sample title to build/hud-sample.json for a look in a real client
- * (tools/hud_pack/preview.py puts it on a boss bar in the dev client's world).
+ * The no-mod HUD's title: padded to exactly the HUD's width (the shader places it by that), every glyph one the pack has,
+ * and every colour carrying the shader's mark. Writes sample titles to build/hud-samples/ for a look in a real client
+ * (tools/hud_pack/preview.py puts one on a boss bar in the dev client's world).
  */
 class HudPackTest
 {
@@ -41,61 +44,75 @@ class HudPackTest
 		}
 	}
 
-	@Test
-	void titleIsExactlyThePanelWide() throws Exception
+	/** A few moments of a game, as the HUD would show them. */
+	private static Map<String, HudPack.View> samples() throws Exception
 	{
 		int[] steve = skinFace("steve"), alex = skinFace("alex");
 		List<HudPack.Mate> mates = List.of(new HudPack.Mate("sooyummy", 2350, alex, 0), new HudPack.Mate("A_Very_Long_Name1", 120, steve, 1),
 				new HudPack.Mate("tzit", 0, alex, 2));
-		Component title = HudPack.layout(steve, 12340, 50, 15, 19, mates, 0);
-
-		// every glyph advance, added up the way the client does it, comes to W
-		assertEquals(HudPack.W, advance(title));
-		for(Component child : title.children())
-		{
-			var c = child.color();
-			assertTrue(c != null && (c.red() & 3) == 2 && (c.green() & 3) == 1 && (c.blue() & 3) == 2, "unmarked colour " + c);
-		}
-		File out = new File("build/hud-sample.json");
-		out.getParentFile().mkdirs();
-		Files.writeString(out.toPath(), GsonComponentSerializer.gson().serialize(title), StandardCharsets.UTF_8);
+		Map<String, HudPack.View> out = new LinkedHashMap<>();
+		// mid-game: a gun with a low clip, two perks (one new), a power-up, a link running, hurt a little, hit just now
+		out.put("game", new HudPack.View(steve, false, 12340, List.of(new int[]{50, 2}, new int[]{-950, 12}), 15, 19, false, 0.4f,
+				List.of(new int[]{1, 10}), mates,
+				new HudPack.Card("M1911", 1, true, 2, 8, 32, false, -1, true, 2),
+				new HudPack.Round(7, 6, 0.6f, false), 24, true, List.of(new int[]{0, 400}, new int[]{3, 2}), 3, 75,
+				List.of(new float[]{1, 21.5f, 0.7f}, new float[]{2, 3.2f, 0.1f}), new float[]{0.6f, 0.1f, 0f, 0.1f, 0}, 2, 0));
+		// low on health and downed-ish: the interference, the heartbeat, a Pack-a-Punched gun reloading, round past 10
+		out.put("low", new HudPack.View(steve, true, 410, List.of(), 4, 9, true, 0.85f, List.of(new int[]{0, 2}, new int[]{4, 60}), mates.subList(0, 1),
+				new HudPack.Card("Ray Gun", 1, true, 0, 20, 140, true, 0.45f, false, -1),
+				new HudPack.Round(23, 22, 1f, false), 3, false, List.of(new int[]{1, 900}), -1, -1,
+				List.of(), new float[]{1f, 0.9f, 0.3f, 0f, 3}, 0, 3));
+		// the game starting: round 1 big in the middle, a knife in hand, no teammates
+		out.put("start", new HudPack.View(alex, false, 500, List.of(), 24, 24, false, 0f, List.of(), List.of(),
+				new HudPack.Card("Bowie Knife", 1, false, 0, 0, 0, false, -1, false, -1),
+				new HudPack.Round(1, 0, 1f, true), 6, false, List.of(), -1, -1, List.of(), new float[]{0, 0, 0, 0, 0}, 0, 0));
+		return out;
 	}
 
-	/** The title's advance from the glyphs themselves, independent of the layout's own cursor (make_hud_pack.py sizes). */
+	@Test
+	void titlesAreExactlyTheHudWideAndMarked() throws Exception
+	{
+		File dir = new File("build/hud-samples");
+		dir.mkdirs();
+		for(Map.Entry<String, HudPack.View> e : samples().entrySet())
+		{
+			Component title = HudPack.layout(e.getValue(), 40);
+			// every glyph advance, added up the way the client does it, comes to W
+			assertEquals(HudPack.W, advance(title), e.getKey() + ": title width");
+			for(Component child : title.children())
+			{
+				TextColor c = child.color();
+				assertTrue(c != null && (c.red() & 3) == 2 && (c.green() & 3) == 1, e.getKey() + ": unmarked colour " + c);
+			}
+			Files.writeString(new File(dir, e.getKey() + ".json").toPath(), GsonComponentSerializer.gson().serialize(title),
+					StandardCharsets.UTF_8);
+		}
+	}
+
+	@Test
+	void marksCarryAnchorAndEffects()
+	{
+		TextColor c = HudPack.mark(0xFFFFFF, HudPack.C, true, 3, 2);
+		assertEquals(4, (c.blue() & 3) | (((c.red() >> 2) & 1) << 2), "anchor");
+		assertEquals(1, (c.red() >> 3) & 1, "pulse");
+		assertEquals(3, (c.green() >> 2) & 3, "shake");
+		assertEquals(2, (c.blue() >> 2) & 3, "interference");
+		TextColor s = HudPack.screenMark(9, 2, true);
+		assertEquals(7, (s.blue() & 3) | (((s.red() >> 2) & 1) << 2), "whole-screen anchor");
+		assertEquals(9, (s.red() >> 4) & 15, "alpha");
+		assertEquals(2, (s.green() >> 4) & 3, "beat");
+		assertEquals(1, (s.green() >> 6) & 1, "beat only");
+		assertEquals(2, s.red() & 3);
+		assertEquals(1, s.green() & 3);
+	}
+
+	/** The title's advance from the glyphs themselves (the pack's own table), independent of the layout's cursor. */
 	private static int advance(Component title)
 	{
 		int x = 0;
 		for(Component child : title.children())
 			for(int cp : ((TextComponent) child).content().codePoints().toArray())
-				x += advanceOf(cp);
+				x += HudPack.G.advance(cp);
 		return x;
-	}
-
-	private static final int[] ASCII = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 1, 3, 5, 5, 5, 5, 1, 3, 3, 3, 5, 1, 5, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 4, 5, 4, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5,
-			3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 5, 3, 5, 5, 2, 5, 5, 5, 5, 5, 4, 5, 5, 1, 5, 4, 2, 5, 5, 5, 5, 5,
-			5, 5, 3, 5, 5, 5, 5, 5, 5, 3, 1, 3, 6, 0};
-
-	private static int advanceOf(int cp)
-	{
-		if(cp >= 0xF000 && cp < 0xF008)
-			return -(1 << (cp - 0xF000));
-		if(cp >= 0xF010 && cp < 0xF018)
-			return 1 << (cp - 0xF010);
-		if(cp >= 0xE000 && cp < 0xE008)
-			return (int) (0.5 + 4 * 1f) + 1; // 4x4 at scale 1
-		if(cp >= 0xE010 && cp < 0xE028)
-			return 2;
-		if(cp == 0xE040)
-			return 151;
-		if(cp >= 0xE041 && cp < 0xE044)
-			return 115;
-		if(cp == 0xE050)
-			return 3;
-		if(cp >= 0xE100 && cp < 0xE300)
-			return (int) (0.5 + ASCII[cp & 0x7F] * 2f) + 1;
-		if(cp >= 0xE300 && cp < 0xE700)
-			return (int) (0.5 + ASCII[cp & 0x7F] * 1f) + 1;
-		throw new AssertionError("unknown glyph " + Integer.toHexString(cp));
 	}
 }

@@ -37,6 +37,9 @@ public class GunInstance extends WeaponInstance
 	 * reload has been ran
 	 */
 	private boolean isReloading;
+	/** The server tick the reload under way started at, and its length in ticks (for the no-mod HUD's reload bar). */
+	private long reloadStart;
+	private long reloadLength;
 	/**
 	 * The server tick from which it can fire again. (A tick count, not a task scheduled to free it: such a task ran
 	 * before or after the burst loop in its tick by chance, so a burst's shots came 2 or 3 ticks apart.)
@@ -109,6 +112,30 @@ public class GunInstance extends WeaponInstance
 		return isReloading;
 	}
 
+	/** How far the reload under way is, 0..1 (0 when not reloading). */
+	public float reloadProgress()
+	{
+		if(!isReloading || reloadLength <= 0)
+			return 0f;
+		return Math.max(0f, Math.min(1f, (org.bukkit.Bukkit.getCurrentTick() - reloadStart) / (float) reloadLength));
+	}
+
+	/** Rounds in the clip, its size, and the reserve: for the no-mod HUD's weapon card. */
+	public int getClip()
+	{
+		return clipAmmo;
+	}
+
+	public int getClipSize()
+	{
+		return gun.clipAmmo;
+	}
+
+	public int getReserve()
+	{
+		return totalAmmo;
+	}
+
 	/**
 	 * Used to reload this current weapon.
 	 */
@@ -139,6 +166,8 @@ public class GunInstance extends WeaponInstance
 				reloadTicks = Math.max(1, reloadTicks / 2);
 			com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.RELOAD,
 					reloadTicks);
+			reloadStart = org.bukkit.Bukkit.getCurrentTick();
+			reloadLength = reloadTicks;
 			final var reloadingGun = gun;
 			COMZombies.scheduleTask(reloadTicks, () ->
 			{

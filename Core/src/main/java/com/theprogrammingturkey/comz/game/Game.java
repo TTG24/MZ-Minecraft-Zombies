@@ -871,7 +871,9 @@ public class Game
 				if(com.theprogrammingturkey.comz.util.RoundMessages.send(pl, -(waveNumber - 1)))
 					continue;
 				pl.playSound(pl.getLocation(), Sound.BLOCK_PORTAL_AMBIENT, ConfigManager.getMainConfig().roundSoundVolume, 1);
-				com.theprogrammingturkey.comz.util.TitleHold.show(pl, Colors.legacy(Colors.RED + "Round " + waveNumber), Colors.legacy(Colors.GRAY + "starting in 10 seconds"), 10, 60, 10);
+				// (players who see the no-mod HUD: its round tally blinks out instead)
+				if(!com.theprogrammingturkey.comz.util.HudPack.covers(pl))
+					com.theprogrammingturkey.comz.util.TitleHold.show(pl, Colors.legacy(Colors.RED + "Round " + waveNumber), Colors.legacy(Colors.GRAY + "starting in 10 seconds"), 10, 60, 10);
 			}
 			delay = 200;
 		}
@@ -890,7 +892,7 @@ public class Game
 			for(Player pl : getPlayersAndSpectators())
 			{
 				boolean modded = com.theprogrammingturkey.comz.util.RoundMessages.send(pl, waveNumber);
-				if(!modded)
+				if(!modded && !com.theprogrammingturkey.comz.util.HudPack.covers(pl))
 					com.theprogrammingturkey.comz.util.TitleHold.show(pl, Colors.legacy(Colors.RED + "Round " + waveNumber), Component.empty(), 10, 60, 10);
 				switch(spawnType)
 				{
