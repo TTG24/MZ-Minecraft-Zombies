@@ -1,0 +1,12 @@
+[
+{"name":"dive","seconds":0.5,"takes":8,"prompt":"x","prompts":[
+"a very short fast whoosh of a person lunging forward through the air, quick clothing flap and gear rattle, under half a second",
+"a quick sharp body swoosh as a soldier leaps forward, brief jacket rustle, a short exhale",
+"a fast short air whoosh of someone diving, tactical vest straps flapping, very brief",
+"a tight quick swish of clothing and equipment as a person jumps forward, short and snappy"]},
+{"name":"dive_land","seconds":0.45,"takes":8,"prompt":"x","prompts":[
+"a short sharp body impact on a concrete floor, chest and elbows slapping the ground, a quick gear clatter, no rumble",
+"a person landing flat on the ground after a dive, a tight quick thud with fabric slap and pouches rattling, very short",
+"a soldier hitting the floor on their stomach, a crisp short impact, gravel crunch and clothing scrape, brief",
+"a quick dull body slam onto a hard floor with a short equipment rattle, no echo, very short"]}
+]

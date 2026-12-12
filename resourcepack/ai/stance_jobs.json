@@ -1,0 +1,17 @@
+[
+{"name":"crouch","seconds":0.55,"takes":8,"prompt":"x","prompts":[
+"a soldier quickly crouching down, a short crisp rustle of a canvas jacket and tactical vest, gear straps shifting, a light boot scuff on concrete",
+"a person dropping into a crouch, quick fabric swish of cargo pants and a soft creak of leather boots, small clink of gear",
+"fast clothing rustle as someone squats down, nylon webbing and pouches shifting, a light knee tap on the floor",
+"a short tactical crouch foley, jacket cloth movement, equipment rattle, a quiet boot shuffle"]},
+{"name":"go_prone","seconds":0.95,"takes":8,"prompt":"x","prompts":[
+"a soldier dropping flat onto the ground to go prone, a heavy fabric rustle, gear and pouches slapping against the floor, elbows hitting concrete, a short body slide",
+"a person throwing themselves down onto their stomach on a hard floor, jacket and vest rustling, a dull body thud with gear clatter",
+"someone diving down to lie prone on dirt and gravel, clothing swoosh, knees then chest hitting the ground, small equipment rattle",
+"a quick drop to the floor, tactical clothing and webbing rustle, palms and elbows slap the ground, a scrape of fabric on concrete"]},
+{"name":"stand_up","seconds":0.85,"takes":8,"prompt":"x","prompts":[
+"a soldier quickly standing up from the ground, fabric rustle of a jacket and pants, gear and straps shifting, a firm boot step on concrete",
+"a person getting up from a crouch, cloth swish, tactical vest and pouches rattling, boots scuffing then planting",
+"someone pushing up off the floor and rising to their feet, clothing rustle, a hand pushing off concrete, a boot scrape",
+"a short getting up foley, canvas jacket rustle, webbing and buckle clinks, two quick boot steps"]}
+]

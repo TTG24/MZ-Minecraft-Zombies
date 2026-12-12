@@ -1,0 +1,17 @@
+[
+{"name":"player_walk","seconds":0.4,"takes":10,"prompt":"x","prompts":[
+"a single footstep of a combat boot on concrete, a soft heel then sole, slight cloth rustle and a faint gear jingle, one step only",
+"one boot step on a gritty stone floor, a light crunch of grit under the sole, quiet tactical vest rustle, single step",
+"a single heavy leather boot footstep on a hard floor, a short scuff, a tiny clink of equipment, one step",
+"one soldier footstep walking on concrete, rubber sole tap, cargo pants swish, single footstep only"]},
+{"name":"player_sprint","seconds":0.35,"takes":10,"prompt":"x","prompts":[
+"a single fast running footstep of a combat boot slapping concrete, a quick gear rattle and pouches bouncing, one step only",
+"one hard sprinting boot step on a gritty floor, a sharp slap and grit crunch, jacket flap and equipment jingle, single step",
+"a single heavy running footstep on stone, a firm stomp with a short scuff, rifle sling and webbing rattle, one step",
+"one quick running boot step on concrete, sole slap, loose gear clinking, a short breath of cloth movement, single step"]},
+{"name":"player_crawl","seconds":0.7,"takes":10,"prompt":"x","prompts":[
+"a soldier crawling on their stomach on a concrete floor, one elbow pulling forward, fabric dragging and scraping, gear shifting",
+"a person crawling prone across gritty ground, a slow drag of a jacket on the floor, a knee scuff and small pouch rattle",
+"one crawling movement on dirt and gravel, elbows and knees shuffling, clothing scraping the ground, quiet equipment clink",
+"a body dragging itself forward on a hard floor, cloth sliding and scraping, a hand slap on concrete, tactical vest rustle"]}
+]
