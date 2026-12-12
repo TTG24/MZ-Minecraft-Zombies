@@ -158,7 +158,8 @@ def _():
             B(8.6, 9.3, 5.2, 7.6, 0.9, 'blued'),
             B(11.2, 11.8, 6.1, 7.6, 0.6, 'steel'),        # trigger
             B(14, 20, -1.5, 7.6, 2.5, 'wood', rot=tilt(17, 7.6)),        # grip
-            B(14.6, 19.4, -2.2, -1.5, 2.1, 'blued', rot=tilt(17, 7.6), mag=True)]  # magazine base
+            B(14.6, 19.4, -2.2, -1.5, 2.1, 'blued', rot=tilt(17, 7.6), mag=True),  # magazine base
+            B(14.8, 19.2, -1.5, 7.0, 1.9, 'blued', rot=tilt(17, 7.6), mag=True)]   # the magazine, inside the grip
 
 
 @gun('thompson', 'Thompson', 2.0, 'smg', grip=(26, 9))
@@ -271,7 +272,8 @@ def _():
             B(6, 24, 12.2, 15.2, 2.2, 'wood'),            # fore stock
             B(9, 21, 15.2, 16, 1.8, 'wood'),              # handguard
             B(21, 30, 14, 16.4, 2.0, 'steel'),            # receiver
-            B(23, 27, 16, 16.6, 1.2, 'brass'),            # clip of rounds
+            B(23, 27, 16, 16.6, 1.2, 'brass', mag=True),  # clip of rounds (the "magazine": in from the top)
+            B(23.3, 26.7, 14.4, 16, 1.0, 'brass', mag=True),  # its rounds, inside the receiver
             B(25, 29, 10.8, 12.2, 1.0, 'steel'),          # trigger guard
             B(29, 30, 16.4, 17.6, 1.4, 'steel'),          # rear sight
             B(24, 31, 11.4, 14, 2.3, 'wood'),
@@ -438,7 +440,8 @@ def _():
             B(7, 7.7, 5, 7.6, 1.0, 'blued'),
             B(10.6, 11.2, 5.8, 7.6, 0.6, 'steel'),
             B(14, 20, -3, 7.6, 2.5, 'polymer', rot=tilt(17, 7.6)),     # grip with the long magazine
-            B(14.6, 19.4, -3.7, -3, 2.1, 'blued', rot=tilt(17, 7.6)),
+            B(14.6, 19.4, -3.7, -3, 2.1, 'blued', rot=tilt(17, 7.6), mag=True),     # magazine base
+            B(14.8, 19.2, -3, 7.0, 1.9, 'blued', rot=tilt(17, 7.6), mag=True),      # the magazine, inside the grip
             B(1.5, 2.5, 12.4, 13.1, 0.5, 'blued'), B(20, 21.5, 12.4, 13.3, 1.4, 'blued')]
 
 
@@ -466,6 +469,8 @@ def _():
             B(7, 7.7, 5.2, 7.4, 0.9, 'polymer'),
             B(9.4, 10, 6, 7.4, 0.6, 'blued'),
             B(12, 19, -2, 7.4, 2.4, 'polymer', rot=tilt(15.5, 7.4)),
+            B(12.6, 18.4, -2.6, -2, 2.2, 'polymer', rot=tilt(15.5, 7.4), mag=True),  # magazine base
+            B(12.8, 18.2, -2, 6.8, 1.8, 'blued', rot=tilt(15.5, 7.4), mag=True),     # the magazine, inside the grip
             B(1, 2, 12, 12.6, 0.5, 'blued'), B(18.5, 19.8, 12, 12.8, 1.4, 'blued')]
 
 
@@ -479,6 +484,8 @@ def _():
             B(7, 7.7, 5.2, 7.4, 0.9, 'tan'),
             B(9.4, 10, 6, 7.4, 0.6, 'blued'),
             B(11.5, 18, -1.6, 7.4, 2.4, 'tan', rot=tilt(14.8, 7.4)),
+            B(12.1, 17.4, -2.2, -1.6, 2.2, 'blued', rot=tilt(14.8, 7.4), mag=True),  # magazine base
+            B(12.3, 17.2, -1.6, 6.8, 1.8, 'blued', rot=tilt(14.8, 7.4), mag=True),   # the magazine, inside the grip
             B(1, 2, 12.2, 12.8, 0.5, 'blued'), B(17, 18.3, 12.2, 13, 1.4, 'blued')]
 
 
@@ -548,7 +555,7 @@ def _():
              B(41, 42, 9.4, 15.4, 2.0, 'polymer')]
     body = ak_body(stock)
     body[6] = B(17, 21, 6.5, 12, 2.2, 'polymer', mag=True)          # straight box magazine for shells
-    body[7] = B(17, 21, 6.5, 7, 2.2, 'polymer')
+    body[7] = B(16.8, 21.2, 6.0, 6.6, 2.4, 'polymer', mag=True)     # its floorplate
     return body
 
 
@@ -589,7 +596,7 @@ def _():
             B(19, 28, 11.4, 16.2, 2.4, 'blued'),          # receiver
             B(19, 28, 16.2, 17.6, 1.0, 'blued'),          # carry handle
             B(20, 23, 5.6, 11.4, 1.6, 'steel', mag=True),           # 20-round magazine
-            B(22.5, 26, 10, 11.4, 1.0, 'blued'),
+            B(23, 26, 10, 11.4, 1.0, 'blued'),
             B(25, 28, 4, 11.4, 2.0, 'polymer', rot=tilt(26.5, 11.4)),
             B(28, 40, 9, 15.2, 2.2, 'polymer'),           # fixed stock
             B(39.4, 40.2, 9, 15.2, 2.3, 'grip_black')]
@@ -604,7 +611,7 @@ def _():
             B(20, 32, 12, 16, 2.4, 'blued'),              # receiver
             B(23, 27, 16, 17, 0.8, 'blued'),              # carry handle
             B(22, 26, 5.4, 12, 1.8, 'steel', mag=True),             # magazine
-            B(25, 29, 10.6, 12, 0.9, 'blued'),
+            B(26, 29, 10.6, 12, 0.9, 'blued'),
             B(28, 31, 4.6, 12, 2.0, 'polymer', rot=tilt(29.5, 12)),
             B(32, 44, 9, 15, 2.2, 'polymer'),
             B(43.4, 44.2, 9, 15, 2.3, 'grip_black')]
@@ -635,7 +642,7 @@ def _():
             B(20, 30, 13.8, 16.2, 2.0, 'steel'),
             B(29, 30, 16.2, 17.4, 1.4, 'steel'),
             B(22, 26, 8, 12.2, 1.8, 'steel', mag=True),             # box magazine
-            B(25, 29, 10.8, 12.2, 1.0, 'steel'),
+            B(26, 29, 10.8, 12.2, 1.0, 'steel'),
             B(24, 31, 11.4, 14, 2.3, 'wood'),
             B(30, 34, 10, 14.6, 2.3, 'wood'),
             B(34, 44, 8.4, 15, 2.3, 'wood'),
@@ -652,7 +659,7 @@ def _():
             B(10, 12, 16.5, 17.6, 0.8, 'polymer'), B(22, 24, 16.5, 17.6, 1.2, 'polymer'),  # sights
             B(17, 20, 7.4, 11.6, 1.6, 'polymer', mag=True),         # magazine
             B(16.4, 19.4, 3.4, 7.6, 1.6, 'polymer', rot=tilt(17.4, 7.4, 22.5), mag=True),
-            B(19, 23, 10.2, 11.6, 1.0, 'blued'),
+            B(20, 23, 10.2, 11.6, 1.0, 'blued'),
             B(21, 24, 4, 11.6, 2.0, 'polymer', rot=tilt(22.5, 11.6)),
             B(25, 31, 13.4, 14.6, 1.2, 'polymer'),        # buffer tube
             B(28, 34, 10, 15.2, 2.0, 'polymer'),          # collapsible stock
@@ -679,7 +686,7 @@ def _():
             B(17, 27, 11.6, 16, 2.4, 'tan'),              # receiver
             B(9, 27, 16, 16.6, 1.2, 'polymer'),
             B(18, 21, 6, 11.6, 1.8, 'polymer', mag=True),           # magazine
-            B(19.5, 23, 10.2, 11.6, 1.0, 'tan'),
+            B(21, 23, 10.2, 11.6, 1.0, 'tan'),
             B(21, 24, 4, 11.6, 2.0, 'polymer', rot=tilt(22.5, 11.6)),
             B(27, 36, 14.2, 15.4, 1.0, 'tan'),            # skeleton stock
             B(27, 36, 10.6, 11.6, 1.0, 'tan'),
@@ -881,6 +888,56 @@ def _():
     return out
 
 
+# -- the knife ---------------------------------------------------------------------------------------------------------
+# The player's knife (the plugin's knife item is an END_ROD: the mod's knife slash, hold and inspect are tuned to the end
+# rod's model). So the knife is built in the end rod's own space and keeps its display transforms: a 16-pixel rod
+# standing along +y, centred on x and z, held about its middle. A bowie: steel pommel, dark stacked-leather handle with
+# brass spacers, a brass guard, a polished clip-point blade with a duller bevel along its edge and a dark fuller. The blade's flat faces
+# north / south (thin in z), the edge to +x.
+KNIFE_DISPLAY = {
+    # (block/end_rod and its parent block/block, as in the game, so the knife sits in the hand as the rod did; but slid
+    # 4 model pixels along the blade, so the hand, at the rod's middle, holds the handle and the blade is out of the fist)
+    'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 1.5, 0], 'scale': [0.375, 0.375, 0.375]},
+    # (first person: a quarter turn more than the rod's, so the blade's flat, not its edge, is seen past the knuckles)
+    'firstperson_righthand': {'rotation': [0, 135, 0], 'translation': [0, 1.6, 0], 'scale': [0.4, 0.4, 0.4]},
+    'firstperson_lefthand': {'rotation': [0, 315, 0], 'translation': [0, 1.6, 0], 'scale': [0.4, 0.4, 0.4]},
+    'head': {'rotation': [-60, 0, 0], 'translation': [0, 5, -9], 'scale': [1, 1, 1]},
+    'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
+    'fixed': {'rotation': [0, 0, -45], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
+    'on_shelf': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
+    # the inventory: its side, the point up to the right, like a sword's icon
+    'gui': {'rotation': [0, 0, -45], 'translation': [0, -0.4, 0], 'scale': [1.0, 1.0, 1.0]},
+}
+
+
+def K(y0, y1, w, d, mat, x=0.0):
+    """A knife box: y0 to y1 along the blade, w across (x, centred on x), d thick (z, centred)."""
+    return B(8 - d / 2, 8 + d / 2, y0, y1, w, mat, x=x)
+
+
+def knife():
+    return [K(0.6, 1.6, 1.8, 1.5, 'steel'),                # pommel
+            K(1.6, 6.4, 1.5, 1.2, 'wood_dark'),            # handle (stacked leather)
+            K(2.6, 2.9, 1.65, 1.35, 'brass'),              # spacers
+            K(5.2, 5.5, 1.65, 1.35, 'brass'),
+            K(6.4, 7.0, 3.2, 1.5, 'brass'),                # guard
+            K(6.2, 6.4, 1.9, 1.4, 'steel'),                # ferrule
+            K(7.0, 12.6, 2.0, 0.4, 'chrome'),              # blade (polished)
+            K(12.6, 14.2, 1.5, 0.4, 'chrome', x=0.25),     # towards the point
+            K(14.2, 15.4, 0.9, 0.4, 'chrome', x=0.45),
+            K(15.4, 16.2, 0.4, 0.36, 'chrome', x=0.6),     # the point
+            K(7.2, 14.2, 0.25, 0.3, 'steel', x=1.125),     # the edge's bevel
+            K(14.2, 15.4, 0.25, 0.3, 'steel', x=1.025),
+            K(7.6, 11.8, 0.4, 0.48, 'blued', x=-0.3)]      # fuller (a dark groove, both faces)
+
+
+GUNS['knife'] = {'name': 'Knife', 'u': 1.0, 'kind': 'melee', 'grip': (8, 8), 'boxes': knife(), 'raw': True,
+                 'display': KNIFE_DISPLAY,
+                 # (no pictures of its own made yet: its materials' from guns that have them)
+                 'tiles': {'steel': 'm1911', 'chrome': 'python', 'wood_dark': 'double_barrel', 'brass': 'm1_garand',
+                           'blued': 'm1911'}}
+
+
 # ------------------------------------------------------------------------------------------------- model json, display
 
 # How a gun is held: its rotation, and where its grip goes (Minecraft's display terms; worked out with preview.py, which
@@ -984,6 +1041,11 @@ def _():
             B(6.8, 9.2, 7, 8.6, 2.4, 'steel'),                 # fuse
             B(9.2, 10.2, 2.5, 8.6, 1.2, 'steel'),              # spoon
             B(5.6, 6.8, 7.6, 9.2, 0.4, 'brass', x=1.0)]        # pin ring
+
+
+# Thrown, a grenade lies on the ground as an item: at the usual s * 0.7 (0.168) it was about 6 cm across, a dot of a few
+# pixels hardly seen a few blocks off. Drawn bigger there (only there: in the hand it's as before).
+GUNS['frag_grenade']['ground'] = 0.45
 
 
 @gun('monkey_bomb', 'Monkey Bomb', 1.0, 'prop', grip=(8, 8))
@@ -1231,7 +1293,7 @@ def model(gid, part=None):
         boxes, size = centred(g['boxes'])
     tex = NS + ':item/' + ('gun_' + gid if own else 'gun')
     if g.get('raw'):
-        boxes = [dict(b) for b in g['boxes']]
+        boxes = [dict(b, uvs=u[i]) if own else dict(b) for i, b in enumerate(g['boxes'])]
     if part == 'nomag':
         boxes = [b for b in boxes if not b['mag']]
     elif part == 'mag':
@@ -1255,6 +1317,9 @@ def model(gid, part=None):
                 'display': {'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [k, k, k]},
                             'gui': {'rotation': [20, 200, 0], 'translation': [0, 0, 0], 'scale': [g12, g12, g12]},
                             'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [round(k / 2, 3)] * 3}}}
+    if g.get('display'):
+        # its own display transforms (the knife: the end rod's)
+        return {'textures': {'gun': tex, 'particle': tex}, 'elements': [element(b) for b in boxes], 'display': g['display']}
     grip = grip_point(gid)
     fp_rot, tp_rot = g.get('fp_rot', FP_ROTATION), g.get('tp_rot', TP_ROTATION)
     fp = translation(fp_rot, s, grip, FP_GRIP)
@@ -1265,7 +1330,7 @@ def model(gid, part=None):
         'thirdperson_righthand': {'rotation': tp_rot, 'translation': tp, 'scale': [s, s, s]},
         'thirdperson_lefthand': {'rotation': tp_rot, 'translation': tp, 'scale': [s, s, s]},
         'gui': {'rotation': [15, 150, 0] if g['kind'] == 'prop' else [0, -90, 0], 'translation': [0, 0, 0], 'scale': [gui, gui, gui]},
-        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [round(s * 0.7, 4)] * 3},
+        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [g.get('ground', round(s * 0.7, 4))] * 3},
         'fixed': {'rotation': [0, -90, 0], 'translation': [0, 0, 0], 'scale': [gui, gui, gui]},
     }
     return {'textures': {'gun': tex, 'particle': tex},
@@ -1496,6 +1561,9 @@ def mag_table():
         if not mags:
             continue
         k = g['u'] / 100 * HELD_SIZE
+        if g['kind'] == 'pistol':
+            # (a pistol's magazine is mostly inside the grip: the hand takes it by its base, the lowest part)
+            mags = [min(mags, key=lambda b: b['from'][1] + b['to'][1])]
         zc = sum((b['from'][2] + b['to'][2]) / 2 for b in mags) / len(mags)
         yc = sum((b['from'][1] + b['to'][1]) / 2 for b in mags) / len(mags)
         gz, gy = g['grip']

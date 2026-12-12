@@ -88,6 +88,11 @@ def _tile(gid, mat):
     from PIL import Image
     base, amount, kind = guns.SWATCH[mat]
     path = os.path.join(TILES, '%s__%s.png' % (gid, mat))
+    if not os.path.exists(path):
+        # (a model with no pictures of its own yet, the knife, borrows a gun's: guns.py's 'tiles', material -> gun)
+        src = guns.GUNS[gid].get('tiles', {}).get(mat)
+        if src:
+            path = os.path.join(TILES, '%s__%s.png' % (src, mat))
     if mat in GLOW or not os.path.exists(path):
         # made up: the swatch's own noise, larger
         px = []
