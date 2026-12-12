@@ -2113,7 +2113,11 @@ public class Game
 		ItemStack knife = getUnbreakableItem(Material.END_ROD);
 		ItemMeta kMeta = knife.getItemMeta();
 		if(kMeta != null)
+		{
 			kMeta.displayName(Colors.legacy(Colors.RED + "Knife"));
+			// the guns pack's bowie knife model (still an end rod underneath: the mod knows its melee weapon by that)
+			kMeta.setItemModel(new org.bukkit.NamespacedKey("mzguns", "knife"));
+		}
 		knife.setItemMeta(kMeta);
 		ItemStack ib = new ItemStack(Material.GREEN_STAINED_GLASS_PANE, 1);
 		// Optional starting armor; on/off via config.gameSettings.startingArmor, materials via startingArmorMaterials.
