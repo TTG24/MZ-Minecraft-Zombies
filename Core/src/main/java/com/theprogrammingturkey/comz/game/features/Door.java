@@ -10,7 +10,6 @@ import java.util.logging.Level;
 import com.theprogrammingturkey.comz.util.Colors;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
@@ -145,8 +144,16 @@ public class Door
 		World world = game.getWorld();
 		if(!blocks.isEmpty())
 		{
-			Block b = blocks.keySet().iterator().next();
-			world.playSound(b.getLocation(), Sound.BLOCK_WOODEN_DOOR_OPEN, 1L, 1L);
+			// the debris clearing away (mz:door_open: one of four takes, picked at random), from the middle of the door
+			double x = 0, y = 0, z = 0;
+			for(Block b : blocks.keySet())
+			{
+				x += b.getX() + 0.5;
+				y += b.getY() + 0.5;
+				z += b.getZ() + 0.5;
+			}
+			int n = blocks.size();
+			world.playSound(new org.bukkit.Location(world, x / n, y / n, z / n), "mz:door_open", org.bukkit.SoundCategory.BLOCKS, 1f, 1f);
 		}
 	}
 

@@ -4,6 +4,7 @@ copy (resourcepack/assets/mz), both. A sound replaced is backed up first.
     python resourcepack/install_picked.py picked_sounds.json [--live <zombie-sounds pack dir>] [--backup <dir>]
 
 picked_sounds.json: {"<event>": {"take": "<wav>", "volume": 1.0, "pitches": [1.0], "max": seconds}, ...}
+("takes": [<wav>, ...] instead of "take": several takes, sounds/<event>_<n>.ogg, the game picks one at random each time)
 Each take: mono 48 kHz, leading and trailing silence cut (a short fade at both ends), at most `max` seconds, peak 0.85;
 written as sounds/<event>.ogg, and the event plays it at each of `pitches` (several: a little variety).
 Needs numpy and soundfile (the MOSS venv: G:\\mz-audio-ai\\moss-venv\\Scripts\\python.exe), and ffmpeg.
@@ -59,19 +60,22 @@ def main():
         sj = os.path.join(root, 'sounds.json')
         events = json.load(open(sj, encoding='utf-8'))
         for event, p in picks.items():
-            dest = os.path.join(root, 'sounds', event + '.ogg')
-            if os.path.exists(dest):
-                b = os.path.join(backup, os.path.basename(os.path.dirname(root)) + '_' + os.path.basename(root), event + '.ogg')
-                os.makedirs(os.path.dirname(b), exist_ok=True)
-                if not os.path.exists(b):
-                    shutil.copy2(dest, b)
-            write_ogg(prepare(p['take'], p.get('max')), dest)
+            takes = p['takes'] if 'takes' in p else [p['take']]
+            files = [event] if 'take' in p else ['%s_%d' % (event, n) for n in range(len(takes))]
             sounds = []
-            for pitch in p.get('pitches', [1.0]):
-                s = {'name': 'mz:' + event, 'volume': p.get('volume', 1.0)}
-                if pitch != 1.0:
-                    s['pitch'] = pitch
-                sounds.append(s)
+            for take, file in zip(takes, files):
+                dest = os.path.join(root, 'sounds', file + '.ogg')
+                if os.path.exists(dest):
+                    b = os.path.join(backup, os.path.basename(os.path.dirname(root)) + '_' + os.path.basename(root), file + '.ogg')
+                    os.makedirs(os.path.dirname(b), exist_ok=True)
+                    if not os.path.exists(b):
+                        shutil.copy2(dest, b)
+                write_ogg(prepare(take, p.get('max')), dest)
+                for pitch in p.get('pitches', [1.0]):
+                    s = {'name': 'mz:' + file, 'volume': p.get('volume', 1.0)}
+                    if pitch != 1.0:
+                        s['pitch'] = pitch
+                    sounds.append(s)
             events[event] = {'sounds': sounds}
         with open(sj, 'w', encoding='utf-8') as f:
             json.dump(events, f, indent=1)

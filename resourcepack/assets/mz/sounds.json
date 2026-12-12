@@ -2204,5 +2204,25 @@
     "pitch": 1.05
    }
   ]
+ },
+ "door_open": {
+  "sounds": [
+   {
+    "name": "mz:door_open_0",
+    "volume": 1.0
+   },
+   {
+    "name": "mz:door_open_1",
+    "volume": 1.0
+   },
+   {
+    "name": "mz:door_open_2",
+    "volume": 1.0
+   },
+   {
+    "name": "mz:door_open_3",
+    "volume": 1.0
+   }
+  ]
  }
 }
