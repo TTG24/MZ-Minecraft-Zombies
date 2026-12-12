@@ -142,5 +142,14 @@
     "type": "event"
    }
   ]
+ },
+ "entity.player.big_fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "mz:fall_big",
+    "type": "event"
+   }
+  ]
  }
 }

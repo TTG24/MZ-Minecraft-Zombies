@@ -105,5 +105,16 @@
    1.05
   ],
   "max": 1.1
+ },
+ "fall_big": {
+  "take": "G:/mz-audio-ai/takes-foley4-cut/fall-damage/fall_big_12.wav",
+  "volume": 1.0,
+  "pitches": [
+   0.95,
+   1.0,
+   1.05
+  ],
+  "max": 1.0,
+  "vanilla": "entity.player.big_fall"
  }
 }

@@ -2338,5 +2338,23 @@
     "pitch": 1.05
    }
   ]
+ },
+ "fall_big": {
+  "sounds": [
+   {
+    "name": "mz:fall_big",
+    "volume": 1.0,
+    "pitch": 0.95
+   },
+   {
+    "name": "mz:fall_big",
+    "volume": 1.0
+   },
+   {
+    "name": "mz:fall_big",
+    "volume": 1.0,
+    "pitch": 1.05
+   }
+  ]
  }
 }
