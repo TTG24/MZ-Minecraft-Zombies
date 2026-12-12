@@ -1,0 +1,222 @@
+[
+ {
+  "name": "zombie_attack",
+  "seconds": 1.6,
+  "takes": 6,
+  "prompts": [
+   "a rotting zombie lunging and snarling, wet throat rattle, cracked lips, a sharp ragged inhale then a guttural roar with saliva clicks",
+   "a decayed undead man barking a hoarse choking snarl through broken teeth, gurgling phlegm, short and violent",
+   "a feral zombie shrieking in a hungry rasp, vocal cords shredded, a wheezing hiss ending in a snapping bite"
+  ],
+  "prompt": "a rotting zombie lunging and snarling, wet throat rattle, cracked lips, a sharp ragged inhale then a guttural roar with saliva clicks"
+ },
+ {
+  "name": "zombie_death",
+  "seconds": 1.6,
+  "takes": 6,
+  "prompts": [
+   "a zombie collapsing, a bubbling gurgle from a ruined throat, a final rattling exhale and a soft wet thud on dirt",
+   "an undead creature dying, a drawn-out hollow moan that cracks and sinks to a death rattle, bones and cloth settling",
+   "a zombie being put down, a strangled gasp, a wet cough of blood and a limp heavy slump onto wooden boards"
+  ],
+  "prompt": "a zombie collapsing, a bubbling gurgle from a ruined throat, a final rattling exhale and a soft wet thud on dirt"
+ },
+ {
+  "name": "zombie_headshot",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a bullet hitting a zombie skull, a dense wet crack with a squelch of brain matter and a small bone splinter",
+   "a close-range headshot, a hard thump followed by a splatter and a short meaty crunch",
+   "a skull bursting, a low wet pop, droplets splattering on stone"
+  ],
+  "prompt": "a bullet hitting a zombie skull, a dense wet crack with a squelch of brain matter and a small bone splinter"
+ },
+ {
+  "name": "zombie_hit_player",
+  "seconds": 1.6,
+  "takes": 6,
+  "prompts": [
+   "a zombie's rotting hand clawing a person's arm, cloth tearing, a meaty slap and a wet scrape with a low grunt",
+   "a heavy undead swipe landing on a leather jacket, a dull thud, fingernails raking and a hungry growl",
+   "a zombie smashing a clumsy fist into a body, a thick thump with a breathy rasp"
+  ],
+  "prompt": "a zombie's rotting hand clawing a person's arm, cloth tearing, a meaty slap and a wet scrape with a low grunt"
+ },
+ {
+  "name": "zombie_step",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a single slow zombie footstep dragging a dead foot across dry dirt, grit and a soft heavy thud",
+   "one lumbering undead step on creaking old wooden planks, a damp drag at the end",
+   "a decaying boot stomping once on gravel with a squelch of wet cloth"
+  ],
+  "prompt": "a single slow zombie footstep dragging a dead foot across dry dirt, grit and a soft heavy thud"
+ },
+ {
+  "name": "zombie_burn",
+  "seconds": 2.2,
+  "takes": 6,
+  "prompts": [
+   "a zombie burning alive, roaring flames and spitting crackles, a cracked high wailing groan from a scorched throat",
+   "an undead creature on fire, fierce fire whoosh with popping embers and a gasping, ragged scream",
+   "a zombie shrieking and thrashing while burning, crackling flesh, gusting flames and a wheezing howl"
+  ],
+  "prompt": "a zombie burning alive, roaring flames and spitting crackles, a cracked high wailing groan from a scorched throat"
+ },
+ {
+  "name": "zombie_shock",
+  "seconds": 1.6,
+  "takes": 6,
+  "prompts": [
+   "a zombie being electrocuted, buzzing electric arcs with a convulsing stuttering groan and teeth chattering",
+   "a crackling high voltage zap hitting a shambling undead creature, jittering growl, sizzling flesh",
+   "an electric shock jolting a zombie, sharp snapping sparks and a juddering gurgling howl"
+  ],
+  "prompt": "a zombie being electrocuted, buzzing electric arcs with a convulsing stuttering groan and teeth chattering"
+ },
+ {
+  "name": "hurt",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a man grunting in sharp pain after being struck, a short breathy ugh through clenched teeth",
+   "a young woman gasping and yelping in pain when hit, a short sharp cry cut off by an exhale",
+   "a tough soldier hissing a pained groan through gritted teeth, a short wince"
+  ],
+  "prompt": "a man grunting in sharp pain after being struck, a short breathy ugh through clenched teeth"
+ },
+ {
+  "name": "knife_slash",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a combat knife slashing through the air, a quick sharp whoosh and a faint metallic ring",
+   "a blade swiped across cloth and flesh, a crisp slice, fabric tearing, quick",
+   "a steel knife cut, a rapid hiss of air and a thin metallic shing"
+  ],
+  "prompt": "a combat knife slashing through the air, a quick sharp whoosh and a faint metallic ring"
+ },
+ {
+  "name": "bowie_swing",
+  "seconds": 1.4,
+  "takes": 6,
+  "prompts": [
+   "a heavy bowie knife swung overhand through the air, a deep thick whoosh with a leather handle creak",
+   "a large hunting blade chopping down hard, a weighty whoosh ending in a low swish",
+   "a big knife sweeping sideways, a long airy whoosh and a faint metal hum"
+  ],
+  "prompt": "a heavy bowie knife swung overhand through the air, a deep thick whoosh with a leather handle creak"
+ },
+ {
+  "name": "dive",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a person diving forward through the air, a gust of wind, jacket cloth flapping and a short exhale",
+   "a fast leap and tuck, backpack straps rattling, a quick whoosh of air",
+   "a soldier throwing himself forward, a rush of air and cloth rustle with a grunt"
+  ],
+  "prompt": "a person diving forward through the air, a gust of wind, jacket cloth flapping and a short exhale"
+ },
+ {
+  "name": "dive_land",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a person landing on their chest on dirt and sliding, a dull thud, grit scraping and a grunt of breath knocked out",
+   "a body hitting a wooden floor and skidding, a heavy thump with cloth scuffing",
+   "a hard roll onto gravel, a thump, tumbling scrape and a short exhale"
+  ],
+  "prompt": "a person landing on their chest on dirt and sliding, a dull thud, grit scraping and a grunt of breath knocked out"
+ },
+ {
+  "name": "zap",
+  "seconds": 1.2,
+  "takes": 6,
+  "prompts": [
+   "a short sharp electric arc, a crackling snap with a rising buzz and a tiny pop",
+   "a taser style zap, a rapid zzzt crackle that ends in a sharp click",
+   "a bright electric discharge, a hissing spark burst and a brief hum"
+  ],
+  "prompt": "a short sharp electric arc, a crackling snap with a rising buzz and a tiny pop"
+ },
+ {
+  "name": "denizen_ambient",
+  "seconds": 2.0,
+  "takes": 6,
+  "prompts": [
+   "a dark creature of the void murmuring to itself, a low breathy whisper-growl with a hollow resonant rumble and faint clicks",
+   "an otherworldly stalker breathing slowly, a deep wet exhale and a subsonic hum, unsettling",
+   "a shadowy being muttering in a gravelly low voice, inhuman, with an echoing hollow tone"
+  ],
+  "prompt": "a dark creature of the void murmuring to itself, a low breathy whisper-growl with a hollow resonant rumble and faint clicks"
+ },
+ {
+  "name": "denizen_attack",
+  "seconds": 1.4,
+  "takes": 6,
+  "prompts": [
+   "a void creature lunging, a deep guttural snarl with a hollow echoing roar and a hissing exhale",
+   "a dark entity striking, a violent throaty bark layered with a rasping inhuman hiss",
+   "a monstrous shadow beast roaring in attack, a harsh low growl and a sharp swipe of air"
+  ],
+  "prompt": "a void creature lunging, a deep guttural snarl with a hollow echoing roar and a hissing exhale"
+ },
+ {
+  "name": "denizen_death",
+  "seconds": 1.8,
+  "takes": 6,
+  "prompts": [
+   "a dark void creature dying, a descending warbling wail breaking into a long dissolving hiss",
+   "a shadow being collapsing, a hollow moan sinking into a deep rumble and fading whispers",
+   "an otherworldly creature unravelling, a trembling cry and a crumbling rasp that evaporates"
+  ],
+  "prompt": "a dark void creature dying, a descending warbling wail breaking into a long dissolving hiss"
+ },
+ {
+  "name": "denizen_screech",
+  "seconds": 1.8,
+  "takes": 6,
+  "prompts": [
+   "an inhuman piercing screech from a void creature, a high splintering shriek with a harsh metallic rasp and echo",
+   "a shrill otherworldly scream that cracks and warbles, raw and distorted with a long reverb tail",
+   "a high-pitched creature shriek slicing upward with a gritty breath at the end"
+  ],
+  "prompt": "an inhuman piercing screech from a void creature, a high splintering shriek with a harsh metallic rasp and echo"
+ },
+ {
+  "name": "denizen_step",
+  "seconds": 0.8,
+  "takes": 6,
+  "prompts": [
+   "a single heavy padded footstep of a large creature, a dull thud on stone with a soft wet slap",
+   "a clawed foot landing softly on a stone floor, a faint click then a muffled thump",
+   "a slow stalking step, a damp tread and low rumble"
+  ],
+  "prompt": "a single heavy padded footstep of a large creature, a dull thud on stone with a soft wet slap"
+ },
+ {
+  "name": "zombie_sprint",
+  "seconds": 4.0,
+  "takes": 6,
+  "prompts": [
+   "a zombie sprinting after prey, rapid heavy footfalls on dirt with ragged panting snarls and hungry growls",
+   "an undead runner charging, frantic stomping steps, breathy wheezing hisses and a raspy bark every few steps",
+   "a feral zombie chasing at full speed, pounding feet on gravel, guttural huffing and a shrieking snarl"
+  ],
+  "prompt": "a zombie sprinting after prey, rapid heavy footfalls on dirt with ragged panting snarls and hungry growls"
+ },
+ {
+  "name": "zombie_burn_death",
+  "seconds": 2.5,
+  "takes": 6,
+  "prompts": [
+   "a burning zombie dying, roaring flames and a pained gurgling shriek collapsing into a crackling hiss",
+   "an undead creature charred to death, a wailing groan, fire popping, a final slump into embers",
+   "a zombie screaming in flames then falling silent, crackling fire and a long dying rasp"
+  ],
+  "prompt": "a burning zombie dying, roaring flames and a pained gurgling shriek collapsing into a crackling hiss"
+ }
+]

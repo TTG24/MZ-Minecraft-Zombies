@@ -98,8 +98,41 @@
   "zap": {
     "sounds": [
       {
-        "name": "mz:zap_ai",
-        "volume": 1.0
+        "volume": 1.0,
+        "name": "mz:zap_ai_0"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zap_ai_1",
+        "weight": 2
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zap_ai_1",
+        "weight": 1,
+        "pitch": 0.92
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zap_ai_1",
+        "weight": 1,
+        "pitch": 1.08
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zap_ai_2"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zap_ai_3"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zap_ai_4"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:zap_ai_5"
       }
     ]
   },
