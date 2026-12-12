@@ -57,8 +57,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * low), the face getting bloodier as they are hurt with fresh blood on each hit; above it the weapon in hand (its name, the
  * clip big and the reserve small, the clip's rounds, the reload's progress), and above that the teammates' faces, names
  * and points</li>
- * <li>bottom-left: the round as red tally marks (a number past 10; round 1 big in the middle first; the old round blinking
- * out between rounds), the zombies left beside it, the perks as tiles above it</li>
+ * <li>bottom-left, in one row under the chat: the round as red tally marks (a number past 10; round 1 big in the middle
+ * first; the old round blinking out between rounds), the zombies left, the perks as tiles (the new one's name over them)</li>
  * <li>bottom-middle (above the hotbar): the power-ups running, with the time they have left</li>
  * <li>top-left: a teleporter link's countdown; under the crosshair: RELOAD / LOW AMMO / NO AMMO</li>
  * <li>the whole screen: blood creeping in from the edges as health drops, throbbing with a heartbeat when low; a red flash
@@ -792,6 +792,7 @@ public final class HudPack implements Listener
 		}
 
 		// the zombies left, beside the tally (while it is in the corner)
+		int perksX = tallyW >= 0 ? tallyW + 12 : 0;
 		if(tallyW >= 0 && v.zombies() >= 0)
 		{
 			int x = tallyW + 12;
@@ -802,14 +803,16 @@ public final class HudPack implements Listener
 			line.moveTo(x);
 			line.text("ZOMBIES_NUM", count, 0, line.c(colour, BL));
 			line.spaced("ZOMBIES_LABEL", "ZOMBIES", x, 1, i -> DIM, BL);
+			perksX = x + Math.max(G.width("ZOMBIES_NUM", count, 0), G.width("ZOMBIES_LABEL", "ZOMBIES", 1)) + 10;
 		}
 
-		// the perks: tiles in their colours with the bottle in them, a shine as one is new, its name beside them a while
+		// the perks, on the same row (under the chat, which would hide anything higher up): tiles in their colours with
+		// the bottle in them, a shine as one is new, its name over them for a while
 		List<int[]> perks = v.perks();
 		for(int i = 0; i < perks.size(); i++)
 		{
 			int perk = perks.get(i)[0];
-			int x = i * (PERK + PERK_GAP);
+			int x = perksX + i * (PERK + PERK_GAP);
 			line.moveTo(x);
 			line.glyph("PERK_TILE", line.c(PERK_COLOURS[perk], BL));
 			line.moveTo(x + 3);
@@ -823,7 +826,7 @@ public final class HudPack implements Listener
 		if(v.newestPerk() >= 0)
 		{
 			int colour = mix(PERK_COLOURS[v.newestPerk()], 0xFFFFFF, 0.25f);
-			line.spaced("PERK_NAME", PERKS[v.newestPerk()].toUpperCase(), perks.size() * (PERK + PERK_GAP) + 4, 1, i -> colour, BL);
+			line.spaced("PERK_NAME", PERKS[v.newestPerk()].toUpperCase(), perksX, 1, i -> colour, BL);
 		}
 	}
 

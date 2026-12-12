@@ -46,10 +46,10 @@ CARD_H = 36
 PANEL_TOP = CARD_TOP + CARD_H               # 134
 BR_H = PANEL_TOP + 40                       # 174
 MARGIN = 4
-# bottom-left: perks over the round tally, the zombies left beside it
+# bottom-left, in one row under the chat: the round tally, the zombies left, the perks (the new perk's name over them)
 CORNER = 10
 BL_H = 44
-PERK_Y, TALLY_Y = 0, 26
+PERK_Y, TALLY_Y = 26, 26
 # bottom-middle: the power-ups, where the mod has them (over its stamina bar, above the hotbar and the action bar)
 BC_REF = 102                                # HUD y this far up from the screen's bottom is y 0
 # the middle of the screen: the round 1 intro, the RELOAD prompt under the crosshair
@@ -69,7 +69,7 @@ ANCHORS = {
 }
 # narrow screens: the corners would run into the hotbar, so they go up above it (and its hearts and hunger)
 LIFT = 46
-BL_W = 190                                  # the bottom-left corner's width, with the zombies left beside the tally
+BL_W = 200                                  # the bottom-left corner's width: tally, zombies left, a few perks
 
 # panel (bottom-right)
 FACE_Y = PANEL_TOP + 4
@@ -94,7 +94,7 @@ CARD_BAR_Y = CARD_TOP + 30
 CARD_GLOW_Y = CARD_TOP - 1
 
 # bottom-left
-PERK_NAME_Y = PERK_Y + 5
+PERK_NAME_Y = PERK_Y - 11
 ROUND_NUM_Y = BL_H - 14
 ZOMBIES_NUM_Y = BL_H - 17
 ZOMBIES_LABEL_Y = BL_H - 7

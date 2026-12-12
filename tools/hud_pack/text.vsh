@@ -70,7 +70,9 @@ void main() {
     if ((c.r & 3) == 2 && (c.g & 3) == 1 && hy >= @HUD_MIN@ && hy <= @HUD_MAX@) {
         float gw = 2.0 / abs(ProjMat[0][0]);
         float gh = 2.0 / abs(ProjMat[1][1]);
-        float hx = viewPos.x - (gw - @HUD_W@) * 0.5;
+        // where the title starts, as the boss bar works it out: (whole GUI width / 2) - (title width / 2), in whole
+        // pixels; the GUI width there is rounded up (853.33 at scale 3 on 2560 is 854), the projection's is not
+        float hx = viewPos.x - (floor(ceil(gw - 0.01) * 0.5) - floor(@HUD_W@ * 0.5));
         int anchor = (c.b & 3) | (((c.r >> 2) & 1) << 2);
         float t = GameTime * 1200.0;   // seconds (GameTime is the day's ticks / 24000)
 
