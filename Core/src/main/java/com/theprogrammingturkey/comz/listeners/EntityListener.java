@@ -360,6 +360,17 @@ public class EntityListener implements Listener
 	}
 
 	/**
+	 * Lava burning a player in a game: its own bubbling sizzle (mz:lava_hurt) on top of the burn every fire hit makes (the
+	 * pack's entity.player.hurt_on_fire, which Minecraft plays for fire, lava and magma alike).
+	 */
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void lavaHurtSound(EntityDamageEvent e)
+	{
+		if(e.getEntity() instanceof Player player && GameManager.INSTANCE.isPlayerInGame(player) && Hazard.of(e) == Hazard.LAVA)
+			player.getWorld().playSound(player.getLocation(), "mz:lava_hurt", org.bukkit.SoundCategory.PLAYERS, 1f, 1f);
+	}
+
+	/**
 	 * Safety net: a player in a match, or watching its ending, never really dies. A vanilla death sends them to the main
 	 * world's spawn (an instance world has no respawn point) still in spectator mode, with the game-over board up and the
 	 * ending cut short. Runs last: whatever damage is still going to land and would kill downs them instead (or, once the

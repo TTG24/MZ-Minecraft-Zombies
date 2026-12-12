@@ -4,7 +4,8 @@ copy (resourcepack/assets/mz), both. A sound replaced is backed up first.
     python resourcepack/install_picked.py picked_sounds.json [--live <zombie-sounds pack dir>] [--backup <dir>]
 
 picked_sounds.json: {"<event>": {"take": "<wav>", "volume": 1.0, "pitches": [1.0], "max": seconds}, ...}
-("takes": [<wav>, ...] instead of "take": several takes, sounds/<event>_<n>.ogg, the game picks one at random each time)
+("takes": [<wav>, ...] instead of "take": several takes, sounds/<event>_<n>.ogg, the game picks one at random each time;
+ "vanilla": "entity.player.small_fall": the sound also replaces that Minecraft sound, in assets/minecraft/sounds.json)
 Each take: mono 48 kHz, leading and trailing silence cut (a short fade at both ends), at most `max` seconds, peak 0.85;
 written as sounds/<event>.ogg, and the event plays it at each of `pitches` (several: a little variety).
 Needs numpy and soundfile (the MOSS venv: G:\\mz-audio-ai\\moss-venv\\Scripts\\python.exe), and ffmpeg.
@@ -77,6 +78,13 @@ def main():
                         s['pitch'] = pitch
                     sounds.append(s)
             events[event] = {'sounds': sounds}
+            if p.get('vanilla'):
+                vj = os.path.join(os.path.dirname(root), 'minecraft', 'sounds.json')
+                vanilla = json.load(open(vj, encoding='utf-8')) if os.path.exists(vj) else {}
+                vanilla[p['vanilla']] = {'replace': True, 'sounds': [{'name': 'mz:' + event, 'type': 'event'}]}
+                os.makedirs(os.path.dirname(vj), exist_ok=True)
+                with open(vj, 'w', encoding='utf-8') as f:
+                    json.dump(vanilla, f, indent=1)
         with open(sj, 'w', encoding='utf-8') as f:
             json.dump(events, f, indent=1)
         print('installed', len(picks), 'events into', root)

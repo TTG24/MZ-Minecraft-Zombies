@@ -2224,5 +2224,119 @@
     "volume": 1.0
    }
   ]
+ },
+ "barrier_plank": {
+  "sounds": [
+   {
+    "name": "mz:barrier_plank_0",
+    "volume": 0.9,
+    "pitch": 0.92
+   },
+   {
+    "name": "mz:barrier_plank_0",
+    "volume": 0.9
+   },
+   {
+    "name": "mz:barrier_plank_0",
+    "volume": 0.9,
+    "pitch": 1.08
+   },
+   {
+    "name": "mz:barrier_plank_1",
+    "volume": 0.9,
+    "pitch": 0.92
+   },
+   {
+    "name": "mz:barrier_plank_1",
+    "volume": 0.9
+   },
+   {
+    "name": "mz:barrier_plank_1",
+    "volume": 0.9,
+    "pitch": 1.08
+   },
+   {
+    "name": "mz:barrier_plank_2",
+    "volume": 0.9,
+    "pitch": 0.92
+   },
+   {
+    "name": "mz:barrier_plank_2",
+    "volume": 0.9
+   },
+   {
+    "name": "mz:barrier_plank_2",
+    "volume": 0.9,
+    "pitch": 1.08
+   },
+   {
+    "name": "mz:barrier_plank_3",
+    "volume": 0.9,
+    "pitch": 0.92
+   },
+   {
+    "name": "mz:barrier_plank_3",
+    "volume": 0.9
+   },
+   {
+    "name": "mz:barrier_plank_3",
+    "volume": 0.9,
+    "pitch": 1.08
+   }
+  ]
+ },
+ "fall_small": {
+  "sounds": [
+   {
+    "name": "mz:fall_small",
+    "volume": 0.9,
+    "pitch": 0.95
+   },
+   {
+    "name": "mz:fall_small",
+    "volume": 0.9
+   },
+   {
+    "name": "mz:fall_small",
+    "volume": 0.9,
+    "pitch": 1.05
+   }
+  ]
+ },
+ "fire_hurt": {
+  "sounds": [
+   {
+    "name": "mz:fire_hurt",
+    "volume": 1.0,
+    "pitch": 0.94
+   },
+   {
+    "name": "mz:fire_hurt",
+    "volume": 1.0
+   },
+   {
+    "name": "mz:fire_hurt",
+    "volume": 1.0,
+    "pitch": 1.06
+   }
+  ]
+ },
+ "lava_hurt": {
+  "sounds": [
+   {
+    "name": "mz:lava_hurt",
+    "volume": 0.9,
+    "pitch": 0.95
+   },
+   {
+    "name": "mz:lava_hurt",
+    "volume": 0.9
+   },
+   {
+    "name": "mz:lava_hurt",
+    "volume": 0.9,
+    "pitch": 1.05
+   }
+  ]
  }
 }

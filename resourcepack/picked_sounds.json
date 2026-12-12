@@ -58,5 +58,52 @@
   ],
   "volume": 1.0,
   "max": 1.4
+ },
+ "barrier_plank": {
+  "takes": [
+   "G:/mz-audio-ai/takes-plank-var/barrier_plank_0.wav",
+   "G:/mz-audio-ai/takes-plank-var/barrier_plank_1.wav",
+   "G:/mz-audio-ai/takes-plank-var/barrier_plank_2.wav",
+   "G:/mz-audio-ai/takes-plank-var/barrier_plank_3.wav"
+  ],
+  "volume": 0.9,
+  "pitches": [
+   0.92,
+   1.0,
+   1.08
+  ],
+  "max": 1.2
+ },
+ "fall_small": {
+  "take": "G:/mz-audio-ai/takes-foley4-cut/fall-damage/fall_small_4.wav",
+  "volume": 0.9,
+  "pitches": [
+   0.95,
+   1.0,
+   1.05
+  ],
+  "max": 0.6,
+  "vanilla": "entity.player.small_fall"
+ },
+ "fire_hurt": {
+  "take": "G:/mz-audio-ai/takes-foley4-cut/fire-damage/fire_hurt_4.wav",
+  "volume": 1.0,
+  "pitches": [
+   0.94,
+   1.0,
+   1.06
+  ],
+  "max": 0.9,
+  "vanilla": "entity.player.hurt_on_fire"
+ },
+ "lava_hurt": {
+  "take": "G:/mz-audio-ai/takes-foley4-cut/fire-damage/lava_hurt_1.wav",
+  "volume": 0.9,
+  "pitches": [
+   0.95,
+   1.0,
+   1.05
+  ],
+  "max": 1.1
  }
 }
