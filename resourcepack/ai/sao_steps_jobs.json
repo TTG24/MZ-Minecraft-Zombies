@@ -1,0 +1,114 @@
+[
+ {
+  "name": "walk_stone",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on concrete floor. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_stone",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on concrete floor. Boots, fast running steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "walk_dirt",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on dirt path, soft earth. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_dirt",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on dirt path, soft earth. Boots, fast running steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "walk_grass",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on grass, crunchy dry grass and leaves. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_grass",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on grass, crunchy dry grass and leaves. Boots, fast running steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "walk_gravel",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on gravel, crunchy loose stones. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_gravel",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on gravel, crunchy loose stones. Boots, fast running steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "walk_sand",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on sand, soft dry beach sand. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_sand",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on sand, soft dry beach sand. Boots, fast running steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "walk_snow",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on snow, crunchy fresh snow. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_snow",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on snow, crunchy fresh snow. Boots, fast running steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "walk_wood",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on wooden floor, creaky floorboards. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_wood",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on wooden floor, creaky floorboards. Boots, fast running steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "walk_metal",
+  "seconds": 4,
+  "takes": 3,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps walking on metal grate, steel floor, hollow clank. Boots, slow steady steps, close mic, foley, field recording, dry."
+ },
+ {
+  "name": "run_metal",
+  "seconds": 4,
+  "takes": 2,
+  "negative": "music, melody, voice, speech, rain, wind, ambience, crowd, reverb, low quality, muffled, hum, drone",
+  "prompt": "Footsteps running on metal grate, steel floor, hollow clank. Boots, fast running steps, close mic, foley, field recording, dry."
+ }
+]
