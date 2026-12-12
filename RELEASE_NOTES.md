@@ -1,3 +1,31 @@
+# MinecraftZombies 1.14.11
+
+Max Ammo fills your gun all the way, guns and the knife sound like they're being handled, and the server's sounds are
+remade: fleshier zombies, and footsteps that change with the ground you're on.
+
+Goes with MZ-Movement 1.8.23, MZMovementPlugin 0.4.8 and BlockBlocker 1.2.0.
+
+## New since 1.14.10
+- **Max Ammo fills the magazine too.** It refills both the loaded magazine and the reserve, to the sizes of the gun as
+  it is now, so a Pack-a-Punched gun gets its bigger magazine and reserve. Before, the reserve was refilled to the
+  unpunched gun's size, and the loaded magazine only with `max_ammo_fills_clip` on (that setting is no longer used).
+- **Drawing and holstering guns.** Switching to a gun plays a draw sound, and switching away from one plays a holster
+  sound.
+- **The knife hits what it hits.** A swing that hits a wall clangs off it, with the block's own sound under the clang
+  (stone, wood, metal and so on). A swing that hits a zombie slashes flesh. Only a swing at nothing makes the whoosh.
+- **New sounds.** Zombie steps, moans, hurt and death sounds are wetter and fleshier, a headshot is a skull pop with a
+  thump, and Minecraft's own zombie moans, hurt and death sounds are replaced by the same set. Denizens, the knife,
+  diving, crouching, going prone and standing up have new sounds too. Each sound has several takes and plays at a
+  slightly different pitch each time, so it doesn't repeat the same way. The sounds are in the server's resource pack
+  and arrive when you join.
+- **Footsteps (with MZMovementPlugin 0.4.8).** Players' steps play once per stride, in time with MZ-Movement's camera
+  bob, and sound like what they're walking on: stone, dirt, grass, gravel, sand, snow, wood or metal. Walking,
+  sprinting, crouch-walking and crawling each have their own pace.
+- **Fixes.** Highlight loops (doors, spawns, barriers and the like) restart cleanly and stop when their game ends.
+  Setting the wave by command jumps straight to it instead of starting every round on the way. Tab completion gives no
+  arena names or other hints for a command the player isn't allowed to use, and commands no longer print the usage
+  line after they've already answered. A player's help page state is dropped when they leave.
+
 # MinecraftZombies 1.14.10
 
 A Black Ops style player panel, zombies that come from near the players on Tranzit, smarter zombies at the bus,
