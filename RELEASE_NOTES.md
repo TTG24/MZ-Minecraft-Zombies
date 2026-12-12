@@ -1,3 +1,52 @@
+# MinecraftZombies 1.14.18
+
+Players without the mod get the whole zombies HUD, Double Tap and Speed Cola do what they should, buying, doors,
+teleporters, barriers, falls and burns have their own sounds, and the Executioner fires like a shotgun.
+
+Goes with MZ-Movement 1.8.31, MZMovementPlugin 0.4.9 and BlockBlocker 1.2.0.
+
+## New since 1.14.11
+- **The zombies HUD without the mod.** Players without MZ-Movement now get most of the mod's game HUD, drawn by the
+  server's resource pack: the weapon card (the gun's name, clip and reserve, the rounds in the clip, the reload's
+  progress, a shimmer when Pack-a-Punched), RELOAD / LOW AMMO / NO AMMO under the crosshair, the round tally
+  bottom-left (round 1 big in the middle, the old round blinking out) with the zombies left beside it, the perks as
+  tiles with their bottles on the same row, the power-ups above the hotbar with their time left, the teleporter link
+  countdown top-left, up to 7 teammates, points popups floating off, and a face that gets bloodier as they're hurt.
+  Getting hit brings blood to the screen's edges with a red flash and a shake, low health adds a heartbeat and
+  interference, and while burning (fire or lava) flames flicker round the edges and fade out after. Players who see
+  it get no sidebar, no "Round N" titles and no power-up boss bars, since the HUD shows all of that.
+- **Double Tap and Speed Cola fixed.** Speed Cola sped up firing and Double Tap did nothing. Now, as in Black Ops,
+  Double Tap makes guns fire faster and Speed Cola halves the reload time (the mod's reload animation is told the
+  shorter time too).
+- **No more zombies stuck at a broken window.** A zombie that stopped a little to the side of a broken barrier's
+  opening could stand there for good, never climbing in. It now climbs in from beside the opening, and one still
+  waiting at its window after a second and a half climbs in anyway from where it stands.
+- **New sounds.** Buying a gun or its ammo off the wall plays a till's ka-ching with the gun racked. Trying to buy
+  anything without the points, or with the power off, plays a "can't buy" sound. Teleporting plays a new sound where
+  you leave and where you arrive, and linking a teleporter at the mainframe has its own. Turning the power on has a
+  new sound. Every gun has a dry-fire click when empty (the Ray Gun and Wunderwaffe keep their own), and aiming in
+  and out has sounds for players with the mod. A plank going back on a barrier or the bus plays a nailed-board
+  sound, from the middle of the window. Falls (small and big) and fire damage replace Minecraft's player sounds, and
+  lava damage in a game plays its own sizzle. The sounds are in the server's resource pack and arrive when you join.
+- **Doors open with debris clearing away.** Opening a door (buying it, the power, linking the teleporters) plays one
+  of four takes of a blocked doorway clearing, instead of a wooden door's creak. It plays from the middle of each
+  doorway the door has, so a door made of two gaps far apart no longer sounds from the wall between them, and the
+  purchase till plays quieter for doors so it doesn't drown the door out.
+- **The Executioner is a shotgun.** The Executioner (and its Pack-a-Punched Voice of Justice) fires 7 pellets with
+  the shotguns' spread, its damage split over them. Any gun's pellet count can be set with `pellets` in guns.json
+  (shotguns default to 7, everything else to 1).
+- **Bus windows repair at the normal pace.** The bus's windows are boarded up the way barriers are repaired: F starts
+  it, a board goes on each second, F again stops, and holding to repair works. Before, every press put a board back,
+  so mashing F boarded a window up at once.
+- **Knife sounds right away.** The knife's slash, clang or swing through the air plays on the tick of the swing.
+  Before, for players with the mod it waited for their client's answer, and the swing at nothing came two ticks late.
+- **Power-up pickup sprites.** Picking up a power-up leaves its sprite (a mushroom cloud, a skull, x2, a burst of
+  rounds, a hammer, a burning $) popping up, rising and fading out over two seconds where it was picked up, for every
+  player with the server pack. `config.gameSettings.powerUps.pickupSprite: false` turns it off.
+- **The knife has a model.** The knife is now a bowie knife from the guns pack instead of an end rod. In the guns
+  pack, pistols, the S12 and the M1 Garand take their whole magazine out in a reload, a few rifles' trigger guards no
+  longer leave stubs in the empty magazine well, and a frag grenade on the ground is big enough to see.
+
 # MinecraftZombies 1.14.11
 
 Max Ammo fills your gun all the way, guns and the knife sound like they're being handled, and the server's sounds are
