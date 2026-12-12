@@ -98,19 +98,7 @@
   "zap": {
     "sounds": [
       {
-        "name": "mz:zap_1",
-        "volume": 1.0
-      },
-      {
-        "name": "mz:zap_2",
-        "volume": 1.0
-      },
-      {
-        "name": "mz:zap_3",
-        "volume": 1.0
-      },
-      {
-        "name": "mz:zap_4",
+        "name": "mz:zap_ai",
         "volume": 1.0
       }
     ]
