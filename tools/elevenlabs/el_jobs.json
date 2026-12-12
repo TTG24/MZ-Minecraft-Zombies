@@ -1,0 +1,56 @@
+[
+ {
+  "name": "wall_buy",
+  "seconds": 1.5,
+  "takes": 3,
+  "prompt": "buying a weapon off a wall: a heavy gun lifted off metal wall hooks with a rattling clank, then a firm rifle charging handle racked, close up, dark horror game sound effect"
+ },
+ {
+  "name": "door_open",
+  "seconds": 3.0,
+  "takes": 3,
+  "prompt": "a heavy barricaded wooden door forced open: boards and debris sliding away, rusty creaking hinges, ending in a deep rumbling thud, dark horror game sound effect"
+ },
+ {
+  "name": "power_on",
+  "seconds": 5.0,
+  "takes": 3,
+  "prompt": "turning the power on in an abandoned facility: a big lever thrown with a heavy clunk, an electrical surge, a large generator winding up, then banks of lights buzzing on one after another, dark horror game sound effect"
+ },
+ {
+  "name": "teleport",
+  "seconds": 3.0,
+  "takes": 3,
+  "prompt": "a sci-fi teleporter firing: a fast rising electric charge-up whine with crackling arcs, then a powerful whooshing zap as the person vanishes, dark horror game sound effect"
+ },
+ {
+  "name": "teleporter_link",
+  "seconds": 2.5,
+  "takes": 3,
+  "prompt": "linking a teleporter to a mainframe: a heavy electrical relay switching on, a crackling arc of electricity running along cables, settling into a deep humming power thrum, sci-fi horror game sound effect"
+ },
+ {
+  "name": "dry_fire",
+  "seconds": 0.5,
+  "takes": 3,
+  "prompt": "a single dry metallic trigger click of an empty gun, no gunshot, close up, crisp"
+ },
+ {
+  "name": "aim_in",
+  "seconds": 0.5,
+  "takes": 3,
+  "prompt": "a soldier quickly raising a rifle to aim down the sights: a short cloth rustle and a light metal gear rattle, close up, subtle"
+ },
+ {
+  "name": "aim_out",
+  "seconds": 0.5,
+  "takes": 3,
+  "prompt": "a soldier lowering a rifle from aiming: a short soft cloth rustle and gear shuffle, close up, subtle"
+ },
+ {
+  "name": "cant_buy",
+  "seconds": 1.0,
+  "takes": 3,
+  "prompt": "a short low dull denial buzz with a hollow metallic thunk, error sound for not enough money, dark and muted, game sound effect"
+ }
+]
