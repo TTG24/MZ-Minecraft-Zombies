@@ -226,7 +226,7 @@ public final class TeleporterLinks
 		s.linked.add(current);
 		stopTimer(game, s);
 		List<String> pads = pads(game);
-		soundAt.getWorld().playSound(soundAt, Sound.BLOCK_END_PORTAL_FRAME_FILL, 1f, 1f);
+		soundAt.getWorld().playSound(soundAt, "mz:teleporter_link", org.bukkit.SoundCategory.BLOCKS, 1f, 1f);
 		int done = 0;
 		for(String p : pads)
 			if(s.linked.contains(p))
@@ -400,6 +400,7 @@ public final class TeleporterLinks
 		if(!PointManager.INSTANCE.canBuy(player, cost))
 		{
 			send(player, Colors.RED + "You don't have enough points!");
+			com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			return;
 		}
 		PointManager.INSTANCE.takePoints(player, cost);
@@ -416,12 +417,12 @@ public final class TeleporterLinks
 				continue;
 			Location from = p.getLocation();
 			from.getWorld().spawnParticle(Particle.PORTAL, from.clone().add(0, 1, 0), 80, 0.4, 0.8, 0.4, 0.5);
-			from.getWorld().playSound(from, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.8f);
+			from.getWorld().playSound(from, "mz:teleport", org.bukkit.SoundCategory.PLAYERS, 1f, 1f);
 			p.teleport(arrival);
 			// Arriving in a region must not activate it right away
 			LAST_REGION.put(p.getUniqueId(), game.linkManager.linkAt(arrival) == null ? null : game.linkManager.linkAt(arrival).name.toLowerCase());
 			p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 30, 1));
-			p.getWorld().playSound(arrival, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1.2f);
+			p.getWorld().playSound(arrival, "mz:teleport", org.bukkit.SoundCategory.PLAYERS, 0.7f, 1.08f);
 		}
 	}
 

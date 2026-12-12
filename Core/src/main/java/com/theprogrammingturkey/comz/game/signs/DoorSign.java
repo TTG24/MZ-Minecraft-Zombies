@@ -54,6 +54,7 @@ public class DoorSign implements IGameSign
 		else if(!door.canOpen(PointManager.INSTANCE.getPlayerPoints(player).getPoints()))
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have enough points!");
+			com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 		}
 		else
 		{

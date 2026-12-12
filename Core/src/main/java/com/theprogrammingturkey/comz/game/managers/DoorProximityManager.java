@@ -535,6 +535,7 @@ public class DoorProximityManager
 		if(!door.canOpen(points))
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have enough points!");
+			com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			return false;
 		}
 

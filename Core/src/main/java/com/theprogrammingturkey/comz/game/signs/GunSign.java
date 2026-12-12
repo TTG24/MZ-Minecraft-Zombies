@@ -80,11 +80,12 @@ public class GunSign implements IGameSign
 				CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Filling ammo!");
 				PointManager.INSTANCE.takePoints(player, refillPoints);
 				PointManager.INSTANCE.notifyPlayer(player);
-				com.theprogrammingturkey.comz.util.MzSounds.purchase(player);
+				com.theprogrammingturkey.comz.util.MzSounds.wallBuy(player);
 			}
 			else
 			{
 				CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have enough points!");
+				com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			}
 		}
 		else
@@ -96,14 +97,14 @@ public class GunSign implements IGameSign
 				manager.removeWeapon(manager.getGun(slot));
 				manager.addWeapon(gunType.getNewInstance(player, slot));
 				com.theprogrammingturkey.comz.util.GunAnimMessages.pickedUp(player, slot);
-				player.getLocation().getWorld().playSound(player.getLocation(), Sound.ENTITY_GHAST_SHOOT, 1, 1);
 				PointManager.INSTANCE.takePoints(player, buyPoints);
 				PointManager.INSTANCE.notifyPlayer(player);
-				com.theprogrammingturkey.comz.util.MzSounds.purchase(player);
+				com.theprogrammingturkey.comz.util.MzSounds.wallBuy(player);
 			}
 			else
 			{
 				CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have enough points!");
+				com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			}
 		}
 	}

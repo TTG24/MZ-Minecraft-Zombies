@@ -89,6 +89,7 @@ public class PackAPunchSign implements IGameSign
 		else
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You do not have enough points to Pack-a-Punch your " + gun.getType().getName() + "!");
+			com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 		}
 	}
 

@@ -1,6 +1,6 @@
 allprojects {
     group = 'comz'
-    version = '1.14.14'
+    version = '1.14.15'
 }
 
 subprojects {

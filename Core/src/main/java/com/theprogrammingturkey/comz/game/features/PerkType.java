@@ -96,8 +96,7 @@ public enum PerkType
 
 	public static void noPower(Player player)
 	{
-		World world = player.getLocation().getWorld();
-		world.playSound(player.getLocation(), Sound.ENTITY_GHAST_AMBIENT, 1L, 1L);
+		com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 	}
 
 	private ItemStack setItemMeta(ItemStack item, String type)

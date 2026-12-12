@@ -54,6 +54,7 @@ public class AmmoCrateSign implements IGameSign
 			else
 			{
 				CommandUtil.sendMessageToPlayer(player, "You do not have enough points to buy that!");
+				com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			}
 		}
 		else

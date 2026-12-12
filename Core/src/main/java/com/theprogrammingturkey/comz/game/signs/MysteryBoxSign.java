@@ -87,6 +87,7 @@ public class MysteryBoxSign implements IGameSign
 			else
 			{
 				CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have enough points!");
+				com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			}
 		}
 		else if(box.canPickWeapon(player))

@@ -1,0 +1,9 @@
+{
+ "cant_buy": {"take": "G:/mz-audio-ai/takes-moss-new/cant_buy_2.wav", "volume": 0.8, "pitches": [1.0, 0.96, 1.04], "max": 1.2},
+ "power_on": {"take": "G:/mz-audio-ai/takes-moss-new/power_on_1.wav", "volume": 1.0, "max": 6.0},
+ "teleport": {"take": "G:/mz-audio-ai/takes-moss-new/teleport_1.wav", "volume": 1.0, "max": 3.5},
+ "teleporter_link": {"take": "G:/mz-audio-ai/takes-moss-new/teleporter_link_0.wav", "volume": 1.0, "max": 3.0},
+ "wallbuy": {"take": "G:/mz-audio-ai/takes-wallbuy-hum/wallbuy_hum_2.wav", "volume": 1.0, "max": 2.6},
+ "aim_in": {"take": "G:/mz-audio-ai/takes-aim-moss-cut/aim_in_5.wav", "volume": 0.6, "pitches": [1.0, 0.95, 1.05], "max": 0.6},
+ "aim_out": {"take": "G:/mz-audio-ai/takes-aim-moss-cut/aim_out_4.wav", "volume": 0.6, "pitches": [1.0, 0.95, 1.05], "max": 0.6}
+}

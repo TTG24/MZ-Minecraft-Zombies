@@ -666,6 +666,7 @@ public final class PapMachines implements Listener
 		if(!com.theprogrammingturkey.comz.economy.PointManager.INSTANCE.canBuy(player, cost))
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You do not have enough points to Pack-a-Punch your " + gun.getType().getName() + "!");
+			com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			return;
 		}
 		com.theprogrammingturkey.comz.economy.PointManager.INSTANCE.takePoints(player, cost);

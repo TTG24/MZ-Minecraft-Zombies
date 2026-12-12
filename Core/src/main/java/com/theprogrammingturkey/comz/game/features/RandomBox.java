@@ -91,6 +91,7 @@ public class RandomBox
 		if(!PointManager.INSTANCE.canBuy(player, pointsNeeded))
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have enough points!");
+			com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			return;
 		}
 

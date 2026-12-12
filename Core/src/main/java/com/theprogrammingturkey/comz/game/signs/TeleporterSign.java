@@ -99,6 +99,7 @@ public class TeleporterSign implements IGameSign
 				else
 				{
 					CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have enough points!");
+					com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 				}
 			}
 			else

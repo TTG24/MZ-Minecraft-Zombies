@@ -68,6 +68,7 @@ public class PerkMachineSign implements IGameSign
 		if(playerPoints < cost)
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You do not have enough points to buy this!");
+			com.theprogrammingturkey.comz.util.MzSounds.cantBuy(player);
 			return;
 		}
 
