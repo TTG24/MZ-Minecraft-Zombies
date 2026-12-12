@@ -188,10 +188,11 @@ public class GunInstance extends WeaponInstance
 	@Override
 	public void maxAmmo()
 	{
-		Game current = GameManager.INSTANCE.getGame(player);
-		if(current != null && current.doesMaxAmmoReplenishClip())
-			clipAmmo = gun.clipAmmo;
-		super.maxAmmo();
+		// Both the loaded magazine and the reserve, for the gun as it is now (a Pack-a-Punched gun has its own sizes; the
+		// base weapon the parent refills from is still the unpunched one)
+		clipAmmo = gun.clipAmmo;
+		totalAmmo = gun.totalAmmo;
+		updateWeapon();
 	}
 
 	/**
