@@ -13,8 +13,8 @@
 //   shake    = green >> 2 & 3: the hit shake, 0..3
 //   static   = blue >> 2 & 3: the low-health interference, 0..3
 // A whole-screen glyph (the blood at the screen's edges, the red wash of a hit) is stretched over the screen instead, and
-// its colour is not a colour: alpha = red >> 4 (of 15), heartbeat = green >> 4 & 3 (0 none, 1..3 ever faster), and
-// green >> 6 & 1: it shows only on the beat.
+// its colour is not a colour: alpha = red >> 4 (of 15), heartbeat = green >> 4 & 3 (0 none, 1..3 ever faster),
+// green >> 6 & 1: it shows only on the beat, and green >> 7 & 1: it flickers like fire (the flames of burning).
 // Everything else is drawn exactly as vanilla draws it. (Glyph textures must fit a 256 x 256 font atlas page.)
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
@@ -87,6 +87,10 @@ void main() {
                 alpha *= beat;
             } else if (beatLevel > 0) {
                 alpha *= 0.85 + 0.15 * beat;
+            }
+            if (((c.g >> 7) & 1) == 1) {
+                // PlayerHud.renderFire's flicker
+                alpha *= 0.88 + 0.12 * sin(t * 13.0) * sin(t * 7.3 + 1.0);
             }
             vertexColor = vec4(1.0, 1.0, 1.0, Color.a * alpha);
         } else {

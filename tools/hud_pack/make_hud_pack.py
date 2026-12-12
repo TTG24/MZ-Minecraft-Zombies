@@ -5,7 +5,8 @@ The server (MinecraftZombies' HudPack.java) shows each such player a pink boss b
 this pack's font glyphs. The pack's core text shader (text.vsh) takes every glyph of that title whose colour carries the
 HUD's mark and moves it to its place on the screen: each piece of the HUD has an anchor (a corner, the middle, ...)
 written into its colour's low bits, and some carry effects too (a pulse, the hit shake, the low-health interference, the
-heartbeat on the blood at the screen's edges). The pack also makes the pink boss bar itself invisible.
+heartbeat on the blood at the screen's edges, the flicker of the fire on them). The pack also makes the pink boss bar
+itself invisible.
 
     python make_hud_pack.py <output folder> [path to the 26.3 client jar] [path to the mz movement project]
 
@@ -408,6 +409,16 @@ for pid, src in ((1, "powerup_insta_kill.png"), (2, "powerup_double_points.png")
     single(f"POWERUP_{pid}", save(img, f"powerup_{pid}.png"), img.size, 26, POWER_Y)
 glyph("POWERUP_GLOW", Image.new("RGBA", (30, 30), (0x30, 0, 0, 0x50)), 30, POWER_Y - 2)
 glyph("POWERUP_SEG", Image.new("RGBA", (2, 2), (255, 255, 255, 255)), 2, POWER_BAR_Y)
+
+# ---------------------------------------------------------------- the whole screen: burning (drawn over the blood)
+# the mod's four moments of the flames (HudPack shows one and the next half over it, a new one every update) and the heat
+# glow behind them, scaled down to fit a font atlas page like the blood's. (Last, so the glyphs before keep their code
+# points.)
+for i in range(1, 5):
+    img = Image.open(os.path.join(MOD_GUI, f"fire_edges_{i}.png")).convert("RGBA").resize((248, 248), Image.LANCZOS)
+    single(f"FIRE_{i}", save(img, f"fire_{i}.png"), img.size, FS_SIZE, FS_Y)
+img = Image.open(os.path.join(MOD_GUI, "fire_glow.png")).convert("RGBA").resize((248, 248), Image.LANCZOS)
+single("FIRE_GLOW", save(img, "fire_glow.png"), img.size, FS_SIZE, FS_Y)
 
 with open(os.path.join(OUT, "assets", NS, "font", "hud.json"), "w", encoding="utf-8") as f:
     json.dump({"providers": providers}, f, indent=1)

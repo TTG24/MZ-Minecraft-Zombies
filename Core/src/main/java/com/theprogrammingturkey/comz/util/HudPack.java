@@ -17,10 +17,13 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.inventory.ItemStack;
@@ -62,7 +65,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <li>bottom-middle (above the hotbar): the power-ups running, with the time they have left</li>
  * <li>top-left: a teleporter link's countdown; under the crosshair: RELOAD / LOW AMMO / NO AMMO</li>
  * <li>the whole screen: blood creeping in from the edges as health drops, throbbing with a heartbeat when low; a red flash
- * on a hit; the HUD shakes when hit and breaks into wavering bands when low on health</li>
+ * on a hit; the HUD shakes when hit and breaks into wavering bands when low on health; flames creeping in from the edges
+ * while burning (fire, lava, a magma block), fuller in lava</li>
  * </ul>
  * The mod's HUD sway with the view, its 3D portrait, its chat cards and its weapons-only scroll wheel cannot be done from
  * the server, and the vanilla hotbar, hearts and chat stay (a resource pack cannot hide them only during a game).
@@ -112,6 +116,12 @@ public final class HudPack implements Listener
 	// times (ticks)
 	private static final int POPUP_TIME = 23, POPUP_STEPS = 6, TRAIL_HOLD = 9, HIT_SHAKE = 9, HIT_EDGE = 14, HIT_FLASH = 5,
 			SHOT_FLASH = 3, PERK_POP = 5, PERK_NAME = 70, ZOMBIES_FLASH = 7;
+	/**
+	 * The fire on the screen's edges (PlayerHud.renderFire): it holds this long after a burn while the player is still
+	 * burning (on fire, in lava, on a magma block: burning damage comes once a second on fire), then fades out over
+	 * FIRE_FADE; a new moment of the flames every FIRE_FRAME.
+	 */
+	private static final int FIRE_HOLD = 42, FIRE_FADE = 27, FIRE_FRAME = 2, FIRE_FRAMES = 4;
 	private static final float LOW_HEALTH = 0.45f;
 	private static final long NEVER = Long.MIN_VALUE / 4;
 
@@ -155,6 +165,11 @@ public final class HudPack implements Listener
 		int zombies = -1;
 		long zombiesAt = NEVER;
 		final Map<Integer, Long> perkSince = new LinkedHashMap<>();
+		// burning: the last burn, whether it was lava, how much of the fire (0..1) and of the lava's extra shows, and
+		// whether the last hit was a burn (it does not flash the blood on the edges)
+		long burnAt = NEVER;
+		boolean burnLava, hitBurn;
+		float fire, lava;
 	}
 
 	public static void start(Plugin plugin)
@@ -171,6 +186,27 @@ public final class HudPack implements Listener
 			case DECLINED, FAILED_DOWNLOAD, FAILED_RELOAD, INVALID_URL, DISCARDED -> noPack.add(event.getPlayer().getUniqueId());
 			default -> {
 				// (several packs: one that failed keeps it off)
+			}
+		}
+	}
+
+	/** Burnt (in fire, on fire, lava, a magma block): the fire on the screen's edges of a player who sees the HUD. */
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void onDamage(EntityDamageEvent event)
+	{
+		if(!(event.getEntity() instanceof Player player))
+			return;
+		switch(event.getCause())
+		{
+			case FIRE, FIRE_TICK, LAVA, HOT_FLOOR, CAMPFIRE -> {
+				Panel panel = panels.get(player.getUniqueId());
+				if(panel != null)
+				{
+					panel.burnAt = tick;
+					panel.burnLava = event.getCause() == EntityDamageEvent.DamageCause.LAVA || player.isInLava();
+				}
+			}
+			default -> {
 			}
 		}
 	}
@@ -284,7 +320,7 @@ public final class HudPack implements Listener
 	/** Everything the HUD shows at one moment. */
 	record View(int[] face, boolean faceHit, int points, List<int[]> popups, int segments, int trail, boolean healthFlash, float hurt,
 				List<int[]> splats, List<Mate> mates, Card card, Round round, int zombies, boolean zombiesFlash, List<int[]> perks,
-				int newestPerk, int linkSeconds, List<float[]> powerUps, float[] edges, int shake, int noise) {}
+				int newestPerk, int linkSeconds, List<float[]> powerUps, float[] edges, int shake, int noise, float[] fire) {}
 
 	/** Gathers what the HUD shows for this player now, and moves its own animations on (popups, health trail, blood). */
 	private static View view(Player player, Game game, Panel p)
@@ -313,6 +349,7 @@ public final class HudPack implements Listener
 			long since = tick - p.hitAt;
 			p.hitSize = Math.min(1f, since < HIT_SHAKE ? p.hitSize * (1 - since / (float) HIT_SHAKE) + size : size);
 			p.hitAt = tick;
+			p.hitBurn = tick - p.burnAt <= 2;
 			for(int i = 0, n = size > 0.2f ? 2 : 1; i < n; i++)
 				p.splats.add(new long[]{RANDOM.nextInt(6), tick});
 			while(p.splats.size() > 4)
@@ -356,7 +393,25 @@ public final class HudPack implements Listener
 
 		return new View(Faces.of(player), sinceHit < HIT_FLASH, points, popups, filled, p.trailFrom, sinceHit < 2, hurt, splats, mates,
 				card(player, game, p), round(game, p), zombies(game, p), tick - p.zombiesAt < ZOMBIES_FLASH, perks(player, game, p),
-				newestPerk(p), game.scoreboard.linkSeconds(), powerUps(game), edges(hurt, sinceHit, p.hitSize), shake, noise);
+				newestPerk(p), game.scoreboard.linkSeconds(), powerUps(game), edges(hurt, p.hitBurn ? HIT_EDGE : sinceHit, p.hitSize), shake, noise,
+				fire(player, p));
+	}
+
+	/**
+	 * The fire on the screen's edges (PlayerHud.animateFire): {how strongly it shows 0..1, how much of the lava's extra
+	 * 0..1}. Full at a burn; held while the player is still burning and burns keep coming; else fading out.
+	 */
+	private static float[] fire(Player player, Panel p)
+	{
+		long since = tick - p.burnAt;
+		boolean burning = since < 6 || (since < FIRE_HOLD && (player.getFireTicks() > 0 || player.isInLava()
+				|| (player.isOnGround() && !player.isSneaking()
+				&& player.getLocation().subtract(0, 0.2, 0).getBlock().getType() == Material.MAGMA_BLOCK)));
+		p.fire = burning ? 1 : Math.max(0, p.fire - 2f / FIRE_FADE);
+		float lava = p.burnLava && p.fire > 0 ? 1 : 0;
+		p.lava = lava > p.lava ? lava : Math.max(0, p.lava - 2f / 30);
+		// fire 0.75, lava all of it
+		return new float[]{p.fire * (0.75f + 0.25f * p.lava), p.lava};
 	}
 
 	/** The weapon in hand, or null (nothing, or a perk). */
@@ -535,6 +590,7 @@ public final class HudPack implements Listener
 		line.screen("EDGES_1", e[0], (int) e[4], false);
 		line.screen("EDGES_2", e[1], (int) e[4], false);
 		line.screen("EDGES_2", e[2], (int) e[4], true);
+		fire(line, v.fire(), time);
 
 		panel(line, v, time);
 		if(v.card() != null)
@@ -547,6 +603,24 @@ public final class HudPack implements Listener
 
 		line.moveTo(W);
 		return line.done();
+	}
+
+	/**
+	 * Burning (PlayerHud.renderFire): the heat glow, then the flames: this moment of them and the next one half over it
+	 * (the next update shows that one in full, so they run on without a jump); in lava a third, later one to thicken them.
+	 * The shader flickers them.
+	 */
+	private static void fire(Line line, float[] fire, long time)
+	{
+		float a = fire[0], lava = fire[1];
+		if(a <= 0.03f)
+			return;
+		line.screen("FIRE_GLOW", a * (0.5f + 0.35f * lava), 0, false, true);
+		int frame = (int) ((time / FIRE_FRAME) % FIRE_FRAMES);
+		line.screen("FIRE_" + (frame + 1), a, 0, false, true);
+		line.screen("FIRE_" + ((frame + 1) % FIRE_FRAMES + 1), a * 0.5f, 0, false, true);
+		if(lava > 0.03f)
+			line.screen("FIRE_" + ((frame + 2) % FIRE_FRAMES + 1), a * lava * 0.6f, 0, false, true);
 	}
 
 	/** Bottom-right: the plate, the face (bloodier as hurt), points with their popups, the health bar. */
@@ -897,8 +971,14 @@ public final class HudPack implements Listener
 	/** A whole-screen glyph's "colour": its alpha (0..15), heartbeat level (0..3), and whether it shows only on the beat. */
 	static TextColor screenMark(int alpha, int beat, boolean beatOnly)
 	{
+		return screenMark(alpha, beat, beatOnly, false);
+	}
+
+	/** ... and whether it flickers like fire. */
+	static TextColor screenMark(int alpha, int beat, boolean beatOnly, boolean flicker)
+	{
 		int r = ((alpha & 15) << 4) | 4 | 2;                     // anchor 7: bit 2 of red...
-		int g = (beatOnly ? 64 : 0) | ((beat & 3) << 4) | 1;
+		int g = (flicker ? 128 : 0) | (beatOnly ? 64 : 0) | ((beat & 3) << 4) | 1;
 		int b = 3;                                               // ...and blue's bits 0-1
 		return TextColor.color(r, g, b);
 	}
@@ -1028,11 +1108,17 @@ public final class HudPack implements Listener
 		/** A whole-screen glyph at the pack's square (FS_X): alpha 0..1, as sixteenths; nothing at all when too faint. */
 		void screen(String name, float alpha, int beat, boolean beatOnly)
 		{
+			screen(name, alpha, beat, beatOnly, false);
+		}
+
+		/** ... flickering like fire, or not. */
+		void screen(String name, float alpha, int beat, boolean beatOnly, boolean flicker)
+		{
 			int a = Math.round(Math.max(0, Math.min(1, alpha)) * 15);
 			if(a <= 0)
 				return;
 			moveTo(0);
-			glyph(name, screenMark(a, beat, beatOnly));
+			glyph(name, screenMark(a, beat, beatOnly, flicker));
 		}
 
 		private void add(int cp, int advance, TextColor colour)

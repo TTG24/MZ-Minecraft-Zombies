@@ -56,16 +56,26 @@ class HudPackTest
 				List.of(new int[]{1, 10}), mates,
 				new HudPack.Card("M1911", 1, true, 2, 8, 32, false, -1, true, 2),
 				new HudPack.Round(7, 6, 0.6f, false), 24, true, List.of(new int[]{0, 400}, new int[]{3, 2}), 3, 75,
-				List.of(new float[]{1, 21.5f, 0.7f}, new float[]{2, 3.2f, 0.1f}), new float[]{0.6f, 0.1f, 0f, 0.1f, 0}, 2, 0));
+				List.of(new float[]{1, 21.5f, 0.7f}, new float[]{2, 3.2f, 0.1f}), new float[]{0.6f, 0.1f, 0f, 0.1f, 0}, 2, 0, new float[]{0, 0}));
 		// low on health and downed-ish: the interference, the heartbeat, a Pack-a-Punched gun reloading, round past 10
 		out.put("low", new HudPack.View(steve, true, 410, List.of(), 4, 9, true, 0.85f, List.of(new int[]{0, 2}, new int[]{4, 60}), mates.subList(0, 1),
 				new HudPack.Card("Ray Gun", 1, true, 0, 20, 140, true, 0.45f, false, -1),
 				new HudPack.Round(23, 22, 1f, false), 3, false, List.of(new int[]{1, 900}), -1, -1,
-				List.of(), new float[]{1f, 0.9f, 0.3f, 0f, 3}, 0, 3));
+				List.of(), new float[]{1f, 0.9f, 0.3f, 0f, 3}, 0, 3, new float[]{0, 0}));
 		// the game starting: round 1 big in the middle, a knife in hand, no teammates
 		out.put("start", new HudPack.View(alex, false, 500, List.of(), 24, 24, false, 0f, List.of(), List.of(),
 				new HudPack.Card("Bowie Knife", 1, false, 0, 0, 0, false, -1, false, -1),
-				new HudPack.Round(1, 0, 1f, true), 6, false, List.of(), -1, -1, List.of(), new float[]{0, 0, 0, 0, 0}, 0, 0));
+				new HudPack.Round(1, 0, 1f, true), 6, false, List.of(), -1, -1, List.of(), new float[]{0, 0, 0, 0, 0}, 0, 0, new float[]{0, 0}));
+		// on fire (walked through a fire): the flames on the screen's edges, over a little blood, just hit
+		out.put("fire", new HudPack.View(steve, false, 3120, List.of(), 18, 20, false, 0.25f, List.of(), mates.subList(0, 2),
+				new HudPack.Card("Olympia", 1, true, 2, 2, 38, false, -1, false, -1),
+				new HudPack.Round(4, 3, 0f, false), 11, false, List.of(new int[]{0, 400}), -1, -1, List.of(),
+				new float[]{0.3f, 0f, 0f, 0.08f, 0}, 1, 0, new float[]{0.75f, 0}));
+		// in lava: fuller flames, and hurt badly
+		out.put("lava", new HudPack.View(steve, true, 3120, List.of(), 7, 12, true, 0.7f, List.of(new int[]{2, 4}), mates.subList(0, 2),
+				new HudPack.Card("Olympia", 1, true, 2, 2, 38, false, -1, false, -1),
+				new HudPack.Round(4, 3, 0f, false), 11, false, List.of(new int[]{0, 400}), -1, -1, List.of(),
+				new float[]{1f, 0.6f, 0.2f, 0.1f, 2}, 2, 1, new float[]{1f, 1f}));
 		return out;
 	}
 
@@ -104,6 +114,30 @@ class HudPackTest
 		assertEquals(1, (s.green() >> 6) & 1, "beat only");
 		assertEquals(2, s.red() & 3);
 		assertEquals(1, s.green() & 3);
+		assertEquals(0, (s.green() >> 7) & 1, "no flicker");
+		TextColor f = HudPack.screenMark(15, 0, false, true);
+		assertEquals(1, (f.green() >> 7) & 1, "flicker");
+		assertEquals(15, (f.red() >> 4) & 15, "fire alpha");
+		assertEquals(0, (f.green() >> 4) & 7, "fire: no beat");
+	}
+
+	@Test
+	void fireShowsItsGlyphs() throws Exception
+	{
+		for(String name : List.of("fire", "lava"))
+		{
+			String plain = ((TextComponent) HudPack.layout(samples().get(name), 40)).children().stream()
+					.map(c -> ((TextComponent) c).content()).reduce("", String::concat);
+			assertTrue(plain.indexOf(HudPack.G.cp("FIRE_GLOW")) >= 0, name + ": the glow");
+			int frames = 0;
+			for(int i = 1; i <= 4; i++)
+				if(plain.indexOf(HudPack.G.cp("FIRE_" + i)) >= 0)
+					frames++;
+			assertEquals(name.equals("lava") ? 3 : 2, frames, name + ": flames");
+		}
+		String calm = ((TextComponent) HudPack.layout(samples().get("game"), 40)).children().stream()
+				.map(c -> ((TextComponent) c).content()).reduce("", String::concat);
+		assertTrue(calm.indexOf(HudPack.G.cp("FIRE_GLOW")) < 0, "no fire when not burning");
 	}
 
 	/** The title's advance from the glyphs themselves (the pack's own table), independent of the layout's cursor. */
