@@ -1,0 +1,254 @@
+[
+ {
+  "name": "player_walk_dirt",
+  "seconds": 0.4,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single combat boot footstep on packed dirt, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on a dry dirt path, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on soft earth, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on damp dirt, heel then sole, faint cloth rustle, one step only"
+  ]
+ },
+ {
+  "name": "player_walk_grass",
+  "seconds": 0.4,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single combat boot footstep on grass, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on a lawn of short grass, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on thick grass and leaves, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on wet grass, heel then sole, faint cloth rustle, one step only"
+  ]
+ },
+ {
+  "name": "player_walk_gravel",
+  "seconds": 0.4,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single combat boot footstep on loose gravel, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on crunchy gravel, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on a gravel path, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on small stones and gravel, heel then sole, faint cloth rustle, one step only"
+  ]
+ },
+ {
+  "name": "player_walk_sand",
+  "seconds": 0.4,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single combat boot footstep on dry sand, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on soft beach sand, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on loose desert sand, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on damp sand, heel then sole, faint cloth rustle, one step only"
+  ]
+ },
+ {
+  "name": "player_walk_snow",
+  "seconds": 0.4,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single combat boot footstep on fresh snow, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on crunchy packed snow, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on deep powder snow, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on icy crusted snow, heel then sole, faint cloth rustle, one step only"
+  ]
+ },
+ {
+  "name": "player_walk_wood",
+  "seconds": 0.4,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single combat boot footstep on wooden floorboards, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on an old creaky wooden floor, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on a wooden deck, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on hollow wooden planks, heel then sole, faint cloth rustle, one step only"
+  ]
+ },
+ {
+  "name": "player_walk_metal",
+  "seconds": 0.4,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single combat boot footstep on a metal floor grate, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on a steel plate floor, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on a hollow metal walkway, heel then sole, faint cloth rustle, one step only",
+   "a single combat boot footstep on sheet metal, heel then sole, faint cloth rustle, one step only"
+  ]
+ },
+ {
+  "name": "player_sprint_dirt",
+  "seconds": 0.35,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single hard running boot footstep on packed dirt, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on a dry dirt path, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on soft earth, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on damp dirt, a quick firm impact and light gear rattle, one step only"
+  ]
+ },
+ {
+  "name": "player_sprint_grass",
+  "seconds": 0.35,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single hard running boot footstep on grass, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on a lawn of short grass, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on thick grass and leaves, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on wet grass, a quick firm impact and light gear rattle, one step only"
+  ]
+ },
+ {
+  "name": "player_sprint_gravel",
+  "seconds": 0.35,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single hard running boot footstep on loose gravel, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on crunchy gravel, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on a gravel path, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on small stones and gravel, a quick firm impact and light gear rattle, one step only"
+  ]
+ },
+ {
+  "name": "player_sprint_sand",
+  "seconds": 0.35,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single hard running boot footstep on dry sand, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on soft beach sand, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on loose desert sand, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on damp sand, a quick firm impact and light gear rattle, one step only"
+  ]
+ },
+ {
+  "name": "player_sprint_snow",
+  "seconds": 0.35,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single hard running boot footstep on fresh snow, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on crunchy packed snow, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on deep powder snow, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on icy crusted snow, a quick firm impact and light gear rattle, one step only"
+  ]
+ },
+ {
+  "name": "player_sprint_wood",
+  "seconds": 0.35,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single hard running boot footstep on wooden floorboards, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on an old creaky wooden floor, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on a wooden deck, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on hollow wooden planks, a quick firm impact and light gear rattle, one step only"
+  ]
+ },
+ {
+  "name": "player_sprint_metal",
+  "seconds": 0.35,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a single hard running boot footstep on a metal floor grate, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on a steel plate floor, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on a hollow metal walkway, a quick firm impact and light gear rattle, one step only",
+   "a single hard running boot footstep on sheet metal, a quick firm impact and light gear rattle, one step only"
+  ]
+ },
+ {
+  "name": "player_crawl_dirt",
+  "seconds": 0.7,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a soldier crawling on their stomach over packed dirt, one elbow pulling forward, clothing dragging across packed dirt",
+   "a soldier crawling on their stomach over a dry dirt path, one elbow pulling forward, clothing dragging across a dry dirt path",
+   "a soldier crawling on their stomach over soft earth, one elbow pulling forward, clothing dragging across soft earth",
+   "a soldier crawling on their stomach over damp dirt, one elbow pulling forward, clothing dragging across damp dirt"
+  ]
+ },
+ {
+  "name": "player_crawl_grass",
+  "seconds": 0.7,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a soldier crawling on their stomach over grass, one elbow pulling forward, clothing dragging across grass",
+   "a soldier crawling on their stomach over a lawn of short grass, one elbow pulling forward, clothing dragging across a lawn of short grass",
+   "a soldier crawling on their stomach over thick grass and leaves, one elbow pulling forward, clothing dragging across thick grass and leaves",
+   "a soldier crawling on their stomach over wet grass, one elbow pulling forward, clothing dragging across wet grass"
+  ]
+ },
+ {
+  "name": "player_crawl_gravel",
+  "seconds": 0.7,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a soldier crawling on their stomach over loose gravel, one elbow pulling forward, clothing dragging across loose gravel",
+   "a soldier crawling on their stomach over crunchy gravel, one elbow pulling forward, clothing dragging across crunchy gravel",
+   "a soldier crawling on their stomach over a gravel path, one elbow pulling forward, clothing dragging across a gravel path",
+   "a soldier crawling on their stomach over small stones and gravel, one elbow pulling forward, clothing dragging across small stones and gravel"
+  ]
+ },
+ {
+  "name": "player_crawl_sand",
+  "seconds": 0.7,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a soldier crawling on their stomach over dry sand, one elbow pulling forward, clothing dragging across dry sand",
+   "a soldier crawling on their stomach over soft beach sand, one elbow pulling forward, clothing dragging across soft beach sand",
+   "a soldier crawling on their stomach over loose desert sand, one elbow pulling forward, clothing dragging across loose desert sand",
+   "a soldier crawling on their stomach over damp sand, one elbow pulling forward, clothing dragging across damp sand"
+  ]
+ },
+ {
+  "name": "player_crawl_snow",
+  "seconds": 0.7,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a soldier crawling on their stomach over fresh snow, one elbow pulling forward, clothing dragging across fresh snow",
+   "a soldier crawling on their stomach over crunchy packed snow, one elbow pulling forward, clothing dragging across crunchy packed snow",
+   "a soldier crawling on their stomach over deep powder snow, one elbow pulling forward, clothing dragging across deep powder snow",
+   "a soldier crawling on their stomach over icy crusted snow, one elbow pulling forward, clothing dragging across icy crusted snow"
+  ]
+ },
+ {
+  "name": "player_crawl_wood",
+  "seconds": 0.7,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a soldier crawling on their stomach over wooden floorboards, one elbow pulling forward, clothing dragging across wooden floorboards",
+   "a soldier crawling on their stomach over an old creaky wooden floor, one elbow pulling forward, clothing dragging across an old creaky wooden floor",
+   "a soldier crawling on their stomach over a wooden deck, one elbow pulling forward, clothing dragging across a wooden deck",
+   "a soldier crawling on their stomach over hollow wooden planks, one elbow pulling forward, clothing dragging across hollow wooden planks"
+  ]
+ },
+ {
+  "name": "player_crawl_metal",
+  "seconds": 0.7,
+  "takes": 6,
+  "prompt": "x",
+  "prompts": [
+   "a soldier crawling on their stomach over a metal floor grate, one elbow pulling forward, clothing dragging across a metal floor grate",
+   "a soldier crawling on their stomach over a steel plate floor, one elbow pulling forward, clothing dragging across a steel plate floor",
+   "a soldier crawling on their stomach over a hollow metal walkway, one elbow pulling forward, clothing dragging across a hollow metal walkway",
+   "a soldier crawling on their stomach over sheet metal, one elbow pulling forward, clothing dragging across sheet metal"
+  ]
+ }
+]
