@@ -135,6 +135,14 @@ public class KnifeListener implements Listener
 				return;
 			}
 			if(wall != null)
+			{
+				// The blade hits something solid: a scrape of steel over the material's own hit sound (and no air swing on top)
+				org.bukkit.Location spot = from.clone().add(dir.clone().multiply(wall.distance())).toLocation(player.getWorld());
+				player.getWorld().playSound(spot, "mz:knife_clash", SoundCategory.PLAYERS, 1.0F, 0.95F + (float) Math.random() * 0.1F);
+				player.getWorld().playSound(spot, wall.block().getBlockData().getSoundGroup().getHitSound(), SoundCategory.BLOCKS, 1.0F, 0.8F);
+				player.setMetadata("mz_melee_hit", new org.bukkit.metadata.FixedMetadataValue(COMZombies.getPlugin(), Bukkit.getCurrentTick()));
+			}
+			if(wall != null)
 				ImpactMessages.send(wall.block(), from.clone().add(dir.clone().multiply(wall.distance())), wall.face(),
 						ImpactMessages.KNIFE, dir);
 		});

@@ -225,6 +225,7 @@ public class COMZombies extends JavaPlugin
 		m.registerEvents(new com.theprogrammingturkey.comz.listeners.InspectToolListener(), this);
 		m.registerEvents(new OnInventoryChangeEvent(), this);
 		m.registerEvents(new ScopeListener(), this);
+		m.registerEvents(new com.theprogrammingturkey.comz.listeners.GunSwitchSounds(), this);
 		m.registerEvents(new DoorProximityListener(), this);
 		m.registerEvents(new com.theprogrammingturkey.comz.listeners.ResourcePackListener(), this);
 		m.registerEvents(new com.theprogrammingturkey.comz.listeners.HurtSoundListener(), this);

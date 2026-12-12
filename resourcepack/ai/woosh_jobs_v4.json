@@ -1,0 +1,68 @@
+[
+ {
+  "name": "zombie_headshot",
+  "seconds": 0.9,
+  "takes": 8,
+  "prompts": [
+   "a powerful headshot, a deep heavy boom and thud with a loud bone-cracking pop and a wet burst of flesh and brain, huge punchy impact",
+   "a skull exploding from a high calibre bullet, a massive low thump, a sharp crack of bone and a thick bloody splatter",
+   "a brutal headshot hit, punchy bass impact, skull crunch and a juicy flesh splat"
+  ],
+  "prompt": "a powerful headshot, a deep heavy boom and thud with a loud bone-cracking pop and a wet burst of flesh and brain, huge punchy impact"
+ },
+ {
+  "name": "knife_clash",
+  "seconds": 0.8,
+  "takes": 6,
+  "prompts": [
+   "a knife blade striking stone, a sharp metallic clang with a gritty scrape and a bright ring",
+   "a steel knife hitting a hard wall, a short ringing metallic clash and a scratch",
+   "a blade slamming into concrete and glancing off, a hard clink, grind and ring"
+  ],
+  "prompt": "a knife blade striking stone, a sharp metallic clang with a gritty scrape and a bright ring"
+ },
+ {
+  "name": "bowie_start",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a person grabbing a large knife, a quick rustle of cloth, a firm leather handle grip and a short blade unsheathing steel scrape",
+   "a hand snatching a bowie knife from a sheath, leather squeak, metal sliding out and a tight grip click",
+   "a soldier drawing a combat knife, a fast steel shing and a hand clasping the handle"
+  ],
+  "prompt": "a person grabbing a large knife, a quick rustle of cloth, a firm leather handle grip and a short blade unsheathing steel scrape"
+ },
+ {
+  "name": "bowie_putaway",
+  "seconds": 0.9,
+  "takes": 6,
+  "prompts": [
+   "a person sliding a large knife back into a leather sheath, a slow steel scrape then a soft thunk and a snap of a strap",
+   "a hand sheathing a bowie knife, metal sliding into leather and a final click",
+   "a combat knife being put away into a sheath, leather rustle, metallic slide, a soft clasp"
+  ],
+  "prompt": "a person sliding a large knife back into a leather sheath, a slow steel scrape then a soft thunk and a snap of a strap"
+ },
+ {
+  "name": "gun_draw",
+  "seconds": 0.8,
+  "takes": 6,
+  "prompts": [
+   "a person grabbing a rifle from their back, a strap rustle, a firm hand grip on the metal and wood and a small mechanical clack",
+   "a soldier drawing a gun, cloth rustle, a quick handling clatter and a hand slapping the grip",
+   "a firearm being lifted and readied, a metallic shift, a short strap slide and a grip squeeze"
+  ],
+  "prompt": "a person grabbing a rifle from their back, a strap rustle, a firm hand grip on the metal and wood and a small mechanical clack"
+ },
+ {
+  "name": "gun_holster",
+  "seconds": 0.8,
+  "takes": 6,
+  "prompts": [
+   "a person slinging a rifle onto their back, a strap sliding, a soft metallic thump against clothing and a brief rustle",
+   "a gun being lowered and put away, a quiet metal clunk, leather holster rustle and a strap snap",
+   "a firearm tucked away, a dull weighty thud against cloth and a small buckle clink"
+  ],
+  "prompt": "a person slinging a rifle onto their back, a strap sliding, a soft metallic thump against clothing and a brief rustle"
+ }
+]

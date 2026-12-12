@@ -2003,5 +2003,128 @@
         "name": "mz:zombie_hurt_ai_5"
       }
     ]
+  },
+  "gun_draw": {
+    "sounds": [
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_0"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_1",
+        "weight": 2
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_1",
+        "weight": 1,
+        "pitch": 0.92
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_1",
+        "weight": 1,
+        "pitch": 1.08
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_2"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_3"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_4"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_draw_ai_5"
+      }
+    ]
+  },
+  "gun_holster": {
+    "sounds": [
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_0"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_1"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_2",
+        "weight": 2
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_2",
+        "weight": 1,
+        "pitch": 0.92
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_2",
+        "weight": 1,
+        "pitch": 1.08
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_3"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_4"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:gun_holster_ai_5"
+      }
+    ]
+  },
+  "knife_clash": {
+    "sounds": [
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_0",
+        "weight": 2
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_0",
+        "weight": 1,
+        "pitch": 0.92
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_0",
+        "weight": 1,
+        "pitch": 1.08
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_1"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_2"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_3"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_4"
+      },
+      {
+        "volume": 1.0,
+        "name": "mz:knife_clash_ai_5"
+      }
+    ]
   }
 }

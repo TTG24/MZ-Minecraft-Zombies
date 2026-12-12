@@ -1,0 +1,68 @@
+[
+ {
+  "name": "zombie_step",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "one wet fleshy zombie footstep, a heavy soft squelch of rotting meat and sagging skin slapping the ground with a faint bone creak",
+   "a decaying bare foot stepping in blood and wet flesh, a thick sticky squelch and a dull thud",
+   "a slow zombie step, flesh peeling and slapping, a moist meaty slump with a wet drag"
+  ],
+  "prompt": "one wet fleshy zombie footstep, a heavy soft squelch of rotting meat and sagging skin slapping the ground with a faint bone creak"
+ },
+ {
+  "name": "zombie_ambient",
+  "seconds": 2.6,
+  "takes": 6,
+  "prompts": [
+   "a zombie moaning low and long, a rotting throat groan with wet phlegm and a slow hungry wheeze, eerie and fleshy",
+   "an undead groan, a deep drawn-out guttural moan that wavers and cracks, breathy with a wet rattle",
+   "a zombie muttering a raspy groan then a gurgling sigh, throaty, decayed, close"
+  ],
+  "prompt": "a zombie moaning low and long, a rotting throat groan with wet phlegm and a slow hungry wheeze, eerie and fleshy"
+ },
+ {
+  "name": "zombie_headshot",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a skull popping from a headshot, a hollow bone crack then a wet burst of flesh and brain splattering",
+   "a head exploding in a bloody pop, bone shattering and a thick fleshy splat",
+   "a bullet smashing a skull, a sharp crunching pop with a juicy wet squelch"
+  ],
+  "prompt": "a skull popping from a headshot, a hollow bone crack then a wet burst of flesh and brain splattering"
+ },
+ {
+  "name": "zombie_death",
+  "seconds": 2.2,
+  "takes": 6,
+  "prompts": [
+   "a zombie dying with a very low groan, a deep bubbling moan through blood, a wet gurgling exhale and a heavy fleshy slump",
+   "an undead creature dying, a slow low blood-choked groan, liquid rattling in its throat and a thick wet thud",
+   "a zombie sinking down with a deep rumbling moan, blood gurgling, a final wet rattle"
+  ],
+  "prompt": "a zombie dying with a very low groan, a deep bubbling moan through blood, a wet gurgling exhale and a heavy fleshy slump"
+ },
+ {
+  "name": "zombie_hurt",
+  "seconds": 0.8,
+  "takes": 6,
+  "prompts": [
+   "a bullet hitting a zombie body, a meaty wet thud into flesh with a small squirt of blood and a short grunt",
+   "a fleshy bullet impact, a dense wet smack into meat and a hoarse wincing growl",
+   "a gunshot striking rotten flesh, a thick wet thump and a brief gurgle"
+  ],
+  "prompt": "a bullet hitting a zombie body, a meaty wet thud into flesh with a small squirt of blood and a short grunt"
+ },
+ {
+  "name": "knife_slash",
+  "seconds": 1.0,
+  "takes": 6,
+  "prompts": [
+   "a knife slashing through flesh, a wet slicing cut with skin parting and a splash of blood",
+   "a blade slashing across a body, a fast fleshy slice, a wet tearing swipe",
+   "a sharp knife cutting through meat, a quick wet slash with a soft squelch"
+  ],
+  "prompt": "a knife slashing through flesh, a wet slicing cut with skin parting and a splash of blood"
+ }
+]
