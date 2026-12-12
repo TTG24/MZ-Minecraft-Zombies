@@ -301,6 +301,12 @@ public class EntityListener implements Listener
 	/** The server tick each player last took a hit of each Hazard (by ordinal). */
 	private final Map<java.util.UUID, long[]> hazardHits = new HashMap<>();
 
+	@EventHandler
+	public void forgetHazardHits(org.bukkit.event.player.PlayerQuitEvent event)
+	{
+		hazardHits.remove(event.getPlayer().getUniqueId());
+	}
+
 	private static long[] newHazardHits()
 	{
 		long[] hits = new long[Hazard.values().length];

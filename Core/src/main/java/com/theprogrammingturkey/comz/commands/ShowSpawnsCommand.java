@@ -52,7 +52,7 @@ public class ShowSpawnsCommand extends SubCommand
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Usage: /z showspawns <arena> (or run it while standing in the arena)");
 			return true;
 		}
-		SHOWING.add(player.getUniqueId());
+		SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "ShowSpawns");
 		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Showing every spawn: " + Colors.DARK_GREEN + "green" + Colors.GRAY + " = always spawn ON, "
 				+ Colors.RED + "red" + Colors.GRAY + " = OFF. Stays on during setup commands. Run the command again to turn it off.");
 		loop(player, game);
@@ -61,13 +61,13 @@ public class ShowSpawnsCommand extends SubCommand
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
 		}
 		for(SpawnPoint sp : game.spawnManager.getPoints())
 			Highlight.box(player, sp.getLocation(), sp.isAlwaysActive() ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN, 1);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "ShowSpawns", () -> loop(player, game));
 	}
 }

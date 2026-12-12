@@ -41,7 +41,7 @@ public class Kit
 
 	public void load(JsonObject kitJson)
 	{
-		for(JsonElement weaponElem : kitJson.getAsJsonArray("weapons"))
+		for(JsonElement weaponElem : array(kitJson, "weapons"))
 		{
 			if(!weaponElem.isJsonObject())
 				continue;
@@ -56,7 +56,7 @@ public class Kit
 			this.weapons.add(weapon);
 		}
 
-		for(JsonElement perkElem : kitJson.getAsJsonArray("perks"))
+		for(JsonElement perkElem : array(kitJson, "perks"))
 		{
 			if(!perkElem.isJsonObject())
 				continue;
@@ -75,13 +75,13 @@ public class Kit
 		// Total points the player starts with. Everyone normally starts with 500.
 		points = CustomConfig.getInt(kitJson, "points", 500);
 
-		for(JsonElement roundRewardElem : kitJson.getAsJsonArray("round_rewards"))
+		for(JsonElement roundRewardElem : array(kitJson, "round_rewards"))
 		{
 			if(!roundRewardElem.isJsonObject())
 				continue;
 			JsonObject roundRewardJson = roundRewardElem.getAsJsonObject();
 			List<Weapon> rewardWeapons = new ArrayList<>();
-			for(JsonElement weaponElem : roundRewardJson.getAsJsonArray("weapons"))
+			for(JsonElement weaponElem : array(roundRewardJson, "weapons"))
 			{
 				if(!weaponElem.isJsonObject())
 					continue;
@@ -97,7 +97,7 @@ public class Kit
 			}
 
 			List<PerkType> rewardPerks = new ArrayList<>();
-			for(JsonElement perkElem : roundRewardJson.getAsJsonArray("perks"))
+			for(JsonElement perkElem : array(roundRewardJson, "perks"))
 			{
 				if(!perkElem.isJsonObject())
 					continue;
@@ -117,6 +117,13 @@ public class Kit
 
 			roundRewards.add(new RoundReward(roundEnd, rewardPoints, rewardWeapons, rewardPerks));
 		}
+	}
+
+	/** The named array of a kit entry, or an empty one when it is missing, so one incomplete entry cannot abort loading. */
+	private static com.google.gson.JsonArray array(JsonObject json, String key)
+	{
+		JsonElement e = json.get(key);
+		return e != null && e.isJsonArray() ? e.getAsJsonArray() : new com.google.gson.JsonArray();
 	}
 
 	public void givePlayerStartingItems(Player player)

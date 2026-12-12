@@ -89,6 +89,8 @@ public final class Buses implements Listener
 			return;
 		RUNNING.remove(bus);
 		TESTS.values().remove(bus);
+		if(bus.game != null && bus.game.busManager != null)
+			bus.game.busManager.forget(bus);
 		bus.remove();
 	}
 
@@ -191,7 +193,7 @@ public final class Buses implements Listener
 
 	public static boolean hasMod(Player p)
 	{
-		return p.getListeningPluginChannels().contains(CHANNEL);
+		return com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL);
 	}
 
 	/** Tells every player with the mod in the bus's world about it (again: they may have just come). */

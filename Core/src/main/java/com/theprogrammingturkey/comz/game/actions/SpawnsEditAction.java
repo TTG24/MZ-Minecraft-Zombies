@@ -42,6 +42,8 @@ public class SpawnsEditAction extends BaseAction
 		if(clicked == null || event.getAction() == Action.PHYSICAL)
 			return;
 		event.setCancelled(true);
+		if(event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND)
+			return; // (a click fires for both hands: the off-hand one would add a second spawn)
 
 		SpawnPoint existing = game.spawnManager.getSpawnPoint(clicked.getLocation());
 		if(existing != null)

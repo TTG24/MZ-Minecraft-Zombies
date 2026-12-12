@@ -64,6 +64,13 @@ public final class BusManager
 		}
 	}
 
+	/** A bus was removed (it broke down): this match has none now, so nothing keeps using its gone parts. */
+	void forget(Bus gone)
+	{
+		if(bus == gone)
+			bus = null;
+	}
+
 	/** The match is over: the bus goes (its riders put down at its doors). */
 	public void matchEnded()
 	{

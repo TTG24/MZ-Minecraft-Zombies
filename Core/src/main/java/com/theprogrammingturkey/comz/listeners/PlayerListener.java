@@ -80,6 +80,8 @@ public class PlayerListener implements Listener
 	{
 		com.theprogrammingturkey.comz.game.ArenaInstances.INSTANCE.cancelQueue(event.getPlayer().getUniqueId());
 		Player player = event.getPlayer();
+		com.theprogrammingturkey.comz.util.TitleHold.forget(player);
+		com.theprogrammingturkey.comz.commands.CommandManager.INSTANCE.forgetPlayer(player);
 		com.theprogrammingturkey.comz.game.CachedPlayerInfo.setQuitting(player.getUniqueId(), true);
 		if(GameManager.INSTANCE.isPlayerInGame(player))
 		{

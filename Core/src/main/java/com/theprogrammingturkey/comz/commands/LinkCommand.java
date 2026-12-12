@@ -163,7 +163,7 @@ public class LinkCommand extends SubCommand
 					player.sendMessage(Colors.GRAY + " - " + r.name + ": " + (r.maxX - r.minX + 1) + "x" + (r.maxY - r.minY + 1) + "x" + (r.maxZ - r.minZ + 1)
 							+ " at " + r.minX + ", " + r.minY + ", " + r.minZ + " -> "
 							+ connection(game, r, linksToLinks));
-				SHOWING.add(player.getUniqueId());
+				SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "Link");
 				loop(player, game);
 			}
 		}
@@ -184,13 +184,13 @@ public class LinkCommand extends SubCommand
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
 		}
 		drawLinks(player, game);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "Link", () -> loop(player, game));
 	}
 
 	/** Turns this outline off for the player (used by /z showall to turn every outline off). */

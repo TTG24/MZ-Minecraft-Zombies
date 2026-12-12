@@ -92,6 +92,8 @@ public class Door
 		saveJson.add("blocks", blocksJson);
 		for(Map.Entry<Block, Material> block : blocks.entrySet())
 		{
+			if(block.getValue() == null)
+				continue; // (a block whose saved material could not be read: skipped, not the whole save lost)
 			JsonObject blockJson = CustomConfig.locationToJsonNoWorld(block.getKey().getLocation());
 			blockJson.addProperty("material", block.getValue().getKey().getKey());
 			String data = getBlockData(block.getKey());
@@ -238,7 +240,11 @@ public class Door
 			if(block.getType().equals(Material.AIR))
 				continue;
 
-			COMZombies.scheduleTask(interval, () -> BlockUtils.setBlockToAir(block));
+			COMZombies.scheduleTask(interval, () ->
+			{
+				if(isOpened) // (closed again, or the match reset, before this block's turn: it stays)
+					BlockUtils.setBlockToAir(block);
+			});
 			interval += 1;
 		}
 		isOpened = true;

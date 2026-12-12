@@ -37,9 +37,53 @@ public class SpawnManager
 		roundSpawnerMap.put(RoundSpawnType.HELL_HOUNDS, new HellHoundSpawner());
 	}
 
+	/** The match's mobs: an ordered list that also keeps a set, so {@code contains} (asked per mob, per shot) is O(1). */
+	private static final class MobList extends ArrayList<Mob>
+	{
+		private final java.util.Set<Mob> members = new java.util.HashSet<>();
+
+		@Override
+		public boolean add(Mob mob)
+		{
+			members.add(mob);
+			return super.add(mob);
+		}
+
+		@Override
+		public boolean remove(Object o)
+		{
+			boolean removed = super.remove(o);
+			if(removed && !super.contains(o))
+				members.remove(o);
+			return removed;
+		}
+
+		@Override
+		public Mob remove(int index)
+		{
+			Mob mob = super.remove(index);
+			if(!super.contains(mob))
+				members.remove(mob);
+			return mob;
+		}
+
+		@Override
+		public void clear()
+		{
+			members.clear();
+			super.clear();
+		}
+
+		@Override
+		public boolean contains(Object o)
+		{
+			return members.contains(o);
+		}
+	}
+
 	private final Game game;
 	private final List<SpawnPoint> points = new ArrayList<>();
-	private final List<Mob> mobs = new ArrayList<>();
+	private final List<Mob> mobs = new MobList();
 	// Idle zombies: when each last hit a player (or a barrier, or was close to a player), and when it was last respawned
 	private final Map<Mob, Long> lastActive = new HashMap<>();
 	private final Map<Mob, Long> lastRespawn = new HashMap<>();
@@ -315,7 +359,7 @@ public class SpawnManager
 	{
 		// The spawn delay shrinks a little every round that is played, so jumping ahead has to shrink it as well, otherwise a
 		// forced round 50 spawns at the speed of round 2. nextWave() divides once more, so this is the value before that.
-		double base = COMZombies.getPlugin().getConfig().getInt("config.gameSettings.zombieSpawnDelay");
+		double base = COMZombies.getPlugin().getConfig().getDouble("config.gameSettings.zombieSpawnDelay");
 		spawnInterval = Math.max(0.5, base / Math.pow(spawnDelayFactor, Math.max(0, round - 1)));
 		spawnGen++;
 		extractionDelay = 0;
@@ -420,6 +464,8 @@ public class SpawnManager
 				return;
 
 			Mob ent = roundSpawner.spawnEntity(game, finalPoint, wave);
+			if(ent == null)
+				return; // (nothing was spawned: a null in the list would fail the update every tick and the round could never end)
 			mobs.add(ent);
 			MobCollision.add(ent);
 
@@ -697,19 +743,39 @@ public class SpawnManager
 		game.scoreboard.update();
 	}
 
+	// The players a zombie can go for, worked out once a tick (every zombie asks every tick)
+	private int huntableTick = -1;
+	private final List<Player> huntable = new ArrayList<>();
+
+	private List<Player> huntable()
+	{
+		int now = org.bukkit.Bukkit.getCurrentTick();
+		if(now != huntableTick)
+		{
+			huntableTick = now;
+			huntable.clear();
+			for(Player pl : game.getPlayersInGame())
+			{
+				if(!pl.isOnline() || pl.isDead() || pl.getGameMode() == GameMode.CREATIVE || pl.getGameMode() == GameMode.SPECTATOR)
+					continue;
+				if(game.downedPlayerManager.isDownedPlayer(pl))
+					continue;
+				huntable.add(pl);
+			}
+		}
+		return huntable;
+	}
+
 	public Player getNearestPlayer(Entity e)
 	{
 		Player closestPlayer = null;
 		double dist = Double.MAX_VALUE;
-		for(Player pl : game.getPlayersInGame())
+		Location at = e.getLocation();
+		for(Player pl : huntable())
 		{
-			if(!pl.isOnline() || pl.isDead() || !pl.getWorld().equals(e.getWorld())
-					|| pl.getGameMode() == GameMode.CREATIVE || pl.getGameMode() == GameMode.SPECTATOR)
+			if(!pl.getWorld().equals(at.getWorld()))
 				continue;
-			if(game.downedPlayerManager.isDownedPlayer(pl))
-				continue;
-
-			double dist2 = pl.getLocation().distanceSquared(e.getLocation()); // (squared: same order, no square root)
+			double dist2 = pl.getLocation().distanceSquared(at); // (squared: same order, no square root)
 			if(dist > dist2)
 			{
 				closestPlayer = pl;
@@ -866,6 +932,7 @@ public class SpawnManager
 		deadEnds.clear();
 		// Per-zombie timers: a zombie that left the list another way would otherwise stay here (and keep its world loaded)
 		lastActive.clear();
+		farSince.clear();
 		lastRespawn.clear();
 		lost.clear();
 		noOpenSpawnWarned = false;
@@ -873,7 +940,7 @@ public class SpawnManager
 		this.canSpawn = false;
 		this.mobsSpawned = 0;
 		this.mobsToSpawn = 0;
-		this.spawnInterval = COMZombies.getPlugin().getConfig().getInt("config.gameSettings.zombieSpawnDelay");
+		this.spawnInterval = COMZombies.getPlugin().getConfig().getDouble("config.gameSettings.zombieSpawnDelay");
 	}
 
 	public String getNewSpawnPointNum()

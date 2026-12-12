@@ -37,7 +37,7 @@ public final class RoundMessages
 	 */
 	public static boolean send(Player player, int round)
 	{
-		if(!player.getListeningPluginChannels().contains(CHANNEL))
+		if(!com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 			return false;
 		write(player, round);
 		return true;
@@ -47,7 +47,7 @@ public final class RoundMessages
 	{
 		for(Player player : Bukkit.getOnlinePlayers())
 		{
-			if(!player.getListeningPluginChannels().contains(CHANNEL))
+			if(!com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 				continue;
 			int round = 0;
 			if(GameManager.INSTANCE.isPlayerInGame(player))

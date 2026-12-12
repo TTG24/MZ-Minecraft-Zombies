@@ -54,7 +54,7 @@ public class ShowDoorsCommand extends SubCommand
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "Usage: /z showdoors <arena> (or run it while standing in the arena)");
 			return true;
 		}
-		SHOWING.add(player.getUniqueId());
+		SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "ShowDoors");
 		CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "Showing " + game.doorManager.getDoors().size() + " door(s): cyan = normal, purple = needs power. Run the command again to turn it off.");
 		loop(player, game);
 		return true;
@@ -62,13 +62,13 @@ public class ShowDoorsCommand extends SubCommand
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
 		}
 		for(Door door : game.doorManager.getDoors())
 			Highlight.blocks(player, door.getBlocks(), door.requiresPower() ? POWER_DOOR : Highlight.DOOR, 2);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "ShowDoors", () -> loop(player, game));
 	}
 }

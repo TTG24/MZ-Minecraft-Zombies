@@ -8,6 +8,7 @@ import com.theprogrammingturkey.comz.COMZombies;
 import com.theprogrammingturkey.comz.config.COMZConfig;
 import org.bukkit.entity.Player;
 
+import com.theprogrammingturkey.comz.game.GameManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +43,7 @@ public class KitManager
 			return;
 		}
 		JsonObject jsonObject = jsonElement.getAsJsonObject();
+		kits.clear(); // a reload would otherwise add every kit a second time
 		for(Map.Entry<String, JsonElement> kitJson : jsonObject.entrySet())
 		{
 			if(kitJson.getValue().isJsonObject())
@@ -55,14 +57,22 @@ public class KitManager
 
 	public static void giveOutKits(Game game)
 	{
-		for(Player player : selectedKits.keySet())
-			selectedKits.get(player).givePlayerStartingItems(player);
+		for(Map.Entry<Player, Kit> e : new ArrayList<>(selectedKits.entrySet()))
+			if(GameManager.INSTANCE.getGame(e.getKey()) == game)
+				e.getValue().givePlayerStartingItems(e.getKey());
 	}
 
 	public static void giveOutKitRoundRewards(Game game)
 	{
-		for(Player player : selectedKits.keySet())
-			selectedKits.get(player).handOutRoundRewards(game.getWave() - 1, player);
+		for(Map.Entry<Player, Kit> e : new ArrayList<>(selectedKits.entrySet()))
+			if(GameManager.INSTANCE.getGame(e.getKey()) == game)
+				e.getValue().handOutRoundRewards(game.getWave() - 1, e.getKey());
+	}
+
+	/** Forgets the kits picked in this match (and any picked by players who have since left), so they don't carry into the next one. */
+	public static void clearSelections(Game game)
+	{
+		selectedKits.keySet().removeIf(p -> !p.isOnline() || GameManager.INSTANCE.getGame(p) == game || GameManager.INSTANCE.getGame(p) == null);
 	}
 
 	public static void addPlayersSelectedKit(Player player, Kit kit)

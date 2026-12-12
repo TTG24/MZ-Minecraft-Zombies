@@ -46,14 +46,14 @@ public final class GunAnimMessages
 	{
 		byte[] data = ByteBuffer.allocate(6).putInt(player.getEntityId()).putShort((short) Math.max(1, Math.min(Short.MAX_VALUE, ticks))).array();
 		for(Player p : player.getWorld().getPlayers())
-			if(p.getListeningPluginChannels().contains(PAP) && p.getLocation().distanceSquared(player.getLocation()) <= RANGE_SQUARED)
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, PAP) && p.getLocation().distanceSquared(player.getLocation()) <= RANGE_SQUARED)
 				p.sendPluginMessage(COMZombies.getPlugin(), PAP, data);
 	}
 
 	/** Whether this player's client draws tracers (has the mod). */
 	public static boolean drawsTracers(Player p)
 	{
-		return p.getListeningPluginChannels().contains(TRACER);
+		return com.theprogrammingturkey.comz.util.ModChannels.has(p, TRACER);
 	}
 
 	/** A shot from `from` to `to`: a tracer for everyone near with the mod, the old particle line for everyone else. */
@@ -164,7 +164,7 @@ public final class GunAnimMessages
 		byte[] data = ByteBuffer.allocate(7).putInt(shooter.getEntityId()).put(kind)
 				.putShort((short) Math.max(1, Math.min(Short.MAX_VALUE, ticks))).array();
 		for(Player p : shooter.getWorld().getPlayers())
-			if(p.getListeningPluginChannels().contains(CHANNEL) && p.getLocation().distanceSquared(shooter.getLocation()) <= RANGE_SQUARED)
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL) && p.getLocation().distanceSquared(shooter.getLocation()) <= RANGE_SQUARED)
 				p.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
 		// the gun's handling sounds the mod plays with it, for those without the mod
 		HandlingSounds.mirror(shooter, kind, ticks);

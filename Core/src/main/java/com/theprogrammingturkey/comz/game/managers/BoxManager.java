@@ -50,7 +50,7 @@ public class BoxManager
 			int cost = CustomConfig.getInt(boxJson, "cost", 2000);
 			String boxId = CustomConfig.getString(boxJson, "id", "MISSING");
 			boolean chest = CustomConfig.getBoolean(boxJson, "chest", false);
-			RandomBox point = new RandomBox(loc, BlockFace.valueOf(facing), game, boxId, cost, chest);
+			RandomBox point = new RandomBox(loc, face(facing, BlockFace.NORTH), game, boxId, cost, chest);
 			boxes.add(point);
 		}
 	}
@@ -263,5 +263,16 @@ public class BoxManager
 				game.sendMessageToPlayers(Colors.GOLD + "The mystery box has moved!");
 			}
 		});
+	}
+	/** A block face by name; a missing or unknown name gives the fallback instead of aborting the whole arena load. */
+	private static BlockFace face(String name, BlockFace fallback)
+	{
+		try
+		{
+			return BlockFace.valueOf(name.toUpperCase());
+		} catch(IllegalArgumentException e)
+		{
+			return fallback;
+		}
 	}
 }

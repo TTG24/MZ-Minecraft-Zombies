@@ -44,6 +44,10 @@ public final class ZombieBrain
 
 	private static final class State
 	{
+		/** The block its rooms were last worked out for: the answer only changes when it steps to another block. */
+		boolean roomsKnown;
+		int roomX, roomY, roomZ;
+		org.bukkit.World roomWorld;
 		List<int[]> route;
 		int index;
 		Location routeGoal;
@@ -459,6 +463,14 @@ public final class ZombieBrain
 	{
 		if(!game.roomManager.hasRooms())
 			return Set.of();
+		int x = at.getBlockX(), y = at.getBlockY(), z = at.getBlockZ();
+		if(s.roomsKnown && s.roomX == x && s.roomY == y && s.roomZ == z && s.roomWorld == at.getWorld())
+			return s.lastRooms;
+		s.roomsKnown = true;
+		s.roomX = x;
+		s.roomY = y;
+		s.roomZ = z;
+		s.roomWorld = at.getWorld();
 		List<Room> now = game.roomManager.roomsAt(at);
 		if(!now.isEmpty())
 			s.lastRooms = new java.util.HashSet<>(now);
@@ -798,8 +810,12 @@ public final class ZombieBrain
 			}
 			catch(ReflectiveOperationException | RuntimeException e)
 			{
-				moveControlBroken = true;
-				COMZombies.log.warning("[ZombieBrain] Minecraft's movement control can't be used (" + e + "); zombies are moved directly");
+				// Only a method that could not be found rules it out for good; one mob failing once just moves directly this time
+				if(setWantedPosition == null)
+				{
+					moveControlBroken = true;
+					COMZombies.log.warning("[ZombieBrain] Minecraft's movement control can't be used (" + e + "); zombies are moved directly");
+				}
 			}
 		}
 		Location at = mob.getLocation();

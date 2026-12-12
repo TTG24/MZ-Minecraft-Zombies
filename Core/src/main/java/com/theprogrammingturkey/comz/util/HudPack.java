@@ -162,7 +162,7 @@ public final class HudPack implements Listener
 	/** Is this player in a running game, without the mod, with the server's packs? */
 	private static boolean wants(Player player)
 	{
-		if(player.getListeningPluginChannels().contains(HudMessages.CHANNEL) || noPack.contains(player.getUniqueId()))
+		if(com.theprogrammingturkey.comz.util.ModChannels.has(player, HudMessages.CHANNEL) || noPack.contains(player.getUniqueId()))
 			return false;
 		if(!GameManager.INSTANCE.isPlayerInGame(player))
 			return false;
@@ -431,15 +431,20 @@ public final class HudPack implements Listener
 							try
 							{
 								BufferedImage img = ImageIO.read(new ByteArrayInputStream(r.body()));
-								if(img != null)
-									BY_SKIN.put(url, read(img));
+								BY_SKIN.put(url, img != null ? read(img) : PLACEHOLDER);
 							}
 							catch(Exception e)
 							{
+								BY_SKIN.put(url, PLACEHOLDER); // (not asked for again every 2 ticks)
 								COMZombies.log.warning("[HudPack] Could not read the skin " + url + ": " + e);
 							}
 						})
-						.whenComplete((r, t) -> FETCHING.remove(url));
+						.whenComplete((r, t) ->
+						{
+							if(t != null)
+								BY_SKIN.putIfAbsent(url, PLACEHOLDER); // (the download failed: a grey face, not a new request every 2 ticks)
+							FETCHING.remove(url);
+						});
 			return PLACEHOLDER;
 		}
 

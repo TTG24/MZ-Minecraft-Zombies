@@ -764,7 +764,7 @@ final class BusSiege
 		int action = what == null ? 6 : what.equals("hang") ? 5 : what.equals("walk") ? 13 : 14;
 		byte[] data = java.nio.ByteBuffer.allocate(5).putInt(mob.getEntityId()).put((byte) action).array();
 		for(Player p : bus.world.getPlayers())
-			if(p.getListeningPluginChannels().contains(SpecialZombies.CHANNEL) && p.getLocation().distanceSquared(mob.getLocation()) <= 96 * 96)
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, SpecialZombies.CHANNEL) && p.getLocation().distanceSquared(mob.getLocation()) <= 96 * 96)
 				p.sendPluginMessage(COMZombies.getPlugin(), SpecialZombies.CHANNEL, data);
 	}
 

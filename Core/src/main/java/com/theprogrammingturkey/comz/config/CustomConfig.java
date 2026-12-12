@@ -120,9 +120,20 @@ public class CustomConfig
 
 	public void saveConfig(JsonObject json)
 	{
-		try(Writer writer = new FileWriter(file))
+		// Written beside the file and moved over it, so a crash mid-write cannot leave a half-written (or empty) file
+		java.nio.file.Path target = file.toPath();
+		java.nio.file.Path temp = target.resolveSibling(file.getName() + ".tmp");
+		try(Writer writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8))
 		{
 			GSON.toJson(json, writer);
+			writer.close();
+			try
+			{
+				Files.move(temp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+			} catch(java.nio.file.AtomicMoveNotSupportedException e)
+			{
+				Files.move(temp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			}
 		} catch(IOException e)
 		{
 			COMZombies.log.log(Level.SEVERE, COMZombies.CONSOLE_PREFIX + "Unable to save " + config.getFileName() + "!", e);

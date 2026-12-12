@@ -135,8 +135,15 @@ public class GunInstance extends WeaponInstance
 			Game game = GameManager.INSTANCE.getGame(player);
 			com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.RELOAD,
 					ConfigManager.getMainConfig().reloadTime * 20L);
+			final var reloadingGun = gun;
 			COMZombies.scheduleTask(ConfigManager.getMainConfig().reloadTime * 20L, () ->
 			{
+				// The player left, or this gun was swapped or upgraded meanwhile: nothing to finish (it would overwrite the new gun)
+				if(GameManager.INSTANCE.getGame(player) != game || gun != reloadingGun)
+				{
+					isReloading = false;
+					return;
+				}
 				if(!(totalAmmo - (gun.clipAmmo - clipAmmo) < 0))
 				{
 					totalAmmo -= (gun.clipAmmo - clipAmmo);
@@ -181,7 +188,8 @@ public class GunInstance extends WeaponInstance
 	@Override
 	public void maxAmmo()
 	{
-		if(GameManager.INSTANCE.getGame(player).doesMaxAmmoReplenishClip())
+		Game current = GameManager.INSTANCE.getGame(player);
+		if(current != null && current.doesMaxAmmoReplenishClip())
 			clipAmmo = gun.clipAmmo;
 		super.maxAmmo();
 	}

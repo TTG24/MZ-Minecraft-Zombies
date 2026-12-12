@@ -163,8 +163,21 @@ public final class Bus
 		siege = new BusSiege(this);
 		at = target = 0;
 		s = stopS[0];
-		place();
-		spawn();
+		try
+		{
+			place();
+			spawn();
+		} catch(RuntimeException e)
+		{
+			// Whatever was already put in the world would stay there for good (the bus never starts, so nothing removes it)
+			try
+			{
+				remove();
+			} catch(RuntimeException ignored)
+			{
+			}
+			throw e;
+		}
 	}
 
 	private double frontDoorZ()
@@ -1079,7 +1092,7 @@ public final class Bus
 		double killSpeed = setting("killSpeed", 3.5);
 		for(Entity e : world.getNearbyEntities(center(), 8, 4, 8))
 		{
-			if(!(e instanceof LivingEntity le) || le.isDead() || isOurs(e) || Buses.isBusEntity(e) || siege.holds(e))
+			if(!(e instanceof LivingEntity le) || le.isDead() || Buses.isBusEntity(e) || isOurs(e) || siege.holds(e))
 				continue;
 			if(e instanceof Player p && (p.getGameMode() == GameMode.SPECTATOR || aboard(p)))
 				continue;

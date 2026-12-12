@@ -154,11 +154,11 @@ public class GameManager
 
 	public void disableAllArenas()
 	{
+		for(Game game : games)
+			for(Door door : game.doorManager.getDoors())
+				door.closeDoor();
 		for(Game gl : games)
 		{
-			for(Game game : games)
-				for(Door door : game.doorManager.getDoors())
-					door.closeDoor();
 			gl.endGame();
 			gl.resetSpawnLocationBlocks();
 		}

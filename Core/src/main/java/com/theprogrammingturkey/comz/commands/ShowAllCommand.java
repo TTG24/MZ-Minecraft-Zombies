@@ -98,14 +98,14 @@ public class ShowAllCommand extends SubCommand
 				+ "): gold outline with a post (details: /z extracts)");
 		player.sendMessage(Colors.GRAY + " - " + Colors.YELLOW + "Warps" + Colors.GRAY + " (" + warps + "): pale yellow (player spawn, spectator, lobby)");
 		player.sendMessage(Colors.GRAY + " - " + Colors.GREEN + "Arena corners" + Colors.GRAY + ": blue box");
-		SHOWING.add(player.getUniqueId());
+		SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "ShowAll");
 		loop(player, game);
 		return true;
 	}
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
@@ -154,7 +154,7 @@ public class ShowAllCommand extends SubCommand
 		ExtractCommand.drawPoints(player, game);
 		// Last: if a big arena reaches the outline limit, only some side tiles are missing
 		BarriersCommand.drawSides(player, game);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "ShowAll", () -> loop(player, game));
 	}
 
 	/** A warp point: the two blocks a player stands in. */

@@ -175,7 +175,7 @@ public class BusCommand extends SubCommand
 					CommandUtil.sendMessageToPlayer(player, Colors.GRAY + "Bus route drawing turned off.");
 					return true;
 				}
-				SHOWING.add(player.getUniqueId());
+				SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "Bus");
 				CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Drawing " + game.getName() + "'s bus route: " + Colors.GOLD + "orange"
 						+ Colors.GRAY + " the way it drives, " + Colors.RED + "red" + Colors.GRAY + " its points, " + Colors.GREEN + "green" + Colors.GRAY
 						+ " its stops. Run it again to stop.");
@@ -435,13 +435,13 @@ public class BusCommand extends SubCommand
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
 		}
 		draw(player, game);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "Bus", () -> loop(player, game));
 	}
 
 	/** One frame of the route: the curve the bus drives, its points and its stops (near the player). */

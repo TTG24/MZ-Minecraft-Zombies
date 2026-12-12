@@ -186,9 +186,19 @@ public class RayTrace
 		stoppedAt = stop;
 		double len = direction.length();
 		List<Vector> positions = traverse(len < 1.0E-9 ? 0 : stop / len, (float) (ACCURACY / Math.max(len, 1.0E-9)));
+		// Only mobs near the ray's reach are tested at every step along it (a far one, even a giant, can't be hit)
+		double reach = stop + 12;
+		List<Mob> near = new ArrayList<>(ents.size());
+		for(Mob mob : ents)
+		{
+			Location l = mob.getLocation();
+			double dx = l.getX() - origin.getX(), dy = l.getY() - origin.getY(), dz = l.getZ() - origin.getZ();
+			if(dx * dx + dy * dy + dz * dz <= reach * reach)
+				near.add(mob);
+		}
 		for(Vector position : positions)
 		{
-			for(Entity ent : ents)
+			for(Entity ent : near)
 				if(!hit.containsKey(ent) && (ent instanceof org.bukkit.entity.LivingEntity living
 						&& com.theprogrammingturkey.comz.game.Crawlers.isCrawler(ent)
 						? com.theprogrammingturkey.comz.game.Crawlers.contains(living, position)

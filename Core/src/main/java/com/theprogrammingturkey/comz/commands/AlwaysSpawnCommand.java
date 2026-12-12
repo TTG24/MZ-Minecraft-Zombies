@@ -56,6 +56,7 @@ public class AlwaysSpawnCommand extends SubCommand
 					on++;
 			CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Green" + Colors.GRAY + " = always spawn ON (" + on + "), "
 					+ Colors.RED + "red" + Colors.GRAY + " = OFF, locked by doors (" + (game.spawnManager.getPoints().size() - on) + "). Use the command again to turn it off.");
+			com.theprogrammingturkey.comz.util.Highlight.restart(player, "AlwaysSpawn");
 			loop(player, game);
 			return true;
 		}
@@ -105,14 +106,14 @@ public class AlwaysSpawnCommand extends SubCommand
 	/** Keeps outlining until the player runs the command again (or leaves). */
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
 		}
 		for(SpawnPoint sp : game.spawnManager.getPoints())
 			Highlight.box(player, sp.getLocation(), sp.isAlwaysActive() ? Highlight.LINKED_SPAWN : Highlight.OTHER_SPAWN);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "AlwaysSpawn", () -> loop(player, game));
 	}
 
 	/** Outlines every spawn of the arena for a while: green when always spawn is on, red when it is off. */

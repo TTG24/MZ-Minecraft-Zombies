@@ -121,7 +121,10 @@ public class TeleporterSign implements IGameSign
 	{
 		int seconds = COMZombies.getPlugin().getConfig().getInt("config.gameSettings.teleporterCooldown", 0);
 		if(seconds > 0)
+		{
+			COOLDOWNS.values().removeIf(t -> t < System.currentTimeMillis()); // (expired ones would pile up, one per teleporter)
 			COOLDOWNS.put(sign.getWorld().getName() + ":" + com.theprogrammingturkey.comz.game.TeleporterLinks.key(sign), System.currentTimeMillis() + seconds * 1000L);
+		}
 	}
 
 	@Override

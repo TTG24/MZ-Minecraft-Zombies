@@ -59,7 +59,7 @@ public final class PowerUpHud
 
 	private static boolean modded(Player p)
 	{
-		return p.getListeningPluginChannels().contains(CHANNEL);
+		return com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL);
 	}
 
 	/** Every tick while something runs (or drops lie about): brings each player's display up to date. */

@@ -60,7 +60,7 @@ public final class ZombieShock
 				0.95f + COMZombies.rand.nextFloat() * 0.1f);
 		byte[] data = ByteBuffer.allocate(7).putInt(mob.getEntityId()).put((byte) variant).putShort((short) TICKS).array();
 		for(Player p : mob.getWorld().getPlayers())
-			if(p.getListeningPluginChannels().contains(CHANNEL) && p.getLocation().distanceSquared(mob.getLocation()) <= RANGE * RANGE)
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL) && p.getLocation().distanceSquared(mob.getLocation()) <= RANGE * RANGE)
 				p.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
 		final long match = game.getMatchGeneration();
 		final float yaw = mob.getLocation().getYaw();
@@ -93,7 +93,7 @@ public final class ZombieShock
 		double h = mob.getHeight();
 		for(Player p : mob.getWorld().getPlayers())
 		{
-			if(p.getListeningPluginChannels().contains(CHANNEL) || p.getLocation().distanceSquared(base) > RANGE * RANGE)
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL) || p.getLocation().distanceSquared(base) > RANGE * RANGE)
 				continue;
 			p.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, h * 0.55, 0), 6, 0.25, h * 0.3, 0.25, 0.15);
 			// an arc: a short jagged run of light between two points on the body

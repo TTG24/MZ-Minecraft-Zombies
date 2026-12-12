@@ -181,7 +181,7 @@ public class RoomCommand extends SubCommand
 						+ " Run it again to turn the outlines off.");
 				for(Room r : rooms)
 					describe(player, game, r);
-				SHOWING.add(player.getUniqueId());
+				SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "Room");
 				loop(player, game);
 			}
 		}
@@ -255,13 +255,13 @@ public class RoomCommand extends SubCommand
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
 		}
 		drawRooms(player, game);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "Room", () -> loop(player, game));
 	}
 
 	/** Turns this outline off for the player (used by /z showall to turn every outline off). */

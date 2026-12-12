@@ -265,6 +265,8 @@ public class COMZombies extends JavaPlugin
 		com.theprogrammingturkey.comz.util.Backups.stop();
 		// Persist current session points before endAll() clears them from the map.
 		PointManager.INSTANCE.saveAll();
+		com.theprogrammingturkey.comz.util.DelayedSave.flushAll();
+		com.theprogrammingturkey.comz.leaderboards.Leaderboard.flushLeaderboard();
 		DoorProximityManager.INSTANCE.stop();
 		com.theprogrammingturkey.comz.util.Highlight.clearAll();
 		com.theprogrammingturkey.comz.game.BoxEffects.clearAll();

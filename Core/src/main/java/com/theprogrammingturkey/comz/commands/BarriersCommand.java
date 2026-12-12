@@ -82,14 +82,14 @@ public class BarriersCommand extends SubCommand
 		}
 		player.sendMessage((withSide == barriers.size() ? Colors.DARK_GREEN : Colors.RED) + "" + withSide + " of " + barriers.size()
 				+ " windows have a zombie side." + (withSide == barriers.size() ? "" : Colors.GRAY + " Set the others with /z editbarrier <id>, then type side (standing on the zombie side) or side auto."));
-		SHOWING.add(player.getUniqueId());
+		SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "Barriers");
 		highlight(player, game);
 		return true;
 	}
 
 	private static void highlight(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
@@ -101,7 +101,7 @@ public class BarriersCommand extends SubCommand
 			Highlight.blocks(player, b.getBlocks(), color, 2);
 		}
 		drawSides(player, game);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> highlight(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "Barriers", () -> highlight(player, game));
 	}
 
 	/**

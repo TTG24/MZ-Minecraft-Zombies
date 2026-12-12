@@ -92,13 +92,34 @@ public class Leaderboard
 			return;
 		}
 		JsonObject statsJson = jsonElement.getAsJsonObject();
+		ALL_PLAYERS.clear(); // a reload would otherwise list every player twice
 		for(Map.Entry<String, JsonElement> entry : statsJson.entrySet())
 			if(entry.getValue().isJsonObject())
 				Leaderboard.addPlayerStats(PlayerStats.loadPlayerStats(entry.getKey(), entry.getValue().getAsJsonObject()));
 	}
 
+	private static boolean savePending = false;
+
+	/** Asks for the stats to be saved: they are written a few seconds later, once, however many changes come in meanwhile. */
 	public static void saveLeaderboard()
 	{
+		if(savePending)
+			return;
+		savePending = true;
+		if(COMZombies.getPlugin() == null || !COMZombies.getPlugin().isEnabled())
+		{
+			flushLeaderboard();
+			return;
+		}
+		COMZombies.scheduleTask(100, Leaderboard::flushLeaderboard);
+	}
+
+	/** Writes the stats now (also on shutdown, so nothing waiting is lost). */
+	public static void flushLeaderboard()
+	{
+		if(!savePending)
+			return; // nothing changed (and a stats file that failed to load must never be overwritten with an empty one)
+		savePending = false;
 		JsonObject playerStatsJson = new JsonObject();
 		for(PlayerStats playerStats : ALL_PLAYERS)
 			playerStatsJson.add(playerStats.getPlayerUUID(), playerStats.save());

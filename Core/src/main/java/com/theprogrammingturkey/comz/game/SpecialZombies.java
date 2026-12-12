@@ -147,6 +147,8 @@ public final class SpecialZombies
 	public static void apply(Zombie zombie, String kind, float health)
 	{
 		zombie.setMetadata(META, new FixedMetadataValue(COMZombies.getPlugin(), kind));
+		if(SCREAMER.equals(kind))
+			SCREAMERS.add(zombie.getUniqueId());
 		if(GIANT.equals(kind))
 		{
 			float h = (float) (health * setting("giantHealth", 1.5));
@@ -174,6 +176,9 @@ public final class SpecialZombies
 		eq.setHelmet(marker);
 		eq.setHelmetDropChance(0f);
 	}
+
+	/** Screamers' ids: the tick only looks at these, instead of reading every zombie's metadata. */
+	private static final java.util.Set<java.util.UUID> SCREAMERS = new java.util.HashSet<>();
 
 	/** Its kind (screamer, giant, soldier), or null for an ordinary zombie. */
 	public static String kindOf(Entity e)
@@ -228,9 +233,11 @@ public final class SpecialZombies
 			if(game.getStatus() != Game.GameStatus.INGAME)
 				continue;
 			for(Mob mob : new java.util.ArrayList<>(game.spawnManager.getEntities()))
-				if(SCREAMER.equals(kindOf(mob)) && mob.isValid() && mob.hasAI() && !Crawlers.isCrawler(mob))
+				if(SCREAMERS.contains(mob.getUniqueId()) && SCREAMER.equals(kindOf(mob)) && mob.isValid() && mob.hasAI() && !Crawlers.isCrawler(mob))
 					screamer(game, mob, now);
 		}
+		if(now % 200 == 0)
+			SCREAMERS.removeIf(id -> !(Bukkit.getEntity(id) instanceof Mob m) || !m.isValid());
 		// Alerted zombies calm down again
 		for(var it = ALERTED.entrySet().iterator(); it.hasNext(); )
 		{
@@ -425,7 +432,7 @@ public final class SpecialZombies
 		mob.setMetadata(ACT_META, new FixedMetadataValue(COMZombies.getPlugin(), name + "@" + Bukkit.getCurrentTick()));
 		byte[] data = ByteBuffer.allocate(5).putInt(mob.getEntityId()).put((byte) action).array();
 		for(Player p : mob.getWorld().getPlayers())
-			if(p.getListeningPluginChannels().contains(CHANNEL) && p.getLocation().distanceSquared(mob.getLocation()) <= SEND_RANGE * SEND_RANGE)
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL) && p.getLocation().distanceSquared(mob.getLocation()) <= SEND_RANGE * SEND_RANGE)
 				p.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
 	}
 

@@ -97,7 +97,7 @@ public final class HitResolver
 	 */
 	public static void resolve(Player shooter, Game game, List<Ray> rays, Consumer<List<List<Hit>>> done)
 	{
-		if(!shooter.getListeningPluginChannels().contains(QUERY))
+		if(!com.theprogrammingturkey.comz.util.ModChannels.has(shooter, QUERY))
 		{
 			done.accept(test(shooter, game, rays, mob -> true));
 			return;

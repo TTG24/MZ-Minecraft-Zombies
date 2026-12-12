@@ -102,7 +102,7 @@ public final class Crawlers implements Listener
 	/** Tells a player with the client mod that this zombie is a crawler (players without it see BetterModel's). */
 	private static void send(Player player, Entity zombie, boolean fresh)
 	{
-		if(!player.getListeningPluginChannels().contains(CHANNEL))
+		if(!com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 			return;
 		player.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, ByteBuffer.allocate(5).putInt(zombie.getEntityId()).put((byte) (fresh ? 1 : 0)).array());
 	}

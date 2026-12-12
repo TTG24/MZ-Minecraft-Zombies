@@ -62,6 +62,11 @@ public final class Accessibility
 
 	private static void save()
 	{
+		DelayedSave.request(Accessibility.class, Accessibility::saveNow);
+	}
+
+	private static void saveNow()
+	{
 		if(file == null)
 			return;
 		YamlConfiguration yml = new YamlConfiguration();

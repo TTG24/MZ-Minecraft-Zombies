@@ -23,6 +23,12 @@ public class CommandManager implements TabExecutor
 	private final HashMap<String, SubCommand> commandList = new HashMap<>();
 	private final HashMap<Player, ZombiesHelpCommand> helpCommand = new HashMap<>();
 
+	/** A player left the server: their help page state (which holds the Player) goes too. */
+	public void forgetPlayer(Player player)
+	{
+		helpCommand.remove(player);
+	}
+
 	public CommandManager()
 	{
 		load();
@@ -496,9 +502,11 @@ public class CommandManager implements TabExecutor
 					return true;
 				}
 
-				for(int i = 0; i < Integer.parseInt(args[2]); i++)
-					arena.nextWave();
-				CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Setting wave to: " + Colors.RED + args[2]);
+				// (one jump, as /z round does it, instead of starting every round up to it one after another)
+				if(arena.forceRound(Integer.parseInt(args[2])))
+					CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "Setting wave to: " + Colors.RED + args[2]);
+				else
+					CommandUtil.sendMessageToPlayer(player, Colors.RED + "The game must be in progress, and the round at least 1!");
 				return true;
 			}
 			else if(args[0].equalsIgnoreCase("version"))
@@ -528,6 +536,7 @@ public class CommandManager implements TabExecutor
 				this.commandList.get(args[0].toLowerCase()).onCommand(player, withDetectedArena(player, args));
 			else
 				CommandUtil.sendMessageToPlayer(player, Colors.RED + "No such command! Type /zombies help for a list of commands!");
+			return true; // (false made Bukkit print the plugin.yml usage after every command that had already answered)
 		}
 		return false;
 	}
@@ -551,6 +560,8 @@ public class CommandManager implements TabExecutor
 			if(!(sender instanceof Player player))
 				return null;
 			SubCommand sub = this.commandList.get(args[0].toLowerCase());
+			if(sub != null && sub.permission != null && !sub.permission.hasPerm(player))
+				return List.of(); // (no arena names or other hints for a command they may not use)
 			List<String> list = sub != null ? sub.onTabComplete(player, args) : null;
 			if(list == null)
 				return GameManager.INSTANCE.getArenas().stream().filter(s -> s.startsWith(args[1])).collect(Collectors.toList());

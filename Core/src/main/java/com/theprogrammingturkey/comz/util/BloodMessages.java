@@ -71,7 +71,7 @@ public final class BloodMessages
 		{
 			if(player.getLocation().distanceSquared(at) > RANGE * RANGE)
 				continue;
-			if(player.getListeningPluginChannels().contains(CHANNEL))
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 				player.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
 			else
 				gore(player, at, dir, sent, killed);

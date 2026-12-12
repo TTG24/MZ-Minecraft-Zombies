@@ -172,7 +172,7 @@ public final class HandlingSounds
 			Location at = holder.getLocation().add(0, 1.2, 0);
 			float pitch = 0.95f + COMZombies.rand.nextFloat() * 0.1f;
 			for(Player p : holder.getWorld().getPlayers())
-				if(!p.getListeningPluginChannels().contains(GunAnimMessages.CHANNEL) && p.getLocation().distanceSquared(at) <= RANGE * RANGE)
+				if(!com.theprogrammingturkey.comz.util.ModChannels.has(p, GunAnimMessages.CHANNEL) && p.getLocation().distanceSquared(at) <= RANGE * RANGE)
 					p.playSound(at, "mzguns:handling." + gun + "." + sound, SoundCategory.PLAYERS, 0.8f, pitch);
 		};
 		long delay = Math.round(ticks);

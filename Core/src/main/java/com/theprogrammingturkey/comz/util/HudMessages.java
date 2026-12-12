@@ -41,15 +41,15 @@ public final class HudMessages
 	public static void start(Plugin plugin)
 	{
 		plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin, CHANNEL);
-		Bukkit.getScheduler().runTaskTimer(plugin, HudMessages::tick, 40L, 1L);
+		Bukkit.getScheduler().runTaskTimer(plugin, HudMessages::tick, 40L, 2L);
 	}
 
 	private static void tick()
 	{
-		boolean resync = ++ticks % 20 == 0;
+		boolean resync = ++ticks % 10 == 0;
 		for(Player player : Bukkit.getOnlinePlayers())
 		{
-			if(!player.getListeningPluginChannels().contains(CHANNEL))
+			if(!com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 				continue;
 			byte[] data = build(player);
 			byte[] last = sent.get(player.getUniqueId());

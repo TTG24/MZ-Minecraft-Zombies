@@ -159,7 +159,26 @@ public final class BarrierFences
 	}
 
 	/** The fence (or wall, bars, pane) its blocks are made of (the commonest), or null: none of them is. */
+	/** A barrier's rail, worked out once (its blocks are fixed in a match; it is worked out again if their number changes). */
+	private record RailCache(int blocks, Material rail)
+	{
+	}
+
+	private static final Map<Barrier, RailCache> RAILS = new java.util.WeakHashMap<>();
+
 	private static Material railOf(Barrier b)
+	{
+		int n = b.getBlocks().size();
+		RailCache cached = RAILS.get(b);
+		if(cached == null || cached.blocks() != n)
+		{
+			cached = new RailCache(n, findRail(b));
+			RAILS.put(b, cached);
+		}
+		return cached.rail();
+	}
+
+	private static Material findRail(Barrier b)
 	{
 		Map<Material, Integer> count = new HashMap<>();
 		for(Block k : b.getBlocks())

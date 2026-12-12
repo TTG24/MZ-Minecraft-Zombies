@@ -122,7 +122,7 @@ public class ExtractCommand extends SubCommand
 					player.sendMessage(Colors.GRAY + " - " + Colors.GOLD + p.getName() + Colors.GRAY + ": " + p.getParts().size() + " part(s), x " + first.minX + ".." + first.maxX
 							+ ", y " + first.minY + ".." + first.maxY + ", z " + first.minZ + ".." + first.maxZ);
 				}
-				SHOWING.add(player.getUniqueId());
+				SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "Extract");
 				loop(player, game);
 			}
 		}
@@ -131,13 +131,13 @@ public class ExtractCommand extends SubCommand
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
 		}
 		drawPoints(player, game);
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "Extract", () -> loop(player, game));
 	}
 
 	/** Turns this outline off for the player (used by /z showall to turn every outline off). */

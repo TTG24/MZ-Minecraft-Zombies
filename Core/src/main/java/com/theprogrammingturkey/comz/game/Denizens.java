@@ -198,7 +198,7 @@ public final class Denizens
 	/** Tells one player's client (with the mod) that this entity is a denizen, so a body it leaves keeps the look. */
 	private static void tellKind(Player to, Entity denizen)
 	{
-		if(!to.getListeningPluginChannels().contains(SpecialZombies.CHANNEL))
+		if(!com.theprogrammingturkey.comz.util.ModChannels.has(to, SpecialZombies.CHANNEL))
 			return;
 		to.sendPluginMessage(COMZombies.getPlugin(), SpecialZombies.CHANNEL,
 				ByteBuffer.allocate(5).putInt(denizen.getEntityId()).put(ACT_IS_DENIZEN).array());
@@ -725,7 +725,7 @@ public final class Denizens
 
 	private static void sendLatch(Player to, Mob denizen, Player on)
 	{
-		if(!to.getListeningPluginChannels().contains(LATCH_CHANNEL))
+		if(!com.theprogrammingturkey.comz.util.ModChannels.has(to, LATCH_CHANNEL))
 			return;
 		byte[] data = ByteBuffer.allocate(8).putInt(denizen.getEntityId()).putInt(on == null ? -1 : on.getEntityId()).array();
 		to.sendPluginMessage(COMZombies.getPlugin(), LATCH_CHANNEL, data);

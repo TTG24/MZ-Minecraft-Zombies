@@ -94,6 +94,11 @@ public class SignRegistry
 
 	private void save()
 	{
+		com.theprogrammingturkey.comz.util.DelayedSave.request(this, this::saveNow);
+	}
+
+	private void saveNow()
+	{
 		JsonArray signsJson = new JsonArray();
 		for(Map.Entry<Location, Entry> sign : signs.entrySet())
 		{

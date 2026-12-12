@@ -56,7 +56,7 @@ public final class ImpactMessages
 		{
 			if(player.getLocation().distanceSquared(at) > RANGE_SQUARED)
 				continue;
-			if(player.getListeningPluginChannels().contains(CHANNEL))
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 				player.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
 			else
 				player.spawnParticle(Particle.BLOCK, at.clone().add(face.getDirection().multiply(0.05)), kind == KNIFE ? 4 : 6,

@@ -157,6 +157,8 @@ public class PlaceholderHook extends PlaceholderExpansion
 		}
 		else if(parts[0].equals("arena"))
 		{
+			if(parts.length < 2)
+				return null;
 			Game game = GameManager.INSTANCE.getGame(parts[1]);
 			if(game != null && parts.length == 3)
 			{
@@ -254,6 +256,8 @@ public class PlaceholderHook extends PlaceholderExpansion
 
 	private String getStatForCategory(StatsCategory category, PlayerStats stats)
 	{
+		if(stats == null)
+			return "";
 		return switch(category)
 		{
 			case KILLS -> String.valueOf(stats.getKills());

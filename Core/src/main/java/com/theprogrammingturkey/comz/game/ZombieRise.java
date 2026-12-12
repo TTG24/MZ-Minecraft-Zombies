@@ -136,7 +136,7 @@ public final class ZombieRise
 		}
 		Location at = zombie.getLocation();
 		for(Player player : zombie.getWorld().getPlayers())
-			if(player.getLocation().distanceSquared(at) <= RANGE * RANGE && player.getListeningPluginChannels().contains(CHANNEL))
+			if(player.getLocation().distanceSquared(at) <= RANGE * RANGE && com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 				player.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
 	}
 

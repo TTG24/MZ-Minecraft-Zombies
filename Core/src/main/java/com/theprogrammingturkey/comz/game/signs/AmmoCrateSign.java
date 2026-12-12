@@ -39,7 +39,7 @@ public class AmmoCrateSign implements IGameSign
 		int buyPoints = Integer.parseInt(data.get("price"));
 
 		PlayerWeaponManager manager = game.getPlayersWeapons(player);
-		if(manager.isHeldItemWeapon())
+		if(manager.isHeldItemWeapon() && manager.getGun(player.getInventory().getHeldItemSlot()) != null)
 		{
 			if(PointManager.INSTANCE.canBuy(player, buyPoints))
 			{

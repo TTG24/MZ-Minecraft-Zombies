@@ -39,7 +39,8 @@ public class PerkManager
 
 	public boolean hasPerk(Player player, PerkType type)
 	{
-		return playersPerks.getOrDefault(player, new ArrayList<>()).contains(type);
+		List<PerkType> perks = playersPerks.get(player);
+		return perks != null && perks.contains(type);
 	}
 
 	public boolean addPerk(Player player, PerkType type)

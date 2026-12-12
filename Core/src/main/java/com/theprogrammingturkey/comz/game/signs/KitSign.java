@@ -37,6 +37,11 @@ public class KitSign implements IGameSign
 	public void onInteract(Game game, Player player, Location location, Map<String, String> data)
 	{
 		Kit kit = KitManager.getKit(data.get("kit"));
+		if(kit == null || !kit.getName().equalsIgnoreCase(data.get("kit")))
+		{
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "That kit no longer exists!");
+			return;
+		}
 		if(COMZPermission.KIT.hasPerm(player, kit.getName()))
 		{
 			KitManager.addPlayersSelectedKit(player, kit);

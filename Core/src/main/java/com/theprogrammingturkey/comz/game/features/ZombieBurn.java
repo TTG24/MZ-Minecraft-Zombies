@@ -149,7 +149,7 @@ public final class ZombieBurn
 		mob.getWorld().spawnParticle(Particle.FLAME, at.clone().add(0, mob.getHeight() * 0.5, 0), 30, 0.3, mob.getHeight() * 0.35, 0.3, 0.06);
 		byte[] data = ByteBuffer.allocate(7).putInt(mob.getEntityId()).put((byte) variant).putShort((short) TICKS).array();
 		for(Player p : mob.getWorld().getPlayers())
-			if(p.getListeningPluginChannels().contains(CHANNEL) && p.getLocation().distanceSquared(at) <= RANGE * RANGE)
+			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL) && p.getLocation().distanceSquared(at) <= RANGE * RANGE)
 				p.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
 		final long match = game.getMatchGeneration();
 		final float yaw = at.getYaw();

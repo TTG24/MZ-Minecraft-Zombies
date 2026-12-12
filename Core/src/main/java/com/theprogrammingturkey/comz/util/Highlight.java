@@ -335,4 +335,31 @@ public final class Highlight
 			this.lastSeen = lastSeen;
 		}
 	}
+
+	/** Whether this match object is no longer the live one (a reload replaced the games): an outline of it stops drawing. */
+	public static boolean stale(com.theprogrammingturkey.comz.game.Game game)
+	{
+		return game == null || !com.theprogrammingturkey.comz.game.GameManager.INSTANCE.getGames().contains(game);
+	}
+
+	/** Which run of each outline loop (per player) is the live one: a loop's next pass only goes ahead if it still is. */
+	private static final java.util.Map<String, Integer> EPOCH = new java.util.HashMap<>();
+
+	/** An outline loop is being started for this player: any earlier run of it (one still waiting for its next pass) ends. */
+	public static void restart(org.bukkit.entity.Player player, String loop)
+	{
+		EPOCH.merge(player.getUniqueId() + loop, 1, Integer::sum);
+	}
+
+	/** The loop's next pass, a moment on: skipped if the loop was started over meanwhile (it was turned off and on again). */
+	public static void redraw(org.bukkit.entity.Player player, String loop, Runnable next)
+	{
+		String key = player.getUniqueId() + loop;
+		int epoch = EPOCH.getOrDefault(key, 0);
+		com.theprogrammingturkey.comz.COMZombies.scheduleTask(REDRAW_TICKS, () ->
+		{
+			if(EPOCH.getOrDefault(key, 0) == epoch)
+				next.run();
+		});
+	}
 }

@@ -50,7 +50,7 @@ public class BarrierManager
 			Barrier barrier = new Barrier(barrierID, game);
 
 			barrier.setRepairLoc(CustomConfig.getLocationWithWorld(barrierJson, "repair_loc", game.getWorld()));
-			barrier.setSignFacing(BlockFace.valueOf(CustomConfig.getString(barrierJson, "repair_facing", "NORTH")));
+			barrier.setSignFacing(face(CustomConfig.getString(barrierJson, "repair_facing", "NORTH"), BlockFace.NORTH));
 
 			JsonArray barrierBlocks = barrierJson.get("blocks").getAsJsonArray();
 			for(JsonElement blockElem : barrierBlocks)
@@ -656,5 +656,16 @@ public class BarrierManager
 	{
 		for(Barrier b : barriers)
 			b.repairFull();
+	}
+	/** A block face by name; a missing or unknown name gives the fallback instead of aborting the whole arena load. */
+	private static BlockFace face(String name, BlockFace fallback)
+	{
+		try
+		{
+			return BlockFace.valueOf(name.toUpperCase());
+		} catch(IllegalArgumentException e)
+		{
+			return fallback;
+		}
 	}
 }

@@ -24,6 +24,11 @@ public class JoinSoloCommand extends SubCommand
 	@Override
 	public boolean onCommand(Player player, String[] args)
 	{
+		if(permission != null && !permission.hasPerm(player))
+		{
+			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You don't have permission to do that!");
+			return true;
+		}
 		if(GameManager.INSTANCE.isPlayerInGame(player))
 		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You are already in a game. Leave it first!");

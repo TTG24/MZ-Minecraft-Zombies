@@ -335,7 +335,8 @@ public class Game
 	 */
 	public PlayerWeaponManager getPlayersWeapons(Player player)
 	{
-		return gamePlayers.getOrDefault(player, new GamePlayer(player)).getWeaponManager();
+		GamePlayer gp = gamePlayers.get(player);
+		return (gp != null ? gp : new GamePlayer(player)).getWeaponManager();
 	}
 
 	public List<Player> getPlayersInGame()
@@ -1558,6 +1559,7 @@ public class Game
 			return;
 		starter.endTimer();
 		starter = new AutoStart(this, 60);
+		KitManager.clearSelections(this);
 		matchGeneration++;
 		powerUpManager.clear();
 		stopAmbientMusic();
@@ -2169,16 +2171,19 @@ public class Game
 	{
 		if(arena.getWorld() == null)
 			return;
-		List<Entity> entList = arena.getWorld().getEntities();// get all entities in the world
+		// A world another match shares: only this arena's part of it (the rest holds that match's zombies and items)
+		boolean shared = false;
+		for(Game other : GameManager.INSTANCE.getGames())
+			if(other != this && other.arena != null && arena.getWorld().equals(other.arena.getWorld()))
+				shared = true;
 
-		for(Entity current : entList)
+		for(Entity current : arena.getWorld().getEntities())
 		{
-			// loop through the list
-			// make sure we are only deleting what we want to delete
-			if(current instanceof Item)
-				current.remove();
-			if(current instanceof Zombie)
-				current.remove();
+			if(!(current instanceof Item) && !(current instanceof Zombie))
+				continue;
+			if(shared && !arena.containsBlock(current.getLocation()))
+				continue;
+			current.remove();
 		}
 	}
 

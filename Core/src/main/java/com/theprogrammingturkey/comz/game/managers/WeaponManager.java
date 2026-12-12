@@ -94,7 +94,10 @@ public class WeaponManager
 		List<BaseGun> guns = weapons.stream().filter(weapon -> weapon instanceof BaseGun).map(weapon -> (BaseGun) weapon).collect(Collectors.toList());
 		CommandUtil.sendMessageToPlayer(player, Colors.DARK_GREEN + "---------" + Colors.RED + " Guns " + Colors.DARK_GREEN + "----------");
 		if(guns.isEmpty())
+		{
 			CommandUtil.sendMessageToPlayer(player, Colors.RED + "You have no guns! Make sure MinecraftZombies can read from your " + Colors.GRAY + "guns.json");
+			return;
+		}
 
 		WeaponType gunClass = guns.get(0).getWeaponType();
 		CommandUtil.sendMessageToPlayer(player, Colors.RED + gunClass.toString());

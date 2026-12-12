@@ -526,7 +526,21 @@ public class Barrier
 	/**
 	 * Runs every half second alongside {@link #breakTick}, walking held back zombies to this barrier.
 	 */
+	/** An error in one pass must not end the loop for good (the barrier would never be held or broken again): log it and go on. */
 	private void steerTick(int loopId)
+	{
+		try
+		{
+			steerTickPass(loopId);
+		} catch(RuntimeException e)
+		{
+			COMZombies.log.log(java.util.logging.Level.WARNING, "Barrier steerTick failed; trying again", e);
+			if(breaking && loopId == breakingLoopId)
+				COMZombies.scheduleTask(10, () -> steerTick(loopId));
+		}
+	}
+
+	private void steerTickPass(int loopId)
 	{
 		if(!breaking || loopId != breakingLoopId)
 			return;
@@ -994,7 +1008,21 @@ public class Barrier
 	 * at the barrier; it used to damage it as long as they were alive, wherever they were. It also keeps running
 	 * after the barrier is fully broken, so zombies start breaking it again if players repair it.
 	 */
+	/** An error in one pass must not end the loop for good (the barrier would never be held or broken again): log it and go on. */
 	private void breakTick(int loopId)
+	{
+		try
+		{
+			breakTickPass(loopId);
+		} catch(RuntimeException e)
+		{
+			COMZombies.log.log(java.util.logging.Level.WARNING, "Barrier breakTick failed; trying again", e);
+			if(breaking && loopId == breakingLoopId)
+				COMZombies.scheduleTask(60, () -> breakTick(loopId));
+		}
+	}
+
+	private void breakTickPass(int loopId)
 	{
 		if(!breaking || loopId != breakingLoopId)
 			return;

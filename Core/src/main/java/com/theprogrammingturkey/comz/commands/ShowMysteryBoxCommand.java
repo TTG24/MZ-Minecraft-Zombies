@@ -69,14 +69,14 @@ public class ShowMysteryBoxCommand extends SubCommand
 			player.sendMessage(Colors.GRAY + " - " + box.getId() + ": " + (box.isChestBox() ? "chest" : "sign") + ", " + box.getCost() + " points, at "
 					+ l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ());
 		}
-		SHOWING.add(player.getUniqueId());
+		SHOWING.add(player.getUniqueId()); com.theprogrammingturkey.comz.util.Highlight.restart(player, "ShowMysteryBox");
 		loop(player, game);
 		return true;
 	}
 
 	private static void loop(Player player, Game game)
 	{
-		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline())
+		if(!SHOWING.contains(player.getUniqueId()) || !player.isOnline() || com.theprogrammingturkey.comz.util.Highlight.stale(game))
 		{
 			SHOWING.remove(player.getUniqueId());
 			return;
@@ -94,6 +94,6 @@ public class ShowMysteryBoxCommand extends SubCommand
 					Highlight.box(player, other.getLocation(), color, 2);
 			}
 		}
-		COMZombies.scheduleTask(com.theprogrammingturkey.comz.util.Highlight.REDRAW_TICKS, () -> loop(player, game));
+		com.theprogrammingturkey.comz.util.Highlight.redraw(player, "ShowMysteryBox", () -> loop(player, game));
 	}
 }

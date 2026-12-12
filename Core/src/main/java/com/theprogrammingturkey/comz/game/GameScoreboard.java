@@ -50,11 +50,9 @@ public class GameScoreboard
 			Score s = objective.getScore(player.getName());
 			playerScores.put(player, s);
 			for(Player pl : game.getPlayersInGame())
-			{
 				if(pl.isValid())
 					pl.setScoreboard(board);
-				playerScores.get(player).setScore(500);
-			}
+			s.setScore(500);
 		}
 		game.signManager.updateGame();
 	}

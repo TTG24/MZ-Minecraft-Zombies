@@ -23,7 +23,7 @@ public final class GameOverMessages
 	/** Stops a game-over cutscene the player may be watching (they left the arena). */
 	public static void stop(Player player)
 	{
-		if(!player.getListeningPluginChannels().contains(CHANNEL))
+		if(!com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL))
 			return;
 		byte[] data = new byte[8 * 3 + 4 + 5];
 		// Coordinates and yaw 0, then the round as a varint of -1 (five bytes): the mod reads a negative round as "stop"
@@ -41,7 +41,7 @@ public final class GameOverMessages
 	/** True when the player has the mod and was sent the game over. */
 	public static boolean send(Player player, Location downAt, int rounds)
 	{
-		if(!player.getListeningPluginChannels().contains(CHANNEL) || downAt == null)
+		if(!com.theprogrammingturkey.comz.util.ModChannels.has(player, CHANNEL) || downAt == null)
 			return false;
 		try(ByteArrayOutputStream bytes = new ByteArrayOutputStream(); DataOutputStream out = new DataOutputStream(bytes))
 		{
