@@ -2356,5 +2356,19 @@
     "pitch": 1.05
    }
   ]
+ },
+ "carpenter_loop": {
+  "sounds": [
+   {
+    "name": "mz:carpenter_loop"
+   }
+  ]
+ },
+ "carpenter_end": {
+  "sounds": [
+   {
+    "name": "mz:carpenter_end"
+   }
+  ]
  }
 }
