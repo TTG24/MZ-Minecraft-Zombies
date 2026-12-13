@@ -385,7 +385,13 @@ public class WeaponListener implements Listener
 		com.theprogrammingturkey.comz.util.GunAnimMessages.tracer(player, ray.origin(),
 				toDamage.isEmpty() || type.multiHit ? end : toDamage.get(0).point().clone(), type.particleColor);
 		if(reachedWall)
+		{
 			ImpactMessages.send(wall.block(), end, wall.face(), ImpactMessages.BULLET, ray.dir());
+			// the impact sound of the material hit, in the same families as the mark the hit leaves
+			org.bukkit.World w = wall.block().getWorld();
+			w.playSound(end.toLocation(w), "mz:bullet_impact_" + ImpactMessages.material(wall.block()),
+					org.bukkit.SoundCategory.PLAYERS, 0.6f, 0.95f + COMZombies.rand.nextFloat() * 0.1f);
+		}
 
 		for(HitResolver.Hit hit : toDamage)
 		{

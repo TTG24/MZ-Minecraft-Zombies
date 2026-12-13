@@ -63,4 +63,40 @@ public final class ImpactMessages
 						0.04, 0.04, 0.04, 0, block.getBlockData());
 		}
 	}
+
+	// The material family of a hit block, for the bullet-impact sound: the same words as the client mod's decal
+	// material (BlockMarks), so the sound matches the mark the hit leaves. Returns stone, metal, wood, glass, cloth,
+	// snow or dirt (the soft family: dirt, sand, grass, gravel, mud and the rest).
+	public static String material(Block block)
+	{
+		org.bukkit.NamespacedKey sk = org.bukkit.Registry.SOUNDS.getKey(block.getBlockData().getSoundGroup().getBreakSound());
+		String sound = sk == null ? "" : sk.getKey(); // e.g. block.wool.break
+		if(has(sound, "wood", "stem", "bamboo", "ladder", "bookshelf", "scaffolding"))
+			return "wood";
+		if(has(sound, "metal", "copper", "anvil", "chain", "iron", "netherite", "lantern", "vault", "spawner"))
+			return "metal";
+		if(has(sound, "glass"))
+			return "glass";
+		if(has(sound, "wool", "cobweb", "sponge"))
+			return "cloth";
+		if(has(sound, "snow"))
+			return "snow";
+		if(has(sound, "gravel", "sand", "grass", "mud", "soul", "moss", "dirt", "crop", "leaves", "wart", "fungus", "root",
+				"vine", "slime", "honey", "clay"))
+			return "dirt";
+		return "stone";
+	}
+
+	private static boolean has(String sound, String... words)
+	{
+		// the block's own part of "block.<name>.break": "sandstone" is stone, not sand
+		String[] parts = sound.split("\\.");
+		String block = parts.length > 1 ? parts[1] : sound;
+		for(String word : words)
+		{
+			if(block.equals(word) || block.startsWith(word + "_") || block.endsWith("_" + word) || block.contains("_" + word + "_"))
+				return true;
+		}
+		return false;
+	}
 }
