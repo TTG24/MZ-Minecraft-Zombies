@@ -53,8 +53,9 @@ final class BusSiege
 {
 	private static final int FALL_TICKS = 10, ATTACK_TICKS = 20, SPRINT_GRACE = 200;
 	/** The Carpenter boarding a window up (CarpenterRepair): one of its boards a rise every this many ticks, each rise lasts
-	 * this many, and once they have all risen they snap into the window together over this many. */
-	private static final int CARPENTER_EVERY = 2, CARPENTER_RISE = 6, CARPENTER_SNAP = 5;
+	 * this many, they are held this many once they have all risen, and then they snap into the window together over this
+	 * many. */
+	private static final int CARPENTER_EVERY = 3, CARPENTER_RISE = 6, CARPENTER_HOLD = 4, CARPENTER_SNAP = 5;
 	/** Where one of its boards waits before it rises (this far below the window, this far out from it), and where it rises
 	 * to (this far out in front of it, toward the players outside). */
 	private static final float CARPENTER_BELOW = 1.5f, CARPENTER_OUT = 0.15f, CARPENTER_FRONT = 0.45f;
@@ -215,13 +216,15 @@ final class BusSiege
 
 	/**
 	 * Where one of the Carpenter's boards j of a window is, relative to its spot: it waits below the window (a little out from
-	 * it), rises out in front of it when its turn comes, and once they have all risen they snap into their spots together.
-	 * Returns how far out from its spot (x, to be turned by the window's side) and how far below it (y) the board is.
+	 * it), rises out in front of it when its turn comes, is held there once they have all risen, and then snaps into its spot
+	 * together with the rest. Returns how far out from its spot (x, to be turned by the window's side) and how far below it
+	 * (y) the board is.
 	 */
 	private static float[] carpenterPose(int j, int missing, int left)
 	{
 		int e = carpenterTotal(missing) - left;
 		int start = j * CARPENTER_EVERY;
+		int snapAt = (missing - 1) * CARPENTER_EVERY + CARPENTER_RISE + CARPENTER_HOLD;
 		if(e < start)
 			return new float[]{CARPENTER_OUT, -CARPENTER_BELOW, 0}; // not its turn yet: not drawn
 		if(e < start + CARPENTER_RISE)
@@ -229,18 +232,21 @@ final class BusSiege
 			float p = ease((e - start) / (float) CARPENTER_RISE);
 			return new float[]{CARPENTER_OUT + (CARPENTER_FRONT - CARPENTER_OUT) * p, -CARPENTER_BELOW * (1 - p), p};
 		}
-		if(e < start + CARPENTER_RISE + CARPENTER_SNAP)
+		if(e < snapAt)
+			return new float[]{CARPENTER_FRONT, 0, 1}; // risen: held in front of its spot until the rest have
+		if(e < snapAt + CARPENTER_SNAP)
 		{
-			float p = ease((e - start - CARPENTER_RISE) / (float) CARPENTER_SNAP);
+			float p = ease((e - snapAt) / (float) CARPENTER_SNAP);
 			return new float[]{CARPENTER_FRONT * (1 - p), 0, 1};
 		}
 		return new float[]{0, 0, 1};
 	}
 
-	/** How many ticks the Carpenter takes to board up this many boards (its last board snapping in), at least one. */
+	/** How many ticks the Carpenter takes to board up this many boards (its last board rising, the hold, then the snap in),
+	 * at least one. */
 	private static int carpenterTotal(int missing)
 	{
-		return Math.max(1, missing - 1) * CARPENTER_EVERY + CARPENTER_RISE + CARPENTER_SNAP;
+		return Math.max(1, missing - 1) * CARPENTER_EVERY + CARPENTER_RISE + CARPENTER_HOLD + CARPENTER_SNAP;
 	}
 
 	/** Eased 0..1 (slow at both ends), as a board's rise and snap in are. */
@@ -263,9 +269,9 @@ final class BusSiege
 	}
 
 	/**
-	 * The Carpenter boards a window up (CarpenterRepair): its missing boards rise out in front of it one after another, then
-	 * snap in together, relative to the bus (which moves); the window is whole by the tick this returns. 0: the window is
-	 * whole already, or it is going up already.
+	 * The Carpenter boards a window up (CarpenterRepair): its missing boards rise out in front of it one after another, are
+	 * held a moment once they have all risen, then snap in together, relative to the bus (which moves); the window is whole by
+	 * the tick this returns. 0: the window is whole already, or it is going up already.
 	 */
 	int carpenterRepair(int window)
 	{

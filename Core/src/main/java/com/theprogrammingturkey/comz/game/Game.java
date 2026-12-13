@@ -2473,11 +2473,14 @@ public class Game
 		}
 	}
 
+	/** Barrier damage cracks: none go out now (barriers show no cracks), only the clear, to everyone in the world, so any
+	 * cracks from before are told gone. When a game ends, the players have usually already left it, so the clear goes to the
+	 * world rather than just the match. */
 	public void updateBarrierDamage(int damage, Collection<Block> blocks)
 	{
-		// Cracks only go to players in the game, but clearing them goes to everyone in the world. When a game ends,
-		// the players have usually already left it, so they would otherwise never be told the cracks are gone.
-		List<Player> players = damage < 0 ? arena.getWorld().getPlayers() : getPlayersAndSpectators();
+		if(damage >= 0)
+			return; // no cracks are ever sent: only the clear (-1) goes out
+		List<Player> players = arena.getWorld().getPlayers();
 		for(Block block : blocks)
 			COMZombies.nmsUtil.playBlockBreakAction(players, damage, block);
 	}

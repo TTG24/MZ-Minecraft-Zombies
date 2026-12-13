@@ -2,6 +2,7 @@ package com.theprogrammingturkey.comz.game;
 
 import com.theprogrammingturkey.comz.COMZombies;
 import com.theprogrammingturkey.comz.game.features.Barrier;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -41,6 +42,13 @@ public final class BarrierFences
 	/** One board for each hit a barrier takes to break (its stage goes -1, intact, to 5, broken through: six). */
 	private static final int BOARDS = 6, FALL_TICKS = 10;
 	private static final float BOARD_T = 0.07f;
+	/** The Carpenter putting the boards back ({@link #carpenter}): one board every this many ticks, each rising over this many
+	 * to a hover in front of its pose, the lot held this many ticks once they have all risen, then snapping in together over
+	 * this many. */
+	private static final int CARP_EVERY = 3, CARP_RISE = 6, CARP_HOLD = 4, CARP_SNAP = 5;
+	/** Where a board waits before it rises (this far out on the zombies' side of its pose, this far below it), and where it
+	 * hovers (this far out in front of its pose, turned this slight a tilt); +z in the barricade's frame is out to the zombies. */
+	private static final float CARP_OUT = 0.9f, CARP_BELOW = 1.2f, CARP_FRONT = 0.8f, CARP_TILT = 0.1f;
 
 	private static final class Fence
 	{
@@ -57,6 +65,10 @@ public final class BarrierFences
 		final int[] order = new int[BOARDS];
 		final int[] falling = new int[BOARDS];
 		int shown = BOARDS;
+		/** The Carpenter putting the boards back: the boards that are off, in the order they go back on, and the tick the
+		 * animation started (Bukkit's tick); -1 carpenterStart: not animating. */
+		int[] carpenter = new int[0];
+		int carpenterStart = -1;
 
 		Fence(World world, Location at, Quaternionf face, BlockData wood)
 		{
@@ -101,6 +113,62 @@ public final class BarrierFences
 	public static boolean keepsFence(Barrier b)
 	{
 		return on() && b.getZombieSide() != null && railOf(b) != null;
+	}
+
+	/**
+	 * The Carpenter starts putting a barrier's boards back ({@link com.theprogrammingturkey.comz.game.features.CarpenterRepair}):
+	 * each one that is off appears out on the zombies' side, below its pose, rises to a hover in front of it when its turn
+	 * comes (one every {@value #CARP_EVERY} ticks), and once they have all risen they snap into their poses together, whereupon
+	 * the barrier is put back whole. How many ticks it takes; 0: no fence, one going already, or no boards off.
+	 */
+	public static int carpenter(Barrier b)
+	{
+		Fence f = FENCES.get(b);
+		if(f == null || f.carpenterStart >= 0)
+			return 0;
+		int off = BOARDS - f.shown;
+		if(off <= 0)
+			return 0;
+		f.carpenter = new int[off];
+		for(int i = 0; i < off; i++)
+			f.carpenter[i] = f.order[BOARDS - 1 - f.shown - i]; // the order they go back on
+		f.carpenterStart = Bukkit.getCurrentTick();
+		return carpenterTotal(f);
+	}
+
+	/** Whether the Carpenter is putting this barrier's boards back right now. */
+	public static boolean animating(Barrier b)
+	{
+		Fence f = FENCES.get(b);
+		return f != null && f.carpenterStart >= 0;
+	}
+
+	/** The match is over, or the game retired: a barrier's boards going up stop, the barrier is left whole and posed. */
+	public static void stopCarpenter(Barrier b)
+	{
+		Fence f = FENCES.get(b);
+		if(f != null && f.carpenterStart >= 0)
+			finish(b, f);
+	}
+
+	/** How many ticks a fence's Carpenter animation takes (its last board snapping in). */
+	private static int carpenterTotal(Fence f)
+	{
+		return (f.carpenter.length - 1) * CARP_EVERY + CARP_RISE + CARP_HOLD + CARP_SNAP;
+	}
+
+	/** The boards are all on: the barrier is whole again, and every board posed where it belongs. */
+	private static void finish(Barrier b, Fence f)
+	{
+		f.carpenter = new int[0];
+		f.carpenterStart = -1;
+		b.repairFull();
+		f.shown = BOARDS;
+		for(int k = 0; k < BOARDS; k++)
+		{
+			f.falling[k] = 0;
+			pose(f, k, false);
+		}
 	}
 
 	private static void tick()
@@ -340,6 +408,15 @@ public final class BarrierFences
 	/** A stage on or off since last time: the boards that come off fall, those put back are there again. */
 	private static void update(Barrier b, Fence f)
 	{
+		if(f.carpenterStart >= 0)
+		{
+			// the Carpenter is putting the boards back: the normal shown/want logic waits until it is done with them
+			if(Bukkit.getCurrentTick() - f.carpenterStart >= carpenterTotal(f))
+				finish(b, f);
+			else
+				carpenterPose(f);
+			return;
+		}
 		int want = boardsFor(b.getStage());
 		while(f.shown > want)
 		{
@@ -397,6 +474,75 @@ public final class BarrierFences
 		}
 		m.mul(pose);
 		d.setTransformationMatrix(m);
+	}
+
+	/**
+	 * One tick of a fence's Carpenter animation: each board that is off appears out on the zombies' side, below its pose,
+	 * rises (eased, growing to full size) to a hover in front of its pose when its turn comes, waits there until they have
+	 * all risen, then flies into its pose with the rest (the snap ends the animation, and {@link #update} finishes the barrier).
+	 */
+	private static void carpenterPose(Fence f)
+	{
+		int e = Bukkit.getCurrentTick() - f.carpenterStart;
+		int snapAt = (f.carpenter.length - 1) * CARP_EVERY + CARP_RISE + CARP_HOLD;
+		for(int j = 0; j < f.carpenter.length; j++)
+		{
+			int k = f.carpenter[j];
+			BlockDisplay d = f.displays.get(k);
+			if(!d.isValid())
+				continue;
+			d.setInterpolationDelay(0);
+			d.setInterpolationDuration(2);
+			int start = j * CARP_EVERY;
+			float dy, dz, scale, tilt;
+			if(e < start)
+			{
+				dy = -CARP_BELOW; // not its turn yet: waiting below and out, too small to see
+				dz = CARP_OUT;
+				scale = 0;
+				tilt = 0;
+			}
+			else if(e < start + CARP_RISE)
+			{
+				float p = ease((e - start) / (float) CARP_RISE);
+				dy = -CARP_BELOW * (1 - p);
+				dz = CARP_OUT + (CARP_FRONT - CARP_OUT) * p;
+				scale = p;
+				tilt = CARP_TILT * p;
+			}
+			else if(e < snapAt)
+			{
+				dz = CARP_FRONT; // hovering in front of its pose until they have all risen
+				dy = 0;
+				scale = 1;
+				tilt = CARP_TILT;
+			}
+			else
+			{
+				float p = ease(Math.min(1, (e - snapAt) / (float) CARP_SNAP));
+				dy = 0;
+				dz = CARP_FRONT * (1 - p); // flying into its pose with the rest
+				scale = 1;
+				tilt = CARP_TILT * (1 - p);
+			}
+			Matrix4f pose = f.poses.get(k);
+			// the barricade's frame in the world, shifted (dy, dz) out from it, the board scaled and tilted round its middle
+			Matrix4f m = new Matrix4f().rotate(f.face).translate(0, -0.5f, 0).translate(0, dy, dz);
+			if(scale != 1 || tilt != 0)
+			{
+				Vector3f mid = pose.transformPosition(new Vector3f(0.5f, 0.5f, 0.5f));
+				m.translate(mid).scale(scale, scale, scale).rotateX(tilt).translate(-mid.x, -mid.y, -mid.z);
+			}
+			m.mul(pose);
+			d.setTransformationMatrix(m);
+		}
+	}
+
+	/** Eased 0..1 (slow at both ends), as a board's rise and snap in are. */
+	private static float ease(float p)
+	{
+		p = Math.max(0, Math.min(1, p));
+		return p * p * (3 - 2 * p);
 	}
 
 	private static void hide(BlockDisplay d)

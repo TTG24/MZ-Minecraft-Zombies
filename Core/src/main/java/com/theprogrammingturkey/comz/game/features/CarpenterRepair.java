@@ -21,6 +21,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.theprogrammingturkey.comz.COMZombies;
+import com.theprogrammingturkey.comz.game.BarrierFences;
 import com.theprogrammingturkey.comz.game.Game;
 import com.theprogrammingturkey.comz.listeners.ResourcePackListener;
 import com.theprogrammingturkey.comz.util.BlockUtils;
@@ -30,10 +31,12 @@ import com.theprogrammingturkey.comz.util.BlockUtils;
  * second apart (the first one right away). One job runs per game; picking the power-up up again while it goes adds what is
  * damaged now to its queue instead of starting it over, and the match ending (or the game retiring) stops it at once.
  *
- * A barrier's missing blocks become BlockDisplays waiting below their spots, a little toward the players; they rise out in
- * front of their spots one after another (a plank every two ticks), and once they have all risen they fly into place
- * together, whereupon the barrier is put back whole and the displays are gone. A bus window is boarded up the same way by
- * BusSiege, relative to the bus (which moves). Blocks that are only cracked are repaired at the end, with no planks.
+ * A barrier's boards go back on out on the zombies' side: with a fence over it, BarrierFences raises its boards one by one
+ * (see {@link com.theprogrammingturkey.comz.game.BarrierFences#carpenter}); otherwise its missing blocks become
+ * BlockDisplays waiting below their spots, out on the zombies' side, rising to a hover in front of their spots one after
+ * another (a plank every three ticks), held a moment once they have all risen, and then flying into place together,
+ * whereupon the barrier is put back whole and the displays are gone. A bus window is boarded up the same way by BusSiege,
+ * relative to the bus (which moves). A barrier with nothing missing is repaired at once, with no planks.
  *
  * While the job runs, the pack's repair loop plays for everyone in the match: a pass of it (exactly 4.0 s, so 80 ticks) at
  * the tick the job starts and at every 80 ticks after; once the last repair is done, the pass in progress plays out and
@@ -44,19 +47,21 @@ public final class CarpenterRepair
 	/** The loop's sound is exactly 4.0 s long, so a pass of it is exactly this many ticks. */
 	private static final int LOOP_TICKS = 80;
 	private static final String LOOP_SOUND = "mz:carpenter_loop", END_SOUND = "mz:carpenter_end";
-	/** One repair a second, and one plank of a barrier every two ticks of its rise. */
-	private static final int REPAIR_EVERY = 20, PLANK_EVERY = 2;
-	/** Ticks a plank takes to rise, and the snap in of them all once they have risen. */
-	private static final int RISE_TICKS = 6, SNAP_TICKS = 5;
-	/** Where a plank waits before it rises (this far below its spot, this far toward the players), where it rises to (this
-	 * far in front of it), and how quiet its plank sound is. */
-	private static final float BELOW = 1.5f, INWARD = 0.25f, FRONT = 0.6f, PLANK_VOLUME = 0.5f;
+	/** One repair a second, and one plank of a barrier every three ticks of its rise. */
+	private static final int REPAIR_EVERY = 20, PLANK_EVERY = 3;
+	/** Ticks a plank takes to rise, the hold once they have all risen, and the snap in of them all. */
+	private static final int RISE_TICKS = 6, HOLD_TICKS = 4, SNAP_TICKS = 5;
+	/** Where a plank waits before it rises (this far below its spot, this far out on the zombies' side), where it rises to
+	 * (this far in front of it on that side), and how quiet its plank sound is. */
+	private static final float BELOW = 1.2f, OUT = 0.9f, FRONT = 0.8f, PLANK_VOLUME = 0.5f;
 
 	private final Game game;
 	/** What is left to repair, in the order it will be done. */
 	private final List<Target> queue = new ArrayList<>();
 	/** The barriers whose planks are rising right now. */
 	private final List<Rising> rising = new ArrayList<>();
+	/** The barriers whose boards BarrierFences is putting back right now (the job waits for each to be done with it). */
+	private final List<Barrier> fencing = new ArrayList<>();
 	private boolean running;
 	private int task = -1;
 	/** The tick the next repair is due, the tick the job's first sound pass started, the tick the last pass played at, and
@@ -115,7 +120,7 @@ public final class CarpenterRepair
 		}
 	}
 
-	/** Whether this barrier or window is already waiting in the queue, or (for a barrier) rising now. */
+	/** Whether this barrier or window is already waiting in the queue, or (for a barrier) being repaired now. */
 	private boolean queued(Barrier barrier, int window)
 	{
 		for(Target t : queue)
@@ -124,7 +129,7 @@ public final class CarpenterRepair
 		for(Rising r : rising)
 			if(barrier != null && r.barrier == barrier)
 				return true;
-		return false;
+		return barrier != null && fencing.contains(barrier);
 	}
 
 	/** The job starting: its first repair right away, and the loop's first pass from this tick. */
@@ -172,7 +177,10 @@ public final class CarpenterRepair
 			if(r.done)
 				it.remove();
 		}
-		if(queue.isEmpty() && rising.isEmpty())
+		for(Iterator<Barrier> it = fencing.iterator(); it.hasNext(); )
+			if(!BarrierFences.animating(it.next()))
+				it.remove(); // its boards are back on; BarrierFences has put it whole
+		if(queue.isEmpty() && rising.isEmpty() && fencing.isEmpty())
 			done();
 	}
 
@@ -226,17 +234,23 @@ public final class CarpenterRepair
 		return true;
 	}
 
-	/** A barrier's missing blocks made into planks: each waits below its spot, a little toward the players. */
+	/** A barrier's planks starting: with a fence over it, BarrierFences raises its boards; otherwise its missing blocks
+	 * become planks waiting below their spots, out on the zombies' side. */
 	private void startRising(Barrier barrier)
 	{
+		if(BarrierFences.carpenter(barrier) > 0)
+		{
+			fencing.add(barrier); // BarrierFences puts it back whole when its boards have risen
+			return;
+		}
 		Rising r = new Rising(barrier);
 		BlockFace side = barrier.getZombieSide();
-		// toward the players: the way the zombies don't come from (no side known: straight down from its spot)
-		Vector3f inward = new Vector3f();
+		// out on the zombies' side: the way the zombies come from (no side known: straight down from its spot)
+		Vector3f out = new Vector3f();
 		if(side != null)
 		{
-			Vector d = side.getOppositeFace().getDirection();
-			inward.set((float) d.getX(), (float) d.getY(), (float) d.getZ());
+			Vector d = side.getDirection();
+			out.set((float) d.getX(), (float) d.getY(), (float) d.getZ());
 		}
 		for(Block b : barrier.getBlocks())
 		{
@@ -246,10 +260,10 @@ public final class CarpenterRepair
 			if(data == null)
 				continue;
 			Location spot = b.getLocation();
-			Vector3f wait = new Vector3f(inward).mul(INWARD);
+			Vector3f wait = new Vector3f(out).mul(OUT);
 			wait.y -= BELOW;
 			r.wait.add(wait);
-			r.hover.add(new Vector3f(inward).mul(FRONT));
+			r.hover.add(new Vector3f(out).mul(FRONT));
 			r.displays.add(spot.getWorld().spawn(spot, BlockDisplay.class, e ->
 			{
 				e.setPersistent(false);
@@ -275,13 +289,14 @@ public final class CarpenterRepair
 	}
 
 	/**
-	 * One tick of a barrier's planks: each rises when its turn comes, and once they have all risen they fly into their spots
-	 * together; then the barrier is whole again and the planks are gone.
+	 * One tick of a barrier's planks: each rises when its turn comes, they are held a moment once they have all risen, and
+	 * then fly into their spots together; the barrier is whole again and the planks are gone. With no planks at all (a barrier
+	 * with only cracks), the whole of it happens at once.
 	 */
 	private void pose(Rising r)
 	{
 		int n = r.displays.size();
-		int total = n == 0 ? 0 : 1 + (n - 1) * PLANK_EVERY + RISE_TICKS + SNAP_TICKS;
+		int total = n == 0 ? 0 : 1 + (n - 1) * PLANK_EVERY + RISE_TICKS + HOLD_TICKS + SNAP_TICKS;
 		int snapAt = total - SNAP_TICKS;
 		int e = r.tick;
 		for(int j = 0; j < n; j++)
@@ -346,11 +361,13 @@ public final class CarpenterRepair
 	{
 		for(Rising r : rising)
 			r.barrier.repairFull();
+		for(Barrier b : fencing)
+			BarrierFences.stopCarpenter(b); // its boards go back on, whole and posed
 		game.busManager.carpenterStop();
 		cancel();
 	}
 
-	/** The job is over: no task, no sound left, nothing queued and nothing rising. */
+	/** The job is over: no task, no sound left, nothing queued, rising or being fenced. */
 	private void cancel()
 	{
 		if(task != -1)
@@ -365,6 +382,7 @@ public final class CarpenterRepair
 				if(d.isValid())
 					d.remove();
 		rising.clear();
+		fencing.clear();
 		repairAt = loopAt = lastLoop = endAt = -1;
 	}
 }

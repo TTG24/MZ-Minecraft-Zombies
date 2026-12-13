@@ -31,6 +31,9 @@ public class Barrier
 	// A zombie must be next to a barrier block to break it: within this horizontal distance (in blocks) of the
 	// block's centre, which covers touching it from the side or diagonally, and at about the same height
 	private static final double BREAK_RANGE_SQUARED = 1.5 * 1.5;
+	/** How often a barrier is damaged while zombies claw at it: once every this many ticks with one clawing, less the more
+	 * are clawing at once, but never sooner than this many ticks. */
+	private static final int BREAK_EVERY = 60, BREAK_EVERY_MIN = 20;
 
 	private final Map<Block, Material> blocks = new HashMap<>();
 	/** Each block's full state (BlockUtils.dataOf), so it is put back exactly as built. Missing: the material alone. */
@@ -312,10 +315,6 @@ public class Barrier
 		// and stopping it here would leave a barrier unbreakable after a mid-game Carpenter power-up.
 	}
 
-	/**
-	 * Re-sends the crack animation. Clients drop a block's cracks after 20 seconds without an update,
-	 * so without this they vanish during quiet periods like the break between rounds.
-	 */
 	/** Puts back the barrier's blocks that are gone (air), each exactly as it was built. */
 	private void restoreMissing()
 	{
@@ -326,11 +325,9 @@ public class Barrier
 		BlockUtils.restoreBlocks(missing, blockData);
 	}
 
+	/** Kept for its callers: barriers show no cracks at all now, so there is no damage to send (see {@link com.theprogrammingturkey.comz.game.Game#updateBarrierDamage}). */
 	public void refreshDamage()
 	{
-		// 0 is an undamaged barrier and 5 has no blocks left to show cracks on
-		if(stage > 0 && stage < 5)
-			game.updateBarrierDamage(stage, blocks.keySet());
 	}
 
 	public void addBarrierBlock(Location loc)
@@ -1024,9 +1021,9 @@ public class Barrier
 	}
 
 	/**
-	 * Runs every 3 seconds while this barrier's zombies are alive. It only does damage when one of them is actually
-	 * at the barrier; it used to damage it as long as they were alive, wherever they were. It also keeps running
-	 * after the barrier is fully broken, so zombies start breaking it again if players repair it.
+	 * Runs again after every pass (see {@link #breakTickPass} for how soon), while this barrier's zombies are alive. It only
+	 * does damage when one of them is actually at the barrier; it also keeps running after the barrier is fully broken, so
+	 * zombies start breaking it again if players repair it.
 	 */
 	/** An error in one pass must not end the loop for good (the barrier would never be held or broken again): log it and go on. */
 	private void breakTick(int loopId)
@@ -1038,7 +1035,7 @@ public class Barrier
 		{
 			COMZombies.log.log(java.util.logging.Level.WARNING, "Barrier breakTick failed; trying again", e);
 			if(breaking && loopId == breakingLoopId)
-				COMZombies.scheduleTask(60, () -> breakTick(loopId));
+				COMZombies.scheduleTask(BREAK_EVERY, () -> breakTick(loopId));
 		}
 	}
 
@@ -1059,7 +1056,11 @@ public class Barrier
 		}
 
 		// Only zombies still held outside it break it: ones already through (released) walking past it from inside don't
-		if(ents.stream().anyMatch(this::isClawing))
+		int clawing = 0;
+		for(Entity entity : ents)
+			if(isClawing(entity))
+				clawing++;
+		if(clawing > 0)
 		{
 			// The zombies at it claw at the boards: an arm swing for everyone, and "mz_swing" (the tick) tells
 			// MZMovementPlugin to play the claw animation on the BetterModel zombie for players without the mod.
@@ -1075,7 +1076,9 @@ public class Barrier
 			damage();
 		}
 
-		COMZombies.scheduleTask(60, () -> breakTick(loopId));
+		// one clawing zombie costs a board once every 60 ticks, more clawing sooner, but never sooner than 20
+		int delay = clawing == 0 ? BREAK_EVERY : Math.max(BREAK_EVERY_MIN, BREAK_EVERY / clawing);
+		COMZombies.scheduleTask(delay, () -> breakTick(loopId));
 	}
 
 	/**
