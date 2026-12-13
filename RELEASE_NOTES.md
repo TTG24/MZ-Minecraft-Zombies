@@ -1,3 +1,26 @@
+# MinecraftZombies 1.14.24
+
+The Carpenter rebuilds the barriers one by one, with the planks floating back into place, and repairs the bus too.
+Barriers lose their damage cracks, more zombies at one barrier break it faster, and the bus's windows sound like
+barriers.
+
+Goes with MZ-Movement 1.8.33 and MZMovementPlugin 0.4.15.
+
+## New since 1.14.19
+
+- **The Carpenter rebuilds, one barrier at a time.** Instead of every barrier snapping whole at once, the damaged
+  barriers and the bus's windows are repaired in random order, one a second. At each one the missing planks appear
+  on the zombies' side, float up one after another in front of the window, then fly into place together. A dark
+  hammering loop plays the whole time, and a closing thud ends it once the last barrier is done.
+- **The Carpenter repairs the bus.** Its windows used to be left as they were; now they're boarded back up with the
+  rest, the boards rising alongside the moving bus.
+- **No damage cracks on barriers.** Zombies tearing at a barrier no longer paint the cracking texture over it; the
+  boards coming off show the damage.
+- **More zombies, faster break.** One zombie still takes a board off every 3 seconds; two take one every 1.5
+  seconds, and three or more every second.
+- **Bus windows sound like barriers.** Boarding up a bus window plays only the new plank sound (the old repair slams
+  are gone), with the low repair hum underneath while you work, following the bus as it drives.
+
 # MinecraftZombies 1.14.19
 
 Bullets have their own impact sounds on every material, cloth gets footsteps of its own, and hit and zombie movement
