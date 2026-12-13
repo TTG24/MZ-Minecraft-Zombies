@@ -1108,9 +1108,8 @@ final class BusSiege
 		BusShape.Window w = shape.windows.get(i);
 		Vector at = bus.world(new Vector3f(w.side() * (Math.abs(w.latch().x) - 0.45f), 2.3f, (float) ((w.z0() + w.z1()) / 2)));
 		Location spot = new Location(bus.world, at.getX(), at.getY(), at.getZ());
-		// the plank's own sound; the slams (mz:repair) stay, as nothing else plays at the bus's windows (no repair loop)
+		// only the plank's own sound plays, as with normal barriers (since 1.14.17)
 		bus.world.playSound(spot, Barrier.PLANK_SOUND, SoundCategory.BLOCKS, 1f, 1f);
-		bus.world.playSound(spot, "mz:repair", SoundCategory.PLAYERS, 1f, 1f);
 		if(inMatch())
 		{
 			int pay = Barrier.configReward() * (bus.game.isDoublePoints() ? 2 : 1);
