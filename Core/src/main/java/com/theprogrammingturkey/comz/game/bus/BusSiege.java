@@ -197,6 +197,7 @@ final class BusSiege
 					// one of the Carpenter's boards: bus-relative, so it rides along with the bus as it moves
 					float[] where = carpenterPose(k - carpenterFrom[i], carpenterMissing[i], carpenter[i]);
 					at.add(w.side() * where[0], where[1], 0);
+					scale = where[2];
 				}
 				else if(falling[i][k] > 0)
 				{
@@ -222,18 +223,18 @@ final class BusSiege
 		int e = carpenterTotal(missing) - left;
 		int start = j * CARPENTER_EVERY;
 		if(e < start)
-			return new float[]{CARPENTER_OUT, -CARPENTER_BELOW};
+			return new float[]{CARPENTER_OUT, -CARPENTER_BELOW, 0}; // not its turn yet: not drawn
 		if(e < start + CARPENTER_RISE)
 		{
 			float p = ease((e - start) / (float) CARPENTER_RISE);
-			return new float[]{CARPENTER_OUT + (CARPENTER_FRONT - CARPENTER_OUT) * p, -CARPENTER_BELOW * (1 - p)};
+			return new float[]{CARPENTER_OUT + (CARPENTER_FRONT - CARPENTER_OUT) * p, -CARPENTER_BELOW * (1 - p), p};
 		}
 		if(e < start + CARPENTER_RISE + CARPENTER_SNAP)
 		{
 			float p = ease((e - start - CARPENTER_RISE) / (float) CARPENTER_SNAP);
-			return new float[]{CARPENTER_FRONT * (1 - p), 0};
+			return new float[]{CARPENTER_FRONT * (1 - p), 0, 1};
 		}
-		return new float[]{0, 0};
+		return new float[]{0, 0, 1};
 	}
 
 	/** How many ticks the Carpenter takes to board up this many boards (its last board snapping in), at least one. */

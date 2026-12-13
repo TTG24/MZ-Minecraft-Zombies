@@ -256,7 +256,7 @@ public final class CarpenterRepair
 				e.setBlock(data);
 				e.setInterpolationDelay(0);
 				e.setInterpolationDuration(0);
-				e.setTransformation(transformation(wait));
+				e.setTransformation(transformation(wait, 0)); // hidden until its turn: it grows in as it rises
 			}));
 		}
 		rising.add(r);
@@ -281,12 +281,12 @@ public final class CarpenterRepair
 	private void pose(Rising r)
 	{
 		int n = r.displays.size();
-		int total = n == 0 ? 0 : (n - 1) * PLANK_EVERY + RISE_TICKS + SNAP_TICKS;
+		int total = n == 0 ? 0 : 1 + (n - 1) * PLANK_EVERY + RISE_TICKS + SNAP_TICKS;
 		int snapAt = total - SNAP_TICKS;
 		int e = r.tick;
 		for(int j = 0; j < n; j++)
 		{
-			int start = j * PLANK_EVERY;
+			int start = 1 + j * PLANK_EVERY; // a tick after the spawn, so the client interpolates the first rise too
 			if(e == start)
 				move(r.displays.get(j), r.hover.get(j), RISE_TICKS);
 			if(e == start + RISE_TICKS)
@@ -322,12 +322,12 @@ public final class CarpenterRepair
 			return;
 		d.setInterpolationDelay(0);
 		d.setInterpolationDuration(ticks);
-		d.setTransformation(transformation(at));
+		d.setTransformation(transformation(at, 1));
 	}
 
-	private static Transformation transformation(Vector3f offset)
+	private static Transformation transformation(Vector3f offset, float scale)
 	{
-		return new Transformation(new Vector3f(offset), new Quaternionf(), new Vector3f(1, 1, 1), new Quaternionf());
+		return new Transformation(new Vector3f(offset), new Quaternionf(), new Vector3f(scale, scale, scale), new Quaternionf());
 	}
 
 	/** The loop's, or the end's, sound to every player in the match, at where they are (so everyone hears it the same). */
