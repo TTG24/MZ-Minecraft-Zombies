@@ -7,9 +7,11 @@ import com.theprogrammingturkey.comz.util.ApiCompat;
 import org.bukkit.SoundCategory;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -31,6 +33,14 @@ public class HurtSoundListener implements Listener
 	public void onDamage(EntityDamageEvent event)
 	{
 		if(!(event.getEntity() instanceof Player player) || !GameManager.INSTANCE.isPlayerInGame(player))
+			return;
+		// A zombie attack already plays this from EntityListener, on every hit rather than only when
+		// health is low. Playing it again here would put two copies of the same clip in one tick, and
+		// EntityListener cancels whenever it does not play it, so anything reaching here from a zombie
+		// attack has already had the grunt.
+		if(event instanceof EntityDamageByEntityEvent byEntity
+			&& byEntity.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+			&& byEntity.getDamager() instanceof Zombie)
 			return;
 		Game game = GameManager.INSTANCE.getGame(player);
 		if(game == null || game.getStatus() != Game.GameStatus.INGAME || game.downedPlayerManager.isDownedPlayer(player))

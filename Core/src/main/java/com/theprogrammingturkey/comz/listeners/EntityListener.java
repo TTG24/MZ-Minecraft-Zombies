@@ -144,14 +144,16 @@ public class EntityListener implements Listener
 				}
 				if(damage > 0 && damager instanceof org.bukkit.entity.Zombie)
 				{
-					// The zombie's attack growl where it stands (a giant's roar; none for a screamer's spit), and the sound of
-					// the hit on the player.
+					// The zombie's attack growl where it stands (a giant's roar; none for a screamer's spit), the sound of
+					// the hit on the player, and the hurt grunt. HurtSoundListener only covers the last one once health is
+					// low, so on an ordinary hit it has to come from here.
 					String kind = com.theprogrammingturkey.comz.game.SpecialZombies.kindOf(damager);
 					if(!com.theprogrammingturkey.comz.game.SpecialZombies.spitting)
 						damager.getWorld().playSound(damager.getLocation(), "giant".equals(kind) ? "mz:giant_attack"
 								: "denizen".equals(kind) ? "mz:denizen_attack" : "mz:zombie_attack",
 								org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
 					player.getWorld().playSound(player.getLocation(), "mz:zombie_hit_player", org.bukkit.SoundCategory.HOSTILE, 1f, 1f);
+					player.getWorld().playSound(player.getLocation(), "mz:hurt", org.bukkit.SoundCategory.PLAYERS, 1f, 1f);
 				}
 
 				//heal system
