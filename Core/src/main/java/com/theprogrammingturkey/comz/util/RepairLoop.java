@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -22,6 +23,9 @@ import java.util.function.Supplier;
  * (resourcepack/make_repair_loop.py makes them): repair_loop_in fades in over the first two, then repair_loop_seg_k, and
  * on stopping repair_loop_out_k (the loop from segment k on, fading away) is played in place of the next segment. One
  * loop per barrier, however many players repair it.
+ * <p>
+ * What is not a barrier can play it too (bus windows being boarded up, BusSiege): those come from a source that says where
+ * each one is every tick, so the hum follows it as it moves.
  */
 public final class RepairLoop
 {
@@ -32,17 +36,25 @@ public final class RepairLoop
 
 	private static final class Playing
 	{
-		final Location at;
+		/** Where the loop plays now: the middle of the barrier, or the spot of a bus window, which moves with its bus. */
+		Location at;
+		/** Whether its spot is asked for again every tick (a bus window on a bus that moves). */
+		final boolean moving;
 		int segment;
 		long nextTick;
 
-		Playing(Location at)
+		Playing(Location at, boolean moving)
 		{
 			this.at = at;
+			this.moving = moving;
 		}
 	}
 
-	private static final Map<Barrier, Playing> PLAYING = new HashMap<>();
+	/** By key: the barrier itself, or whatever key an extra source gives it (a bus window, one per bus). */
+	private static final Map<Object, Playing> PLAYING = new HashMap<>();
+	/** The other things playing this loop, each saying which ones there are right now and where each is; the ones a source
+	 * stops naming fade out of their own accord. */
+	private static final List<Supplier<Map<Object, Location>>> extras = new ArrayList<>();
 	private static int taskId = -1;
 	private static Supplier<Set<Barrier>> source;
 
@@ -56,10 +68,27 @@ public final class RepairLoop
 		source = repairing;
 	}
 
+	/**
+	 * Another source of loops: what is being boarded up or repaired right now, and where each one is *now*, by key (a key
+	 * unique to the thing, whatever the source: a bus window, say, so several buses can play at once). A moving one's spot is
+	 * asked for again before every segment, so the hum follows it; once the source stops naming the key, the loop fades out.
+	 */
+	public static void watchExtra(Supplier<Map<Object, Location>> extra)
+	{
+		if(extra != null && !extras.contains(extra))
+			extras.add(extra);
+	}
+
+	/** Forgets a source (the bus it came from is gone): its loops fade out where they last played. */
+	public static void unwatchExtra(Supplier<Map<Object, Location>> extra)
+	{
+		extras.remove(extra);
+	}
+
 	/** A repair may have started: makes sure the loop task is running (it stops itself once nothing plays). */
 	public static void wake()
 	{
-		if(taskId == -1 && source != null && volume() > 0)
+		if(taskId == -1 && volume() > 0)
 			taskId = COMZombies.scheduleTask(1, 1, RepairLoop::tick);
 	}
 
@@ -82,6 +111,7 @@ public final class RepairLoop
 	private static void tick()
 	{
 		Set<Barrier> repairing = source == null ? Set.of() : source.get();
+		Map<Object, Location> moving = extraSources();
 		long now = Bukkit.getCurrentTick();
 		float volume = volume();
 		for(Barrier barrier : repairing)
@@ -90,16 +120,15 @@ public final class RepairLoop
 				Location at = centre(barrier);
 				if(at == null)
 					continue;
-				Playing p = new Playing(at);
-				play(p, "mz:repair_loop_in", volume);
-				p.segment = IN_SEGMENTS;
-				p.nextTick = now + (long) IN_SEGMENTS * SEGMENT_TICKS;
-				PLAYING.put(barrier, p);
+				start(barrier, at, false, now, volume);
 			}
-		Iterator<Map.Entry<Barrier, Playing>> it = PLAYING.entrySet().iterator();
+		for(Map.Entry<Object, Location> extra : moving.entrySet())
+			if(volume > 0 && !PLAYING.containsKey(extra.getKey()))
+				start(extra.getKey(), extra.getValue(), true, now, volume);
+		Iterator<Map.Entry<Object, Playing>> it = PLAYING.entrySet().iterator();
 		while(it.hasNext())
 		{
-			Map.Entry<Barrier, Playing> entry = it.next();
+			Map.Entry<Object, Playing> entry = it.next();
 			Playing p = entry.getValue();
 			World world = p.at.getWorld();
 			if(world == null || Bukkit.getWorld(world.getUID()) == null)
@@ -107,9 +136,17 @@ public final class RepairLoop
 				it.remove(); // the arena copy is gone
 				continue;
 			}
+			// the bus has moved: the next segment comes from where its window is now
+			if(p.moving)
+			{
+				Location at = moving.get(entry.getKey());
+				if(at != null)
+					p.at = at;
+			}
 			if(now < p.nextTick)
 				continue;
-			if(volume <= 0 || !repairing.contains(entry.getKey()))
+			boolean on = p.moving ? moving.containsKey(entry.getKey()) : repairing.contains(entry.getKey());
+			if(volume <= 0 || !on)
 			{
 				// Stopped: the segment playing now runs out while this fades the loop away from the same point
 				if(volume > 0)
@@ -123,11 +160,39 @@ public final class RepairLoop
 			if(p.nextTick < now)
 				p.nextTick = now + SEGMENT_TICKS; // the server stalled: carry on from here rather than catch up
 		}
-		if(PLAYING.isEmpty() && repairing.isEmpty() && taskId != -1)
+		if(PLAYING.isEmpty() && repairing.isEmpty() && moving.isEmpty() && taskId != -1)
 		{
 			Bukkit.getScheduler().cancelTask(taskId);
 			taskId = -1;
 		}
+	}
+
+	/** What the extra sources are playing right now, by key (several sources may name the same key: the last one wins). */
+	private static Map<Object, Location> extraSources()
+	{
+		if(extras.isEmpty())
+			return Map.of();
+		Map<Object, Location> out = new HashMap<>();
+		for(Supplier<Map<Object, Location>> extra : extras)
+		{
+			Map<Object, Location> what = extra.get();
+			if(what == null)
+				continue;
+			for(Map.Entry<Object, Location> e : what.entrySet())
+				if(e.getValue() != null)
+					out.put(e.getKey(), e.getValue());
+		}
+		return out;
+	}
+
+	/** The loop starts at `at`, and carries on from there (the first two segments are the fade in). */
+	private static void start(Object key, Location at, boolean moving, long now, float volume)
+	{
+		Playing p = new Playing(at, moving);
+		play(p, "mz:repair_loop_in", volume);
+		p.segment = IN_SEGMENTS;
+		p.nextTick = now + (long) IN_SEGMENTS * SEGMENT_TICKS;
+		PLAYING.put(key, p);
 	}
 
 	private static void play(Playing p, String sound, float volume)

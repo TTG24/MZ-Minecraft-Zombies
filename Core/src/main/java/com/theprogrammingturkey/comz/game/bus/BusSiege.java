@@ -9,6 +9,7 @@ import com.theprogrammingturkey.comz.game.ZombieSounds;
 import com.theprogrammingturkey.comz.game.features.Barrier;
 import com.theprogrammingturkey.comz.economy.PointManager;
 import com.theprogrammingturkey.comz.util.PeacefulArenaMobs;
+import com.theprogrammingturkey.comz.util.RepairLoop;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
@@ -29,6 +30,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Zombies against a bus with players on it.
@@ -89,6 +91,13 @@ final class BusSiege
 	{
 	}
 	private final Map<UUID, Repair> repairs = new HashMap<>();
+	/** One window of one bus, as RepairLoop's key for the hum it plays while it is boarded up. */
+	private record Boarding(BusSiege siege, int window)
+	{
+	}
+	/** These windows being boarded up, for the repair loop's hum (RepairLoop): watched while this bus is, unwatched when it
+	 * goes. */
+	private final Supplier<Map<Object, Location>> boarding = this::boardingWindows;
 	/** When a board last went back on at each window (System.nanoTime; 0: not yet). */
 	private final long[] lastBoard;
 	private static final long BOARD_NANOS = 1_000_000_000L, HOLD_RELEASE_NANOS = 700_000_000L;
@@ -113,6 +122,7 @@ final class BusSiege
 			boards[i] = shape.windows.get(i).boards().size();
 			falling[i] = new int[boards[i]];
 		}
+		RepairLoop.watchExtra(boarding);
 	}
 
 	private static double setting(String name, double fallback)
@@ -920,6 +930,8 @@ final class BusSiege
 		waiting.clear();
 		dropOff();
 		java.util.Arrays.fill(plankAt, -1);
+		// the bus is gone: the hum at its windows fades out where it last played (nothing of this bus is watched now)
+		RepairLoop.unwatchExtra(boarding);
 	}
 
 	/** Whether this mob is hanging on the bus or inside it (moved by the bus alone). */
@@ -1062,6 +1074,8 @@ final class BusSiege
 			return;
 		boolean hold = com.theprogrammingturkey.comz.util.Accessibility.get(p.getUniqueId()).holdRepair();
 		repairs.put(p.getUniqueId(), new Repair(window, now + BOARD_NANOS, hold, now));
+		// the barrier repair's hum starts under the planks (it fades out of itself once nobody is at the window)
+		RepairLoop.wake();
 	}
 
 	/** Every tick: those boarding up put a board back when it's due, and stop when they can't go on. */
@@ -1091,6 +1105,31 @@ final class BusSiege
 	}
 
 	/**
+	 * The windows being boarded up right now, and where each one is on the bus (the hum RepairLoop plays follows the bus with
+	 * them). A window is named only while someone is at it and it is not whole yet.
+	 */
+	private Map<Object, Location> boardingWindows()
+	{
+		Map<Object, Location> out = new HashMap<>();
+		for(Repair r : repairs.values())
+		{
+			int i = r.window();
+			if(boards[i] >= shape.windows.get(i).boards().size())
+				continue;
+			out.put(new Boarding(this, i), windowSpot(i));
+		}
+		return out;
+	}
+
+	/** Where a board goes on at the window, in the world: the window's own spot turned with the bus. */
+	private Location windowSpot(int i)
+	{
+		BusShape.Window w = shape.windows.get(i);
+		Vector at = bus.world(new Vector3f(w.side() * (Math.abs(w.latch().x) - 0.45f), 2.3f, (float) ((w.z0() + w.z1()) / 2)));
+		return new Location(bus.world, at.getX(), at.getY(), at.getZ());
+	}
+
+	/**
 	 * One board back on at the window, if none went on there in the last second (as Barrier.repair): its sound, and a
 	 * barrier repair's points in a match. True once the window is whole.
 	 */
@@ -1105,10 +1144,9 @@ final class BusSiege
 		lastBoard[i] = now;
 		falling[i][boards[i]] = 0;
 		boards[i]++;
-		BusShape.Window w = shape.windows.get(i);
-		Vector at = bus.world(new Vector3f(w.side() * (Math.abs(w.latch().x) - 0.45f), 2.3f, (float) ((w.z0() + w.z1()) / 2)));
-		Location spot = new Location(bus.world, at.getX(), at.getY(), at.getZ());
-		// only the plank's own sound plays, as with normal barriers (since 1.14.17)
+		Location spot = windowSpot(i);
+		// only the plank's own sound plays, as with normal barriers (since 1.14.17); the repair loop's hum (RepairLoop) plays
+		// meanwhile, at this window, while it is being boarded up
 		bus.world.playSound(spot, Barrier.PLANK_SOUND, SoundCategory.BLOCKS, 1f, 1f);
 		if(inMatch())
 		{
