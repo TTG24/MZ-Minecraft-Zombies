@@ -52,12 +52,21 @@ import java.util.function.Supplier;
 final class BusSiege
 {
 	private static final int FALL_TICKS = 10, ATTACK_TICKS = 20, SPRINT_GRACE = 200;
+	/** The Carpenter boarding a window up (CarpenterRepair): one of its boards a rise every this many ticks, each rise lasts
+	 * this many, and once they have all risen they snap into the window together over this many. */
+	private static final int CARPENTER_EVERY = 2, CARPENTER_RISE = 6, CARPENTER_SNAP = 5;
+	/** Where one of its boards waits before it rises (this far below the window, this far out from it), and where it rises
+	 * to (this far out in front of it, toward the players outside). */
+	private static final float CARPENTER_BELOW = 1.5f, CARPENTER_OUT = 0.15f, CARPENTER_FRONT = 0.45f;
 
 	private final Bus bus;
 	private final BusShape shape;
 	/** Each window's boards still on; each board's ticks left falling off (0: on, or gone). */
 	private final int[] boards;
 	private final int[][] falling;
+	/** The Carpenter boarding a window up: the ticks its boards have left to rise (-1: not being boarded up), the boards the
+	 * window had when it started, and how many boards it is putting back. */
+	private final int[] carpenter, carpenterFrom, carpenterMissing;
 	private final List<List<ItemDisplay>> boardDisplays = new ArrayList<>();
 	/** The zombie hanging on at each window (or null), and when it next tears at the boards. */
 	private final UUID[] latched;
@@ -112,6 +121,10 @@ final class BusSiege
 		int n = shape.windows.size();
 		boards = new int[n];
 		falling = new int[n][];
+		carpenter = new int[n];
+		carpenterFrom = new int[n];
+		carpenterMissing = new int[n];
+		java.util.Arrays.fill(carpenter, -1);
 		latched = new UUID[n];
 		nextTear = new int[n];
 		plankAt = new int[n];
@@ -165,7 +178,8 @@ final class BusSiege
 		boardDisplays.clear();
 	}
 
-	/** The boards on the windows (turned with the bus); one torn off falls away, spinning; one gone isn't drawn. */
+	/** The boards on the windows (turned with the bus); one torn off falls away, spinning; one going up under the Carpenter's
+	 * hand waits below the window, rises out in front of it, then snaps in; one gone isn't drawn. */
 	void pose(Quaternionf q)
 	{
 		for(int i = 0; i < boardDisplays.size() && i < shape.windows.size(); i++)
@@ -178,7 +192,13 @@ final class BusSiege
 				float tilt = (float) Math.toRadians(b[3]);
 				Vector3f at = new Vector3f(b[0], b[1], b[2]);
 				float scale = 1;
-				if(falling[i][k] > 0)
+				if(carpenter[i] >= 0 && k >= carpenterFrom[i])
+				{
+					// one of the Carpenter's boards: bus-relative, so it rides along with the bus as it moves
+					float[] where = carpenterPose(k - carpenterFrom[i], carpenterMissing[i], carpenter[i]);
+					at.add(w.side() * where[0], where[1], 0);
+				}
+				else if(falling[i][k] > 0)
 				{
 					float p = 1 - falling[i][k] / (float) FALL_TICKS;
 					at.add(w.side() * 0.5f * p, -1.8f * p * p, 0);
@@ -192,6 +212,109 @@ final class BusSiege
 		}
 	}
 
+	/**
+	 * Where one of the Carpenter's boards j of a window is, relative to its spot: it waits below the window (a little out from
+	 * it), rises out in front of it when its turn comes, and once they have all risen they snap into their spots together.
+	 * Returns how far out from its spot (x, to be turned by the window's side) and how far below it (y) the board is.
+	 */
+	private static float[] carpenterPose(int j, int missing, int left)
+	{
+		int e = carpenterTotal(missing) - left;
+		int start = j * CARPENTER_EVERY;
+		if(e < start)
+			return new float[]{CARPENTER_OUT, -CARPENTER_BELOW};
+		if(e < start + CARPENTER_RISE)
+		{
+			float p = ease((e - start) / (float) CARPENTER_RISE);
+			return new float[]{CARPENTER_OUT + (CARPENTER_FRONT - CARPENTER_OUT) * p, -CARPENTER_BELOW * (1 - p)};
+		}
+		if(e < start + CARPENTER_RISE + CARPENTER_SNAP)
+		{
+			float p = ease((e - start - CARPENTER_RISE) / (float) CARPENTER_SNAP);
+			return new float[]{CARPENTER_FRONT * (1 - p), 0};
+		}
+		return new float[]{0, 0};
+	}
+
+	/** How many ticks the Carpenter takes to board up this many boards (its last board snapping in), at least one. */
+	private static int carpenterTotal(int missing)
+	{
+		return Math.max(1, missing - 1) * CARPENTER_EVERY + CARPENTER_RISE + CARPENTER_SNAP;
+	}
+
+	/** Eased 0..1 (slow at both ends), as a board's rise and snap in are. */
+	private static float ease(float p)
+	{
+		p = Math.max(0, Math.min(1, p));
+		return p * p * (3 - 2 * p);
+	}
+
+	// ------------------------------------------------------------------------------------------ the Carpenter's boarding
+
+	/** The windows of this bus that aren't whole yet, in BusShape.windows order. */
+	List<Integer> damagedWindows()
+	{
+		List<Integer> out = new ArrayList<>();
+		for(int i = 0; i < boards.length; i++)
+			if(boards[i] < shape.windows.get(i).boards().size())
+				out.add(i);
+		return out;
+	}
+
+	/**
+	 * The Carpenter boards a window up (CarpenterRepair): its missing boards rise out in front of it one after another, then
+	 * snap in together, relative to the bus (which moves); the window is whole by the tick this returns. 0: the window is
+	 * whole already, or it is going up already.
+	 */
+	int carpenterRepair(int window)
+	{
+		int missing = shape.windows.get(window).boards().size() - boards[window];
+		if(missing <= 0 || carpenter[window] >= 0)
+			return 0;
+		carpenterFrom[window] = boards[window];
+		carpenterMissing[window] = missing;
+		carpenter[window] = carpenterTotal(missing);
+		return carpenter[window];
+	}
+
+	/** The match is over: a window going up under the Carpenter's hand is whole at once, nothing left rising. */
+	void carpenterStop()
+	{
+		for(int i = 0; i < carpenter.length; i++)
+			if(carpenter[i] >= 0)
+			{
+				carpenter[i] = -1;
+				carpenterMissing[i] = 0;
+				boards[i] = shape.windows.get(i).boards().size();
+			}
+	}
+
+	/**
+	 * One tick of the Carpenter's boarding at each window: the boards on its way, and the window whole once the last of them
+	 * has snapped in. Runs whether or not the match is (the boards still go back on).
+	 */
+	private void carpenterTick()
+	{
+		for(int i = 0; i < carpenter.length; i++)
+		{
+			if(carpenter[i] < 0)
+				continue;
+			int missing = carpenterMissing[i];
+			carpenter[i]--;
+			int e = carpenterTotal(missing) - carpenter[i];
+			// a board that has just risen out in front of the window: its own plank sound, as at a normal barrier
+			int j = (e - CARPENTER_RISE) / CARPENTER_EVERY;
+			if(j >= 0 && j < missing && (e - CARPENTER_RISE) % CARPENTER_EVERY == 0)
+				bus.world.playSound(windowSpot(i), Barrier.PLANK_SOUND, SoundCategory.BLOCKS, 0.5f, 1f);
+			if(carpenter[i] <= 0)
+			{
+				carpenter[i] = -1;
+				carpenterMissing[i] = 0;
+				boards[i] = shape.windows.get(i).boards().size();
+			}
+		}
+	}
+
 	// --------------------------------------------------------------------------------------------------------- tick
 
 	void tick(int tick)
@@ -200,6 +323,7 @@ final class BusSiege
 			for(int k = 0; k < f.length; k++)
 				if(f[k] > 0)
 					f[k]--;
+		carpenterTick();
 		keepOut();
 		repairs();
 		if(!inMatch())

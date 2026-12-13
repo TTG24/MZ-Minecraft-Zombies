@@ -5,6 +5,7 @@ import com.theprogrammingturkey.comz.COMZombies;
 import com.theprogrammingturkey.comz.game.Game;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.logging.Level;
 
 /**
@@ -112,5 +113,30 @@ public final class BusManager
 	public Bus.Prompt prompt(Player player)
 	{
 		return bus == null ? null : bus.prompt(player);
+	}
+
+	/**
+	 * The windows of the bus that aren't whole yet, in the order BusSiege keeps them (their index in BusShape.windows). Empty
+	 * with no bus. The Carpenter's repairs go through this.
+	 */
+	public List<Integer> damagedWindows()
+	{
+		return bus == null ? List.of() : bus.siege.damagedWindows();
+	}
+
+	/**
+	 * The Carpenter boards one of the bus's windows up: its missing boards rise into place relative to the bus (which
+	 * moves), then snap in together. Returns how many ticks that takes; 0: the window is whole, going already, or no bus.
+	 */
+	public int carpenterRepair(int window)
+	{
+		return bus == null ? 0 : bus.siege.carpenterRepair(window);
+	}
+
+	/** The match is over: a window going up under the Carpenter's hand is whole at once, nothing left rising. */
+	public void carpenterStop()
+	{
+		if(bus != null)
+			bus.siege.carpenterStop();
 	}
 }

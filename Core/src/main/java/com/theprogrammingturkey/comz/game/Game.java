@@ -53,6 +53,7 @@ import com.theprogrammingturkey.comz.config.ConfigManager;
 import com.theprogrammingturkey.comz.config.ConfigSetup;
 import com.theprogrammingturkey.comz.config.CustomConfig;
 import com.theprogrammingturkey.comz.economy.PointManager;
+import com.theprogrammingturkey.comz.game.features.CarpenterRepair;
 import com.theprogrammingturkey.comz.game.features.Door;
 import com.theprogrammingturkey.comz.game.features.PowerUp;
 import com.theprogrammingturkey.comz.game.features.RandomBox;
@@ -167,7 +168,7 @@ public class Game
 	/** Players pinned in place by the no-lobby spawn freeze, and the spot they are anchored to. */
 	private final Map<Player, Location> frozenPlayers = new HashMap<>();
 
-	public void retire() { retired = true; matchGeneration++; starter.endTimer(); powerUpManager.clear(); extractionManager.reset(); busManager.matchEnded();
+	public void retire() { retired = true; matchGeneration++; starter.endTimer(); powerUpManager.clear(); extractionManager.reset(); carpenter.stop(); busManager.matchEnded();
 		// Anyone still watching after extracting goes home before this game (or its world) goes
 		for(Player player : new ArrayList<>(extractionLeavers.keySet()))
 			sendLeaverHome(player); }
@@ -272,6 +273,9 @@ public class Game
 	public com.theprogrammingturkey.comz.game.managers.ExtractionManager extractionManager;
 	/** The arena's bus route, and in a match the bus on it. */
 	public final com.theprogrammingturkey.comz.game.bus.BusManager busManager = new com.theprogrammingturkey.comz.game.bus.BusManager(this);
+	/** The Carpenter power-up's repairs: one job per game, going while its planks rise into the barriers and the bus's
+	 * windows (stopped at once when the match ends or the game retires). */
+	public final CarpenterRepair carpenter = new CarpenterRepair(this);
 
 	/**
 	 * contains all of the downed players in the game
@@ -1565,6 +1569,8 @@ public class Game
 		matchGeneration++;
 		powerUpManager.clear();
 		stopAmbientMusic();
+		// the Carpenter's repairs stop at once, the barriers being animated put back whole (before the bus goes)
+		carpenter.stop();
 		// riders off the bus at its doors before anyone is sent home
 		busManager.matchEnded();
 

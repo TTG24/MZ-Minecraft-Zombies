@@ -35,7 +35,6 @@ import com.theprogrammingturkey.comz.config.CustomConfig;
 import com.theprogrammingturkey.comz.economy.PointManager;
 import com.theprogrammingturkey.comz.game.Game;
 import com.theprogrammingturkey.comz.game.GameManager;
-import com.theprogrammingturkey.comz.game.features.Barrier;
 import com.theprogrammingturkey.comz.game.features.PowerUp;
 import com.theprogrammingturkey.comz.util.Colors;
 import com.theprogrammingturkey.comz.util.PowerUpHud;
@@ -648,8 +647,8 @@ public class PowerUpManager
 			}
 			case CARPENTER ->
 			{
-				for(Barrier barrier : game.barrierManager.getBarriers())
-					barrier.repairFull();
+				// the repairs go a second apart, each one's planks rising into place (CarpenterRepair), not all at once
+				game.carpenter.collect();
 				// Every player gets 200, as in World at War (doubled during Double points)
 				int points = game.isDoublePoints() ? 400 : 200;
 				for(Player pl : game.getPlayersInGame())
