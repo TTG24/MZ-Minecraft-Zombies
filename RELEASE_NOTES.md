@@ -1,3 +1,23 @@
+# MinecraftZombies 1.14.19
+
+Bullets have their own impact sounds on every material, cloth gets footsteps of its own, and hit and zombie movement
+get cleaned up.
+
+Goes with MZ-Movement 1.8.33 and MZMovementPlugin 0.4.15.
+
+## New since 1.14.18
+
+- **Bullet impact sounds.** A shot that hits a wall now plays that material's own impact: stone, metal, wood, glass,
+  dirt, snow and wool, always matching the mark the hit leaves on the surface. The sounds arrive with the server's
+  resource pack when you join.
+- **Cloth footsteps.** Walking and sprinting on wool blocks or carpets plays cloth footsteps of its own; crawling on
+  them keeps the generic crawl. Glass footsteps also settled on one clean crunch instead of a mix of takes.
+- **One grunt per hit.** A zombie hit used to double its grunt — the vanilla hurt packet on top of ours. Every hit
+  now gets exactly one grunt, and the mod drops the vanilla sounds that doubled up (MZ-Movement 1.8.33).
+- **Zombies stop spinning on the spot** when they walk past a player.
+- **Landing sounds land.** Falls of a block or more now play the landing sound of the surface you hit (the condition
+  was inverted, so real landings were the only ones skipped).
+
 # MinecraftZombies 1.14.18
 
 Players without the mod get the whole zombies HUD, Double Tap and Speed Cola do what they should, buying, doors,
