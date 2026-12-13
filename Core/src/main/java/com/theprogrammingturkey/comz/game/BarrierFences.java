@@ -69,6 +69,8 @@ public final class BarrierFences
 		 * animation started (Bukkit's tick); -1 carpenterStart: not animating. */
 		int[] carpenter = new int[0];
 		int carpenterStart = -1;
+		/** The last Carpenter keyframe sent: 0 the waiting poses, 1..n board j-1's rise, n+1 the snap; -1: not animating. */
+		int carpenterKey = -1;
 
 		Fence(World world, Location at, Quaternionf face, BlockData wood)
 		{
@@ -133,6 +135,8 @@ public final class BarrierFences
 		for(int i = 0; i < off; i++)
 			f.carpenter[i] = f.order[BOARDS - 1 - f.shown - i]; // the order they go back on
 		f.carpenterStart = Bukkit.getCurrentTick();
+		f.carpenterKey = 0;
+		send(f, 0); // the waiting poses set at once, a tick before the first board rises
 		return carpenterTotal(f);
 	}
 
@@ -154,7 +158,8 @@ public final class BarrierFences
 	/** How many ticks a fence's Carpenter animation takes (its last board snapping in). */
 	private static int carpenterTotal(Fence f)
 	{
-		return (f.carpenter.length - 1) * CARP_EVERY + CARP_RISE + CARP_HOLD + CARP_SNAP;
+		// the +1: a board's rise starts a tick after the waiting poses, so the client has them in hand
+		return 1 + (f.carpenter.length - 1) * CARP_EVERY + CARP_RISE + CARP_HOLD + CARP_SNAP;
 	}
 
 	/** The boards are all on: the barrier is whole again, and every board posed where it belongs. */
@@ -162,6 +167,7 @@ public final class BarrierFences
 	{
 		f.carpenter = new int[0];
 		f.carpenterStart = -1;
+		f.carpenterKey = -1;
 		b.repairFull();
 		f.shown = BOARDS;
 		for(int k = 0; k < BOARDS; k++)
@@ -198,7 +204,12 @@ public final class BarrierFences
 					if(!f.world.isChunkLoaded(f.at.getBlockX() >> 4, f.at.getBlockZ() >> 4))
 						continue;
 					if(f.displays.isEmpty() || f.displays.stream().anyMatch(d -> !d.isValid()))
-						spawnAll(f);
+					{
+						if(f.carpenterStart >= 0)
+							finish(b, f); // the keyframes went with the displays: the barrier is left whole instead
+						else
+							spawnAll(f);
+					}
 					update(b, f);
 				}
 			}
@@ -414,7 +425,7 @@ public final class BarrierFences
 			if(Bukkit.getCurrentTick() - f.carpenterStart >= carpenterTotal(f))
 				finish(b, f);
 			else
-				carpenterPose(f);
+				carpenterTick(f);
 			return;
 		}
 		int want = boardsFor(b.getStage());
@@ -477,72 +488,69 @@ public final class BarrierFences
 	}
 
 	/**
-	 * One tick of a fence's Carpenter animation: each board that is off appears out on the zombies' side, below its pose,
-	 * rises (eased, growing to full size) to a hover in front of its pose when its turn comes, waits there until they have
-	 * all risen, then flies into its pose with the rest (the snap ends the animation, and {@link #update} finishes the barrier).
+	 * One tick of a fence's Carpenter animation, as keyframes: a board's poses are sent once, when its phase changes — the
+	 * waiting poses when it starts, its hover when its rise comes (one board every {@value #CARP_EVERY} ticks), the final
+	 * poses when they all snap in together — and the client's interpolation carries it between them. Nothing is sent on the
+	 * other ticks (sending one every tick with a short duration is what made the boards stutter).
 	 */
-	private static void carpenterPose(Fence f)
+	private static void carpenterTick(Fence f)
 	{
 		int e = Bukkit.getCurrentTick() - f.carpenterStart;
-		int snapAt = (f.carpenter.length - 1) * CARP_EVERY + CARP_RISE + CARP_HOLD;
-		for(int j = 0; j < f.carpenter.length; j++)
-		{
-			int k = f.carpenter[j];
-			BlockDisplay d = f.displays.get(k);
-			if(!d.isValid())
-				continue;
-			d.setInterpolationDelay(0);
-			d.setInterpolationDuration(2);
-			int start = j * CARP_EVERY;
-			float dy, dz, scale, tilt;
-			if(e < start)
-			{
-				dy = -CARP_BELOW; // not its turn yet: waiting below and out, too small to see
-				dz = CARP_OUT;
-				scale = 0;
-				tilt = 0;
-			}
-			else if(e < start + CARP_RISE)
-			{
-				float p = ease((e - start) / (float) CARP_RISE);
-				dy = -CARP_BELOW * (1 - p);
-				dz = CARP_OUT + (CARP_FRONT - CARP_OUT) * p;
-				scale = p;
-				tilt = CARP_TILT * p;
-			}
-			else if(e < snapAt)
-			{
-				dz = CARP_FRONT; // hovering in front of its pose until they have all risen
-				dy = 0;
-				scale = 1;
-				tilt = CARP_TILT;
-			}
-			else
-			{
-				float p = ease(Math.min(1, (e - snapAt) / (float) CARP_SNAP));
-				dy = 0;
-				dz = CARP_FRONT * (1 - p); // flying into its pose with the rest
-				scale = 1;
-				tilt = CARP_TILT * (1 - p);
-			}
-			Matrix4f pose = f.poses.get(k);
-			// the barricade's frame in the world, shifted (dy, dz) out from it, the board scaled and tilted round its middle
-			Matrix4f m = new Matrix4f().rotate(f.face).translate(0, -0.5f, 0).translate(0, dy, dz);
-			if(scale != 1 || tilt != 0)
-			{
-				Vector3f mid = pose.transformPosition(new Vector3f(0.5f, 0.5f, 0.5f));
-				m.translate(mid).scale(scale, scale, scale).rotateX(tilt).translate(-mid.x, -mid.y, -mid.z);
-			}
-			m.mul(pose);
-			d.setTransformationMatrix(m);
-		}
+		int last = f.carpenter.length - 1;
+		int key;
+		if(e >= carpenterTotal(f) - CARP_SNAP)
+			key = f.carpenter.length + 1; // the snap: every board flies into its pose
+		else if(e >= 1)
+			key = 1 + Math.min(last, (e - 1) / CARP_EVERY); // board j's rise starts at e == 1 + j*CARP_EVERY
+		else
+			key = 0;
+		while(f.carpenterKey < key)
+			send(f, ++f.carpenterKey);
 	}
 
-	/** Eased 0..1 (slow at both ends), as a board's rise and snap in are. */
-	private static float ease(float p)
+	/** Sends one Carpenter keyframe: 0 every board's waiting pose (set at once, below and out, too small to see), 1..n
+	 * board j-1's hover pose (rising over {@value #CARP_RISE}), n+1 every board's final pose (snapping in over
+	 * {@value #CARP_SNAP}). */
+	private static void send(Fence f, int key)
 	{
-		p = Math.max(0, Math.min(1, p));
-		return p * p * (3 - 2 * p);
+		if(key == 0)
+		{
+			for(int j = 0; j < f.carpenter.length; j++)
+				set(f, f.carpenter[j], -CARP_BELOW, CARP_OUT, 0, 0, 0);
+		}
+		else if(key == f.carpenter.length + 1)
+		{
+			for(int j = 0; j < f.carpenter.length; j++)
+				set(f, f.carpenter[j], 0, 0, 1, 0, CARP_SNAP);
+		}
+		else
+			set(f, f.carpenter[key - 1], 0, CARP_FRONT, 1, CARP_TILT, CARP_RISE);
+	}
+
+	/** Board k posed for the Carpenter and sent, interpolated over the given duration (0: set at once). */
+	private static void set(Fence f, int k, float dy, float dz, float scale, float tilt, int duration)
+	{
+		BlockDisplay d = f.displays.get(k);
+		if(!d.isValid())
+			return;
+		d.setInterpolationDelay(0);
+		d.setInterpolationDuration(duration);
+		d.setTransformationMatrix(carpenterMatrix(f, k, dy, dz, scale, tilt));
+	}
+
+	/** A Carpenter board's matrix: the barricade's frame in the world, shifted (dy, dz) out from its pose, the board
+	 * scaled and tilted round its middle. */
+	private static Matrix4f carpenterMatrix(Fence f, int k, float dy, float dz, float scale, float tilt)
+	{
+		Matrix4f pose = f.poses.get(k);
+		Matrix4f m = new Matrix4f().rotate(f.face).translate(0, -0.5f, 0).translate(0, dy, dz);
+		if(scale != 1 || tilt != 0)
+		{
+			Vector3f mid = pose.transformPosition(new Vector3f(0.5f, 0.5f, 0.5f));
+			m.translate(mid).scale(scale, scale, scale).rotateX(tilt).translate(-mid.x, -mid.y, -mid.z);
+		}
+		m.mul(pose);
+		return m;
 	}
 
 	private static void hide(BlockDisplay d)
