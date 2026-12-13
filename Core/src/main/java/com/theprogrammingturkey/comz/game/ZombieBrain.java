@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -320,7 +321,7 @@ public final class ZombieBrain
 		{
 			attack(game, mob, player, s, tick);
 			if(at.distanceSquared(player.getLocation()) < 64)
-				mob.lookAt(player);
+				face(mob, player.getLocation());
 			// In reach with nothing in between: it stands and hits (walking on into the player only shoved them about)
 			if(ZombiePathing.inReach(mob, player) && ZombiePathing.canHit(mob, player, null))
 			{
@@ -775,6 +776,67 @@ public final class ZombieBrain
 			Denizens.attack(game, mob, player); // it never claws: it leaps onto their head
 		else
 			PeacefulArenaMobs.attackPlayer(mob, player);
+	}
+
+	// ---------------------------------------------------------------------------------------------------- facing
+
+	/** How far the head turns toward its player in a tick, in degrees (Minecraft's own: Mob.getHeadRotSpeed). */
+	private static final float HEAD_TURN = 10f;
+
+	private static Field headRot;
+	private static boolean headRotBroken;
+
+	/**
+	 * Turns a mob's head toward a point, a little at a time.
+	 *
+	 * Not {@code lookAt}, which turns the whole mob at once and is what made zombies spin. LivingEntity.lookAt sets
+	 * yRot, yHeadRot and yBodyRot to the same angle and resets all three of their previous values, so there is nothing
+	 * left for the client to interpolate between; and the client puts yRot straight onto the body of any mob that is
+	 * moving (BodyRotationControl.clientTick). A zombie walking anywhere but at its player was therefore thrown round
+	 * to face them every tick, twenty times a second. Writing yHeadRot on its own leaves yRot to Minecraft's move
+	 * control, which points the mob where it is walking, and the body to tickHeadTurn - how a vanilla zombie glances
+	 * at a player it is walking past.
+	 *
+	 * Falls back to lookAt if the field cannot be reached, so a mapping change costs the smoothness and not the heads.
+	 */
+	private static void face(Mob mob, Location target)
+	{
+		Location at = mob.getLocation();
+		double dx = target.getX() - at.getX(), dz = target.getZ() - at.getZ();
+		if(dx * dx + dz * dz < 1.0E-4)
+			return; // standing on the spot: there is no direction to turn toward
+		try
+		{
+			if(headRot == null && !headRotBroken)
+				headRot = Class.forName("net.minecraft.world.entity.LivingEntity").getField("yHeadRot");
+			if(headRot == null)
+				throw new ReflectiveOperationException("no head rotation field");
+			if(getHandle == null)
+				getHandle = mob.getClass().getMethod("getHandle");
+			Object handle = getHandle.invoke(mob);
+			// the same way round as MoveControl and LookControl: atan2(z, x) turned a quarter round
+			float wanted = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90f;
+			float head = headRot.getFloat(handle);
+			float diff = wrap(wanted - head);
+			headRot.setFloat(handle, head + Math.max(-HEAD_TURN, Math.min(HEAD_TURN, diff)));
+		}
+		catch(ReflectiveOperationException | RuntimeException e)
+		{
+			if(!headRotBroken)
+			{
+				headRotBroken = true;
+				COMZombies.log.warning("[ZombieBrain] a mob's head rotation can't be reached (" + e
+						+ "); zombies turn all at once again, and spin while they walk");
+			}
+			mob.lookAt(target);
+		}
+	}
+
+	/** An angle in -180..180 (Mth.wrapDegrees). */
+	private static float wrap(float a)
+	{
+		a %= 360f;
+		return a >= 180f ? a - 360f : a < -180f ? a + 360f : a;
 	}
 
 	// ------------------------------------------------------------------------------------------- Minecraft's movement
