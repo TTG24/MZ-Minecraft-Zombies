@@ -186,10 +186,32 @@ public final class ArenaSelectionCopy implements AutoCloseable
 	}
 
 	/**
-	 * Places the snapshotted decor entities (armor stands, item frames...) once every slab is pasted. Done with the same copy
-	 * the full paste uses (which placed them fine), with a mask that matches no block, so only the entities are copied.
-	 * (Creating them one by one failed with "Error creating entity" for every one.)
+	 * Starts pasting one slab off the server thread, on FAWE's own workers (the paste used to run on the server thread and
+	 * was most of its work while copies were made: a slab of a large arena cost hundreds of ms). Without FAWE (plain
+	 * WorldEdit cannot edit off the server thread) the slab is pasted right here and an already finished result is
+	 * returned. Only one slab of a snapshot is ever in flight: the clipboard is read by one paste at a time.
 	 */
+	public java.util.concurrent.Future<?> pasteSliceAsync(World destination, CuboidRegion slice)
+	{
+		if(org.bukkit.Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit"))
+			return FaweAsync.submit(() -> { pasteSlice(destination, slice); return null; });
+		try
+		{
+			pasteSlice(destination, slice);
+			return java.util.concurrent.CompletableFuture.completedFuture(null);
+		}
+		catch(IOException failure) { return java.util.concurrent.CompletableFuture.failedFuture(failure); }
+	}
+
+	/** Kept in its own class so FAWE's classes are only loaded when FAWE is installed. */
+	private static final class FaweAsync
+	{
+		static java.util.concurrent.Future<?> submit(java.util.concurrent.Callable<Object> work)
+		{
+			return com.fastasyncworldedit.core.Fawe.instance().getQueueHandler().async(work);
+		}
+	}
+
 	/**
 	 * An edit session for pasting a copy: no undo history (FAWE otherwise saves an undo file for every paste, hundreds of
 	 * MB that are never used, since a copy is thrown away, never undone).
@@ -200,6 +222,11 @@ public final class ArenaSelectionCopy implements AutoCloseable
 				.changeSetNull().limitUnlimited().build();
 	}
 
+	/**
+	 * Places the snapshotted decor entities (armor stands, item frames...) once every slab is pasted. Done with the same copy
+	 * the full paste uses (which placed them fine), with a mask that matches no block, so only the entities are copied.
+	 * (Creating them one by one failed with "Error creating entity" for every one.) Runs on the server thread.
+	 */
 	public void pasteEntities(World destination) throws IOException
 	{
 		if(clipboard.getEntities().isEmpty())

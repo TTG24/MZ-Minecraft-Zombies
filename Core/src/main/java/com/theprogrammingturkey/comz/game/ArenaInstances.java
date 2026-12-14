@@ -49,6 +49,9 @@ public final class ArenaInstances
 		World world;
 		List<com.sk89q.worldedit.regions.CuboidRegion> slices;
 		int next;
+		// The slab being pasted off the server thread (null when none is in flight)
+		java.util.concurrent.Future<?> pending;
+		boolean entitiesPlaced;
 		// Called with the finished match (null if it failed); used by solo arenas
 		java.util.function.Consumer<Game> onDone;
 
@@ -66,6 +69,8 @@ public final class ArenaInstances
 	private boolean startupDone;
 	// When each free copy became free (extra copies are removed after a while)
 	private final Map<Game, Long> idleSince = new java.util.HashMap<>();
+	// Snapshots a stopped copy's paste still reads; closed once it is done (see drainLater)
+	private final Set<ArenaSelectionCopy> draining = new java.util.HashSet<>();
 
 	private static <T> void copyGameRule(World source, World destination, org.bukkit.GameRule<T> rule)
 	{
@@ -333,11 +338,15 @@ public final class ArenaInstances
 	}
 
 	/**
-	 * One copy at a time, a small part each tick: first the empty world, then one slab of the arena per tick (about
-	 * {@code config.instances.pasteTicks} of them), then the decor entities and the match itself.
+	 * One copy at a time, a small part each tick: first the empty world, then the arena slab by slab (about
+	 * {@code config.instances.pasteTicks} of them; with FAWE each slab is pasted off the server thread and the next one starts
+	 * once it is done), then the decor entities, then the match itself.
 	 */
 	private void buildTick()
 	{
+		// A slab still being pasted: nothing to do until it is done (and its world must not be touched meanwhile)
+		if(active != null && active.pending != null && !active.pending.isDone())
+			return;
 		if(active == null)
 		{
 			if(gapTicks > 0)
@@ -362,6 +371,13 @@ public final class ArenaInstances
 		String name = job.template.getName() + "~" + job.slot;
 		try
 		{
+			if(job.pending != null)
+			{
+				java.util.concurrent.Future<?> done = job.pending;
+				job.pending = null;
+				try { done.get(); }
+				catch(java.util.concurrent.ExecutionException failure) { throw new IOException("Could not paste arena slice", failure.getCause()); }
+			}
 			if(!GameManager.INSTANCE.getGames().contains(job.template)
 					|| !snapshots.containsValue(job.snapshot) && !soloSnapshots.containsValue(job.snapshot))
 				throw new IOException("The arena was removed while its copy was being made");
@@ -375,10 +391,16 @@ public final class ArenaInstances
 			}
 			if(job.next < job.slices.size())
 			{
-				job.snapshot.pasteSlice(job.world, job.slices.get(job.next++));
+				job.pending = job.snapshot.pasteSliceAsync(job.world, job.slices.get(job.next++));
 				return;
 			}
-			job.snapshot.pasteEntities(job.world);
+			// Entities and the match on ticks of their own (they used to share one with the last slab)
+			if(!job.entitiesPlaced)
+			{
+				job.snapshot.pasteEntities(job.world);
+				job.entitiesPlaced = true;
+				return;
+			}
 			Game made = finishWorld(job.template, job.slot, job.world);
 			if(job.onDone != null)
 				job.onDone.accept(made);
@@ -415,19 +437,71 @@ public final class ArenaInstances
 		jobs.clear();
 		if(active != null && active.onDone != null)
 			active.onDone.accept(null);
-		if(active != null && active.world != null)
+		if(active != null && active.pending != null && !awaitBriefly(active.pending))
+			drainLater(active);
+		else if(active != null && active.world != null)
 			cleanUpFailed(active.world.getName(), active.template.getName() + "~" + active.slot, null);
 		active = null;
 		idleSince.clear();
 	}
 
+	/**
+	 * Waits a moment (at most 5 s) for a slab being pasted off the server thread. Never longer: FAWE may need the server thread
+	 * to finish it, which this blocks. True when it is done.
+	 */
+	private static boolean awaitBriefly(java.util.concurrent.Future<?> pending)
+	{
+		try
+		{
+			pending.get(5, java.util.concurrent.TimeUnit.SECONDS);
+			return true;
+		}
+		catch(java.util.concurrent.TimeoutException stillRunning) { return false; }
+		catch(InterruptedException interrupted)
+		{
+			Thread.currentThread().interrupt();
+			return pending.isDone();
+		}
+		catch(Exception | LinkageError failedAnyway) { return true; }
+	}
+
+	/**
+	 * A stopped copy whose slab is still being pasted: its world is only taken down, and its snapshot closed, once FAWE is done
+	 * with them (unloading the world or closing the clipboard mid-paste would break the paste and FAWE's queue).
+	 */
+	private void drainLater(BuildJob job)
+	{
+		// Being disabled (server stopping): no task can run any more; shutdown() unloads the world as it is, and the next start
+		// clears its folder before making that copy again
+		if(!COMZombies.getPlugin().isEnabled())
+			return;
+		draining.add(job.snapshot);
+		new org.bukkit.scheduler.BukkitRunnable()
+		{
+			@Override public void run()
+			{
+				if(!job.pending.isDone())
+					return;
+				cancel();
+				if(job.world != null)
+					cleanUpFailed(job.world.getName(), job.template.getName() + "~" + job.slot, null);
+				draining.remove(job.snapshot);
+				if(!snapshots.containsValue(job.snapshot) && !soloSnapshots.containsValue(job.snapshot))
+					job.snapshot.close();
+			}
+		}.runTaskTimer(COMZombies.getPlugin(), 5, 5);
+	}
+
 	private void closeSnapshots()
 	{
+		// One still read by a paste that is finishing is closed by drainLater instead
 		for(ArenaSelectionCopy snapshot : snapshots.values())
-			snapshot.close();
+			if(!draining.contains(snapshot))
+				snapshot.close();
 		snapshots.clear();
 		for(ArenaSelectionCopy snapshot : soloSnapshots.values())
-			snapshot.close();
+			if(!draining.contains(snapshot))
+				snapshot.close();
 		soloSnapshots.clear();
 	}
 
