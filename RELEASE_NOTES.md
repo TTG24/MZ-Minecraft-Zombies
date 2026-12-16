@@ -1,3 +1,23 @@
+# MinecraftZombies 1.14.26
+
+The knife's hit sound lands with the blade, knife clashes lose their rumble, and the server starts up without the
+long lag spikes.
+
+Goes with MZ-Movement 1.11.2 and MZMovementPlugin 0.4.16.
+
+## New since 1.14.24
+
+- **Knife hits sound on time.** The wet cut of a knife hit used to come up to half a second after the blow (it sat
+  late inside the sound). Every take now cuts right away, so you hear it as the blade connects.
+- **Cleaner knife clashes.** One clash take was a low rumble with no blade in it; it is replaced, and another lost
+  the faint noise in front of its clang.
+- **Right materials on more blocks.** Bullet impacts and marks treat mud bricks as stone, hanging signs and shelves
+  as wood, and roots, vines and small plants as soft.
+- **Four new zombie looks** (a nurse, a woman in a coat and headscarf, a factory worker, a woman in a nightgown), for
+  players with and without the mod, and the dragged-leg walks move both legs.
+- **No startup lag.** Making the arena copies after a restart no longer runs on the server thread, so the first few
+  minutes after a restart stay smooth.
+
 # MinecraftZombies 1.14.24
 
 The Carpenter rebuilds the barriers one by one, with the planks floating back into place, and repairs the bus too.
