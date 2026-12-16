@@ -71,7 +71,9 @@ public final class ImpactMessages
 	{
 		org.bukkit.NamespacedKey sk = org.bukkit.Registry.SOUNDS.getKey(block.getBlockData().getSoundGroup().getBreakSound());
 		String sound = sk == null ? "" : sk.getKey(); // e.g. block.wool.break
-		if(has(sound, "wood", "stem", "bamboo", "ladder", "bookshelf", "scaffolding"))
+		if(has(sound, "bricks")) // (mud bricks are bricks, not mud)
+			return "stone";
+		if(has(sound, "wood", "stem", "bamboo", "ladder", "bookshelf", "scaffolding", "hanging_sign", "shelf"))
 			return "wood";
 		if(has(sound, "metal", "copper", "anvil", "chain", "iron", "netherite", "lantern", "vault", "spawner"))
 			return "metal";
@@ -82,7 +84,8 @@ public final class ImpactMessages
 		if(has(sound, "snow"))
 			return "snow";
 		if(has(sound, "gravel", "sand", "grass", "mud", "soul", "moss", "dirt", "crop", "leaves", "wart", "fungus", "root",
-				"vine", "slime", "honey", "clay"))
+				"roots", "vine", "vines", "slime", "honey", "clay", "azalea", "dripleaf", "petals", "leaf_litter", "sprouts", "bush",
+				"sapling", "blossom", "flower", "shrub"))
 			return "dirt";
 		return "stone";
 	}
