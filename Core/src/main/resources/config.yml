@@ -65,7 +65,7 @@ config:
     # Difficulty of the arena copies: PEACEFUL, EASY, NORMAL, HARD, or SOURCE to use the arena world's. Minecraft lets
     # zombies plan drops of about 4 blocks on Peaceful, 8 on Easy, 12 on Normal and 16 on Hard.
     instanceDifficulty: EASY
-    # Keep arena zombies alive on Peaceful without changing the world's difficulty (Paper/Purpur 26.3).
+    # Keep arena zombies alive on Peaceful without changing the world's difficulty (Paper/Purpur 26.4).
     zombiesInPeaceful: true
 
     # ---- Points ----

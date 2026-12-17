@@ -71,7 +71,7 @@ public final class PeacefulArenaMobs
 			if(!warned && mob.getWorld().getDifficulty() == Difficulty.PEACEFUL)
 			{
 				warned = true;
-				COMZombies.log.warning("Arena zombies on Peaceful require Paper/Purpur with the per-mob Peaceful override (supported on 26.3). This server does not expose that API.");
+				COMZombies.log.warning("Arena zombies on Peaceful require Paper/Purpur with the per-mob Peaceful override (supported on 26.4). This server does not expose that API.");
 			}
 			return;
 		}

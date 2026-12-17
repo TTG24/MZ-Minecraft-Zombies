@@ -32,7 +32,7 @@ A fork of [Call of Minecraft: Zombies](https://github.com/TheTurkeyDev/Call_Of_M
 
 | | |
 |---|---|
-| Server | **Paper** or a fork such as **Purpur**, Minecraft 26.3 |
+| Server | **Paper** or a fork such as **Purpur**, Minecraft 26.4 |
 | Java | 25 |
 | Optional | [FastAsyncWorldEdit](https://www.spigotmc.org/resources/fastasyncworldedit.13932/) (or WorldEdit) for arena copies, WorldGuard for arena regions, Vault, PlaceholderAPI |
 | Recommended | [BlockBlocker](https://github.com/TTG24/BlockBlocker) for barrier collision, and the [MZ-Movement](https://github.com/TTG24/MZ-Movement) client mod for players |

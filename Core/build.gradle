@@ -57,10 +57,10 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation 'io.papermc.paper:paper-api:26.3.build.194-stable'
+    testImplementation 'io.papermc.paper:paper-api:26.4.build.71-alpha'
     // paper-api (superset of spigot-api) so we can use the Adventure component APIs for
     // action bars and clickable messages; org.bukkit.ChatColor string sending is left alone.
-    compileOnly 'io.papermc.paper:paper-api:26.3.build.194-stable'
+    compileOnly 'io.papermc.paper:paper-api:26.4.build.71-alpha'
     implementation 'me.clip:placeholderapi:2.11.6'
 }
 

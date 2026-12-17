@@ -321,7 +321,7 @@ public class COMZombies extends JavaPlugin
 
 	/**
 	 * Extracts the Minecraft version from a Bukkit server-version string, e.g.
-	 * "26.3-2647-4cd2cf6 (MC: 26.3)". Returns the version ("26.3") or null if absent.
+	 * "26.4-71-abc1234 (MC: 26.4)". Returns the version ("26.4") or null if absent.
 	 * Package-private for unit testing without a running server.
 	 */
 	static String extractVersion(String bukkitVersion)
