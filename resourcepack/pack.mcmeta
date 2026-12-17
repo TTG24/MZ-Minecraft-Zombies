@@ -1,12 +1,18 @@
 {
   "pack": {
     "description": "MinecraftZombies round music (round start / round end / game over stingers)",
-    "pack_format": 97,
+    "pack_format": 104,
     "supported_formats": {
       "min_inclusive": 34,
-      "max_inclusive": 97
+      "max_inclusive": 104
     },
-    "min_format": [34, 0],
-    "max_format": [97, 1]
+    "min_format": [
+      34,
+      0
+    ],
+    "max_format": [
+      104,
+      1
+    ]
   }
 }
