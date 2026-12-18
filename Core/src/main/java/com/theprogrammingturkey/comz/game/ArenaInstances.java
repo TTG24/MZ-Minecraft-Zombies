@@ -524,8 +524,14 @@ public final class ArenaInstances
 		Path destination = InstanceWorldFiles.destination(container, Bukkit.getWorlds().getFirst().getWorldFolder().toPath(), worldName);
 		InstanceWorldFiles.migrateMarker(container.resolve(worldName), destination, ownerId(template.getName()));
 		InstanceWorldFiles.prepareEmpty(source.getWorldFolder().toPath(), destination, ownerId(template.getName()));
+		// (26.4: the world's generator settings decide what Paper's custom-generator bridge builds the chunks with. With
+		// the default noise settings the delegate is a NoiseBasedChunkGenerator and vanilla's full overworld terrain is
+		// generated whatever InstanceVoidGenerator's flags say - instances came out as terrain with the arena pasted on.
+		// Flat settings make the delegate a FlatLevelSource, so the bridge runs only the Bukkit generator's own passes -
+		// all off - and the world is the void the arena slab is pasted into, as it was meant to be.)
 		World world = new WorldCreator(worldName).environment(source.getEnvironment())
-				.seed(source.getSeed()).generator(new InstanceVoidGenerator()).generateStructures(false)
+				.seed(source.getSeed()).generator(new InstanceVoidGenerator()).type(org.bukkit.WorldType.FLAT)
+				.generateStructures(false)
 				.createWorld();
 		if(world == null)
 			throw new IOException("Could not load " + worldName);

@@ -40,6 +40,8 @@ public class GunInstance extends WeaponInstance
 	/** The server tick the reload under way started at, and its length in ticks (for the no-mod HUD's reload bar). */
 	private long reloadStart;
 	private long reloadLength;
+	/** Which reload the scheduled task belongs to: a cancelled or replaced reload leaves it stale, and it does nothing. */
+	private long reloadSeq;
 	/**
 	 * The server tick from which it can fire again. (A tick count, not a task scheduled to free it: such a task ran
 	 * before or after the burst loop in its tick by chance, so a burst's shots came 2 or 3 ticks apart.)
@@ -112,6 +114,18 @@ public class GunInstance extends WeaponInstance
 		return isReloading;
 	}
 
+	/**
+	 * The gun was put down or switched away from: the reload under way is over. Nothing goes in when it would have
+	 * finished, and reloading again is up to the player (R on the gun).
+	 */
+	public void cancelReload()
+	{
+		if(!isReloading)
+			return;
+		isReloading = false;
+		reloadSeq++; // the scheduled task finds its turn stale and does nothing
+	}
+
 	/** How far the reload under way is, 0..1 (0 when not reloading). */
 	public float reloadProgress()
 	{
@@ -169,6 +183,7 @@ public class GunInstance extends WeaponInstance
 			reloadStart = org.bukkit.Bukkit.getCurrentTick();
 			reloadLength = reloadTicks;
 			final var reloadingGun = gun;
+			final long seq = ++reloadSeq;
 			COMZombies.scheduleTask(reloadTicks, () ->
 			{
 				// The player left, or this gun was swapped or upgraded meanwhile: nothing to finish (it would overwrite the new gun)
@@ -177,6 +192,9 @@ public class GunInstance extends WeaponInstance
 					isReloading = false;
 					return;
 				}
+				// Cancelled (the gun was put down or switched away from) or replaced by a newer reload: this one is over
+				if(seq != reloadSeq || !isReloading)
+					return;
 				if(!(totalAmmo - (gun.clipAmmo - clipAmmo) < 0))
 				{
 					totalAmmo -= (gun.clipAmmo - clipAmmo);
