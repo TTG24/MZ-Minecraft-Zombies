@@ -124,6 +124,7 @@ public class GunInstance extends WeaponInstance
 			return;
 		isReloading = false;
 		reloadSeq++; // the scheduled task finds its turn stale and does nothing
+		updateWeapon(); // the item stops saying "Reloading!" (the mod's HUD reads it from the name)
 	}
 
 	/** How far the reload under way is, 0..1 (0 when not reloading). */
@@ -178,8 +179,9 @@ public class GunInstance extends WeaponInstance
 			long reloadTicks = ConfigManager.getMainConfig().reloadTime * 20L;
 			if(game.perkManager.hasPerk(player, PerkType.SPEED_COLA))
 				reloadTicks = Math.max(1, reloadTicks / 2);
+			// the gun the reload belongs to: switching weapons ends it (the mod knows a gun by its item model's path)
 			com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.RELOAD,
-					reloadTicks);
+					reloadTicks, com.theprogrammingturkey.comz.util.GunAnimMessages.gunId(gun.getStack()));
 			reloadStart = org.bukkit.Bukkit.getCurrentTick();
 			reloadLength = reloadTicks;
 			final var reloadingGun = gun;
@@ -325,7 +327,8 @@ public class GunInstance extends WeaponInstance
 			delay = Math.min(delay, PISTOL_DELAY);
 			anim = Math.min(anim, PISTOL_ANIM);
 		}
-		com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.SHOT, anim);
+		com.theprogrammingturkey.comz.util.GunAnimMessages.send(player, com.theprogrammingturkey.comz.util.GunAnimMessages.SHOT, anim,
+				com.theprogrammingturkey.comz.util.GunAnimMessages.gunId(gun.getStack()));
 		readyAt = org.bukkit.Bukkit.getCurrentTick() + (int) Math.max(1, delay);
 		return true;
 	}

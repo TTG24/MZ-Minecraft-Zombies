@@ -11,8 +11,10 @@ import com.theprogrammingturkey.comz.COMZombies;
  * both arms animate, in first person for the shooter and in third person for everyone near them. Players without the
  * mod aren't listening on the channel and are skipped.
  * <p>
- * Wire format (the mod's GunAnimPayload): the player's entity id (int), the kind (byte: 0 shot, 1 reload), and how
- * long it lasts in ticks (short: the gun's fire delay, or the reload time).
+ * Wire format (the mod's GunAnimPayload): the player's entity id (int), the kind (byte: 0 shot, 1 reload), how long
+ * it lasts in ticks (short: the gun's fire delay, or the reload time), and the gun it belongs to (short length +
+ * UTF-8, empty when unknown). The gun lets the mod end the animation when the player switches to another weapon:
+ * the mod knows a gun by its item model's path without the namespace, "_pap" stripped ("m1911").
  */
 public final class GunAnimMessages
 {
@@ -156,13 +158,34 @@ public final class GunAnimMessages
 	{
 		if(slot >= 0 && slot <= 8 && !com.theprogrammingturkey.comz.game.features.PerkDrink.isDrinking(player))
 			player.getInventory().setHeldItemSlot(slot);
-		COMZombies.scheduleTask(1, () -> send(player, PICKUP, 44));
+		String gun = gunId(slot >= 0 && slot <= 8 ? player.getInventory().getItem(slot) : null);
+		COMZombies.scheduleTask(1, () -> send(player, PICKUP, 44, gun));
+	}
+
+	/** The gun id the mod knows a gun by: the item model's path without the namespace, "_pap" stripped ("m1911"). */
+	public static String gunId(org.bukkit.inventory.ItemStack stack)
+	{
+		if(stack == null || !stack.hasItemMeta())
+			return null;
+		org.bukkit.NamespacedKey model = stack.getItemMeta().getItemModel();
+		if(model == null || !model.getNamespace().equals("mzguns"))
+			return null;
+		String id = model.getKey();
+		id = id.substring(id.indexOf(':') + 1);
+		return id.endsWith("_pap") ? id.substring(0, id.length() - 4) : id;
 	}
 
 	public static void send(Player shooter, byte kind, long ticks)
 	{
-		byte[] data = ByteBuffer.allocate(7).putInt(shooter.getEntityId()).put(kind)
-				.putShort((short) Math.max(1, Math.min(Short.MAX_VALUE, ticks))).array();
+		send(shooter, kind, ticks, null);
+	}
+
+	public static void send(Player shooter, byte kind, long ticks, String gun)
+	{
+		byte[] g = gun == null ? new byte[0] : gun.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+		byte[] data = ByteBuffer.allocate(9 + g.length).putInt(shooter.getEntityId()).put(kind)
+				.putShort((short) Math.max(1, Math.min(Short.MAX_VALUE, ticks)))
+				.putShort((short) g.length).put(g).array();
 		for(Player p : shooter.getWorld().getPlayers())
 			if(com.theprogrammingturkey.comz.util.ModChannels.has(p, CHANNEL) && p.getLocation().distanceSquared(shooter.getLocation()) <= RANGE_SQUARED)
 				p.sendPluginMessage(COMZombies.getPlugin(), CHANNEL, data);
