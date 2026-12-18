@@ -896,11 +896,21 @@ def _():
 # north / south (thin in z), the edge to +x.
 KNIFE_DISPLAY = {
     # (block/end_rod and its parent block/block, as in the game, so the knife sits in the hand as the rod did; but slid
-    # 4 model pixels along the blade, so the hand, at the rod's middle, holds the handle and the blade is out of the fist)
-    'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 1.5, 0], 'scale': [0.375, 0.375, 0.375]},
-    # (first person: a quarter turn more than the rod's, so the blade's flat, not its edge, is seen past the knuckles)
-    'firstperson_righthand': {'rotation': [0, 135, 0], 'translation': [0, 1.6, 0], 'scale': [0.4, 0.4, 0.4]},
-    'firstperson_lefthand': {'rotation': [0, 315, 0], 'translation': [0, 1.6, 0], 'scale': [0.4, 0.4, 0.4]},
+    # 4 model pixels along the blade, so the hand, at the rod's middle, holds the handle and the blade is out of the fist.
+    # Held, the knife is turned end over end (x 180: the edge stays on the same side): the mod turns the held end rod
+    # over (a reverse grip, ItemInHandLayerMixin), which left the blade hanging under the fist; turned back, the blade
+    # stands up out of the thumb side, edge forward)
+    'thirdperson_righthand': {'rotation': [180, 0, 0], 'translation': [0, -1.5, 0], 'scale': [0.375, 0.375, 0.375]},
+    # (first person: the mod's knife arm holds the end rod's line along the view, so the blade hid behind the fist
+    # either way round. Here the blade stands up out of the top of the fist, guard on the knuckles, its flat to the
+    # eye and the edge to the left, leading the right-to-left slash. Found in the dev client with the mod's
+    # /tacticaledbg fpsword yaw 90, pitch 100 on top of [180, -135, 0] / [0, -1.6, 0], then folded into this transform
+    # for the mod's defaults (yaw 0, pitch 10, roll -180, slide 0.2). The left hand: the same turned half round the
+    # blade (Minecraft mirrors it), so the edge leads its mirrored slash)
+    'firstperson_righthand': {'rotation': [-125.4, 7.1, 97.1], 'translation': [-1.61, -2.77, 2.21],
+                              'scale': [0.4, 0.4, 0.4]},
+    'firstperson_lefthand': {'rotation': [54.6, -7.1, 82.9], 'translation': [-1.61, -2.77, 2.21],
+                             'scale': [0.4, 0.4, 0.4]},
     'head': {'rotation': [-60, 0, 0], 'translation': [0, 5, -9], 'scale': [1, 1, 1]},
     'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
     'fixed': {'rotation': [0, 0, -45], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
