@@ -97,7 +97,7 @@ def quads(gid):
         sheet = _sheet(gid)
         for name, face in e['faces'].items():
             o, ua, va, n = _face_axes(name, f, t)
-            u0, v0, u1, v1 = (c * skins.SIZE / 16 for c in face['uv'])
+            u0, v0, u1, v1 = (c * len(sheet) / 16 for c in face['uv'])
             rot = face.get('rotation', 0)
             nu, nv = max(1, round(u1 - u0)), max(1, round(v1 - v0))
             ns, nt = (nv, nu) if rot in (90, 270) else (nu, nv)
@@ -106,9 +106,9 @@ def quads(gid):
                     s0, s1, t0, t1 = k / ns, (k + 1) / ns, j / nt, (j + 1) / nt
                     sc_, tc = (s0 + s1) / 2, (t0 + t1) / 2
                     uu, vv = (tc, 1 - sc_) if rot == 90 else (1 - sc_, 1 - tc) if rot == 180 else (1 - tc, sc_) if rot == 270 else (sc_, tc)
-                    col = sheet[min(skins.SIZE - 1, int(v0 + vv * (v1 - v0)))][min(skins.SIZE - 1, int(u0 + uu * (u1 - u0)))][:3]
+                    col = sheet[min(len(sheet) - 1, int(v0 + vv * (v1 - v0)))][min(len(sheet) - 1, int(u0 + uu * (u1 - u0)))][:3]
                     corner = lambda s_, t_: ap(rm, [o[i] + ua[i] * s_ + va[i] * t_ for i in range(3)])
-                    out.append(([corner(s0, t0), corner(s1, t0), corner(s1, t1), corner(s0, t1)], apd(rm, n), col, glow))
+                    out.append(([corner(s0, t0), corner(s0, t1), corner(s1, t1), corner(s1, t0)], apd(rm, n), col, glow))
     return out
 
 

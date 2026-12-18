@@ -901,16 +901,13 @@ KNIFE_DISPLAY = {
     # over (a reverse grip, ItemInHandLayerMixin), which left the blade hanging under the fist; turned back, the blade
     # stands up out of the thumb side, edge forward)
     'thirdperson_righthand': {'rotation': [180, 0, 0], 'translation': [0, -1.5, 0], 'scale': [0.375, 0.375, 0.375]},
-    # (first person: the mod's knife arm holds the end rod's line along the view, so the blade hid behind the fist
-    # either way round. Here the blade stands up out of the top of the fist, guard on the knuckles, its flat to the
-    # eye and the edge to the left, leading the right-to-left slash. Found in the dev client with the mod's
-    # /tacticaledbg fpsword yaw 90, pitch 100 on top of [180, -135, 0] / [0, -1.6, 0], then folded into this transform
-    # for the mod's defaults (yaw 0, pitch 10, roll -180, slide 0.2). The left hand: the same turned half round the
-    # blade (Minecraft mirrors it), so the edge leads its mirrored slash)
-    'firstperson_righthand': {'rotation': [-125.4, 7.1, 97.1], 'translation': [-1.61, -2.77, 2.21],
-                              'scale': [0.4, 0.4, 0.4]},
-    'firstperson_lefthand': {'rotation': [54.6, -7.1, 82.9], 'translation': [-1.61, -2.77, 2.21],
-                             'scale': [0.4, 0.4, 0.4]},
+    # First person only. Centre the leather grip (model y=4) at the fist, with the tip diagonally outward
+    # and the edge flipped around the blade axis. Compensate for the mod's unmirrored diagonal slide
+    # in the left hand (2 * 16 * 0.2 / sqrt(2) pixels before Minecraft mirrors X).
+    'firstperson_righthand': {'rotation': [5.6568, -43.8678, -3.4039], 'translation': [0.2837, 0.0192, -0.1238],
+                              'scale': [0.858, 0.858, 0.858]},
+    'firstperson_lefthand': {'rotation': [5.6568, -43.8678, -3.4039], 'translation': [4.8097, 0.0192, -0.1238],
+                             'scale': [0.858, 0.858, 0.858]},
     'head': {'rotation': [-60, 0, 0], 'translation': [0, 5, -9], 'scale': [1, 1, 1]},
     'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
     'fixed': {'rotation': [0, 0, -45], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
@@ -939,6 +936,28 @@ def knife():
             K(7.2, 14.2, 0.25, 0.3, 'steel', x=1.125),     # the edge's bevel
             K(14.2, 15.4, 0.25, 0.3, 'steel', x=1.025),
             K(7.6, 11.8, 0.4, 0.48, 'blued', x=-0.3)]      # fuller (a dark groove, both faces)
+
+
+def knife_blade(boxes):
+    """Shape the blade after atlas layout so existing normal and PAP skins still fit."""
+    parts = boxes[:6] + [boxes[12]]  # hilt and fuller
+
+    def section(y0, y1, spine, edge, depth, tile):
+        lip = min(0.25, (edge - spine) * 0.31)
+        for left, right, thick, source in [(spine, edge - lip, depth, boxes[tile]),
+                                           (edge - lip, edge, depth * 0.4, boxes[10])]:
+            part = K(y0, y1, right - left, thick, source['mat'], x=(left + right) / 2)
+            part['uvs'] = source.get('uvs')
+            parts.append(part)
+
+    section(7, 12.2, -1, 1.25, 0.4, 6)
+    # Curve the spine into the point while thinning the bevel and blade together.
+    for i in range(24):
+        u = (i + 0.5) / 24
+        y = 12.2 + i / 6
+        section(y, y + 1 / 6, -1 + 1.65 * u ** 1.45, 1.25 - 0.6 * u ** 3,
+                0.4 - 0.33 * u * u, 7 + i // 8)
+    return parts
 
 
 GUNS['knife'] = {'name': 'Knife', 'u': 1.0, 'kind': 'melee', 'grip': (8, 8), 'boxes': knife(), 'raw': True,
@@ -1291,6 +1310,45 @@ for _g in ('frag_grenade', 'monkey_bomb', 'molotov', 'teddy_bear'):
     GUNS[_g]['tp_rot'] = UPRIGHT
 
 
+def gun_elements(boxes):
+    """Round cross sections after centring and part selection, keeping pivots and atlas coordinates."""
+    for box in boxes:
+        e = element(box)
+        x, y, z = e['from']
+        w, h, length = (b - a for a, b in zip(e['from'], e['to']))
+        if min(w, h, length) < 0.48 or box['glow'] or box['mat'] == 'glass':
+            yield e
+            continue
+        # Near-square long tubes get a circular profile. Leave the flats on receivers and grips.
+        tube = (0.79 <= w / h <= 1.26 and length >= 1.55 * max(w, h)
+                and w <= 3.1 and box['mat'] not in ('wood', 'wood_dark', 'wood_light', 'polymer'))
+        if tube:
+            bands = [(0, .06, .30), (.06, .16, .18), (.16, .30, .075), (.30, .70, 0),
+                     (.70, .84, .075), (.84, .94, .18), (.94, 1, .30)]
+        else:
+            radius = min(w, h) * (.16 if box['mat'].startswith('wood') else .095)
+            dy, dx = radius / h, radius / w
+            bands = [(0, dy, dx), (dy, 1 - dy, 0), (1 - dy, 1, dx)]
+        for low, high, inset in bands:
+            faces = {}
+            for name, face in e['faces'].items():
+                if (name == 'up' and high <= .5) or (name == 'down' and low >= .5):
+                    continue  # buried against the wider band
+                u, v, end_u, end_v = face['uv']
+                if name in ('up', 'down'):
+                    # These faces have 90 degree UV rotation. Only the exposed ledge is visible.
+                    left, top, right, bottom = 0, inset, 1, 1 - inset
+                else:
+                    margin = inset if name in ('north', 'south') else 0
+                    left, top, right, bottom = margin, 1 - high, 1 - margin, 1 - low
+                uv = [u + (end_u - u) * left, v + (end_v - v) * top,
+                      u + (end_u - u) * right, v + (end_v - v) * bottom]
+                faces[name] = dict(face, uv=[round(n, 5) for n in uv])
+            yield {**e, 'from': [round(x + w * inset, 3), round(y + h * low, 3), z],
+                   'to': [round(x + w * (1 - inset), 3), round(y + h * high, 3), e['to'][2]],
+                   'faces': faces}
+
+
 def model(gid, part=None):
     """part: None (the whole gun), 'nomag' (without its magazine) or 'mag' (the magazine alone), all placed alike."""
     g = GUNS[gid]
@@ -1328,7 +1386,8 @@ def model(gid, part=None):
                             'gui': {'rotation': [20, 200, 0], 'translation': [0, 0, 0], 'scale': [g12, g12, g12]},
                             'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [round(k / 2, 3)] * 3}}}
     if g.get('display'):
-        # its own display transforms (the knife: the end rod's)
+        if gid == 'knife':
+            boxes = knife_blade(boxes)
         return {'textures': {'gun': tex, 'particle': tex}, 'elements': [element(b) for b in boxes], 'display': g['display']}
     grip = grip_point(gid)
     fp_rot, tp_rot = g.get('fp_rot', FP_ROTATION), g.get('tp_rot', TP_ROTATION)
@@ -1344,7 +1403,7 @@ def model(gid, part=None):
         'fixed': {'rotation': [0, -90, 0], 'translation': [0, 0, 0], 'scale': [gui, gui, gui]},
     }
     return {'textures': {'gun': tex, 'particle': tex},
-            'elements': [element(b) for b in boxes], 'display': display}
+            'elements': list(gun_elements(boxes)) if own else [element(b) for b in boxes], 'display': display}
 
 
 # ------------------------------------------------------------------------------------------------- mystery box effects

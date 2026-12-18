@@ -1,5 +1,5 @@
 """Each gun's own texture (guns.py's guns, not the props or power-ups): every face of every box gets its own place on the
-gun's sheet (gun_<id>.png, 256 x 256), cut at its true size (TEXELS per model pixel) out of a picture of its material
+gun's sheet (gun_<id>.png, 512 x 512 for firearms), cut at its true size (TEXELS per model pixel) out of a picture of its material
 for that gun, so a stock shows wood grain running along it, a receiver worn bluing, a grip its stippling. The pictures
 are AI-made (texture_jobs.py: SDXL, a prompt per gun and material, <gun>__<material>.png in TILES); a missing one is made
 up from the material's swatch colour, so the pack builds without them.
@@ -8,6 +8,7 @@ Each picture is brought to the material's own colour (its swatch in guns.py) and
 light top and left edge and a darker bottom and right one, the way Minecraft's own blocks are shaded: real, but blocky.
 The Pack-a-Punch sheet (gun_<id>_pap.png) is the same detail in guns.py's purple camo.
 """
+import math
 import os
 
 import guns
@@ -83,10 +84,73 @@ def uvs(gid):
 
 # ------------------------------------------------------------------------------------------------------------ painting
 
+# Finish targets for the existing material pictures. Keep the two fantasy weapons' signature colours.
+WALNUT = {
+    'm1911': (105, 58, 34), 'thompson': (110, 64, 36), 'm1_garand': (95, 54, 32),
+    'bar': (87, 53, 32), 'm14': (108, 64, 39), 'm1_carbine': (118, 74, 45),
+    'kar98k': (140, 89, 48), 'springfield': (98, 57, 34), 'arisaka': (132, 65, 32),
+    'type100': (115, 62, 32), 'stg44': (131, 82, 44), 'rpd': (151, 89, 39),
+    'python': (127, 63, 33), 'olympia': (120, 69, 36), 'trench_gun': (100, 59, 35),
+    'double_barrel': (94, 51, 29), 'sawed_off': (98, 57, 34), 'ptrs41': (125, 78, 42),
+}
+PARKERIZED = {'m1911', 'm1_garand', 'm1_carbine', 'bar', 'm14', 'springfield', 'trench_gun'}
+MODERN = {'m16a1', 'm27', 'mp5', 'fal', 'barrett', 'r870', 'five_seven', 'an94', 's12'}
+
+
+def finish(gid, mat, base):
+    if mat in WOOD and gid in WALNUT:
+        return tuple(int(c * (.72 if mat == 'wood_dark' else 1)) for c in WALNUT[gid])
+    if mat == 'blued':
+        if gid in PARKERIZED:
+            return (66, 69, 65)
+        if gid in MODERN:
+            return (53, 56, 59)
+        return (43, 48, 56)
+    return {'bakelite': (76, 40, 30), 'steel': (105, 109, 112), 'chrome': (181, 186, 191),
+            'polymer': (43, 44, 44), 'grip_black': (31, 31, 30), 'tan': (155, 132, 95),
+            'olive': (92, 94, 68)}.get(mat, base)
+
+
+def surface(gid, b, face, x, y, w, h):
+    """Subtle directional highlights, checkering and a recessed muzzle on the front cap."""
+    mat = b['mat']
+    dx, dy, dz = (hi - lo for lo, hi in zip(b['from'], b['to']))
+    if face in ('east', 'west'):
+        along = x if face == 'west' else w - 1 - x
+        if gid in ('m1911', 'b23r', 'five_seven', 'kap40') and dz >= 18:
+            # Rear slide serrations slope toward the muzzle.
+            groove = along + y // 4
+            if .74 * w < groove < .93 * w and 1 < y < h - 2:
+                return (.48, 1.42, 1)[groove % 3]
+        if mat == 'steel_dark' and gid in ('type100', 'trench_gun') and dz > 8:
+            if 1 < y < h - 2 and math.hypot((x + 3 * (y // 6)) % 6 - 3, y % 6 - 3) < 1.8:
+                return .18
+        if gid in ('m16a1', 'm27', 'fal') and mat == 'polymer' and 9 <= dz <= 11 and dy < 4:
+            if 2 < along < w - 3 and 1 < y < h - 2:
+                return (.62, 1.32, 1, 1, 1)[along % 5]
+        if gid == 'python' and mat == 'chrome' and 5 < dz < 7:
+            if .16 < along / w < .82 and y % 9 in (3, 4, 5):
+                return .56 if y % 9 != 5 else 1.28
+        if mat == 'grip_black' or (gid in ('m1911', 'python') and mat in WOOD and dy > dz):
+            if min(x, y, w - 1 - x, h - 1 - y) > 1:
+                return .77 if (x + y) % 6 == 0 or (x - y) % 6 == 0 else 1.08
+        if mat in ('steel', 'blued', 'chrome', 'ray_silver', 'copper', 'brass'):
+            t = (y + .5) / h
+            strength = .36 if mat == 'chrome' else .16
+            return 1 + strength * (1.6 * math.exp(-100 * (t - .27) ** 2) - t)
+    if (face == 'north' and b['from'][2] <= 0 and .56 < dx / dy < 1.5
+            and mat in ('steel', 'blued', 'chrome', 'steel_dark') and min(w, h) >= 5):
+        radius = math.hypot((x + .5) / w - .5, (y + .5) / h - .5)
+        return .18 if radius < .29 else 1.28 if radius < .37 else 1
+    return 1
+
+
 def _tile(gid, mat):
     """The material's picture for this gun as rows of (r, g, b), TILE square, in its swatch colour."""
     from PIL import Image
     base, amount, kind = guns.SWATCH[mat]
+    if gid != 'knife':
+        base = finish(gid, mat, base)
     path = os.path.join(TILES, '%s__%s.png' % (gid, mat))
     if not os.path.exists(path):
         # (a model with no pictures of its own yet, the knife, borrows a gun's: guns.py's 'tiles', material -> gun)
@@ -135,6 +199,8 @@ def _tile(gid, mat):
     # its detail, at the same strength whatever the picture: standard deviations from its mean, clipped at 3
     sd = (sum((v - mean) ** 2 for v in lum) / len(lum)) ** 0.5 or 1
     mul, add = DETAIL.get(mat, (0.08, 4))
+    # Avoid exaggerated wear and striped reflections on the larger firearm sheets.
+    contrast = 1 if gid == 'knife' or mat in GLOW else .72 if mat in WOOD else .50
     px = []
     for y in range(TILE):
         row = []
@@ -145,7 +211,7 @@ def _tile(gid, mat):
             # of the picture's own tint
             own = (r / (mr or 1), g / (mg or 1), b / (mb or 1))
             col = [base[k] * (1 + d * mul) * (1 - HUE + HUE * own[k]) + d * add for k in range(3)]
-            row.append(tuple(max(0, min(255, int(v))) for v in col))
+            row.append(tuple(max(0, min(255, int(base[i] + contrast * (v - base[i])))) for i, v in enumerate(col)))
         px.append(row)
     return px
 
@@ -162,9 +228,12 @@ def paint(gid):
     """The sheet and its Pack-a-Punch camo version, as rows of (r, g, b, a)."""
     boxes = guns.GUNS[gid]['boxes']
     tiles = {m: _tile(gid, m) for m in {b['mat'] for b in boxes}}
-    sheet = [[(0, 0, 0, 0)] * SIZE for _ in range(SIZE)]
-    mats = [[None] * SIZE for _ in range(SIZE)]
+    density = 1 if gid == 'knife' else 2
+    size = SIZE * density
+    sheet = [[(0, 0, 0, 0)] * size for _ in range(size)]
+    mats = [[None] * size for _ in range(size)]
     for (i, face), (x0, y0, w, h, rot) in layout(gid).items():
+        x0, y0, w, h = x0 * density, y0 * density, w * density, h * density
         b = boxes[i]
         tile = tiles[b['mat']]
         # where on the picture this face is cut from (its own place, so no two faces look alike)
@@ -178,6 +247,8 @@ def paint(gid):
                 cx, cy = min(w - 1, max(0, dx)), min(h - 1, max(0, dy))   # the border repeats the edge
                 tx, ty = int(ox + cx / sx) % TILE, int(oy + cy / sy) % TILE
                 k = boxlight
+                if density > 1:
+                    k *= surface(gid, b, face, cx, cy, w, h)
                 if b['mat'] not in GLOW and w >= 3 and h >= 3:
                     if cy == 0:
                         k *= 1.12
@@ -199,18 +270,19 @@ def paint(gid):
 
 def camo(sheet, mats):
     """guns.py's Pack-a-Punch camo (purple and violet blotches; wood and grips darker), over the sheet's own detail."""
-    out = [[(0, 0, 0, 0)] * SIZE for _ in range(SIZE)]
+    size = len(sheet)
+    out = [[(0, 0, 0, 0)] * size for _ in range(size)]
     means = {}
-    for y in range(SIZE):
-        for x in range(SIZE):
+    for y in range(size):
+        for x in range(size):
             m = mats[y][x]
             if m is not None:
                 r, g, b, _ = sheet[y][x]
                 s = means.setdefault(m, [0.0, 0])
                 s[0] += 0.3 * r + 0.59 * g + 0.11 * b
                 s[1] += 1
-    for y in range(SIZE):
-        for x in range(SIZE):
+    for y in range(size):
+        for x in range(size):
             m = mats[y][x]
             if m is None:
                 continue

@@ -1,3 +1,14 @@
+# MinecraftZombies 1.14.29
+
+For Paper 26.4. The server resource pack supplies the weapon models and textures separately from the plugin JAR.
+
+## New since 1.14.26
+
+- All 46 guns have smoother contours and 512 × 512 textures, including Pack-a-Punch finishes. Look for checkered grips, slide serrations, wood grain and distinct metal finishes.
+- The knife has a finer taper and a larger first-person model. Its handle stays centered in either hand.
+- Switching weapons cancels an unfinished reload. Shot and reload messages identify the original gun so animations can finish on the correct weapon.
+- Arena instances generate in the void again on Paper 26.4.
+
 # MinecraftZombies 1.14.26
 
 The knife's hit sound lands with the blade, knife clashes lose their rumble, and the server starts up without the
