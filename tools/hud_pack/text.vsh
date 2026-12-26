@@ -1,7 +1,7 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// Minecraft 26.3's core/text.vsh, plus the MinecraftZombies game HUD for players without the mod (nomod-hud pack, made
+// Minecraft @MC@'s core/text.vsh, plus the MinecraftZombies game HUD for players without the mod (nomod-hud pack, made
 // by make_hud_pack.py; the server's HudPack.java writes the HUD as the first boss bar's title).
 //
 // GUI text whose colour carries the HUD's mark (red ending in the bits 10, green in 01: no named colour does), drawn
@@ -17,7 +17,7 @@
 // green >> 6 & 1: it shows only on the beat, and green >> 7 & 1: it flickers like fire (the flames of burning).
 // Everything else is drawn exactly as vanilla draws it. (Glyph textures must fit a 256 x 256 font atlas page.)
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#if @LIT@
 #include <minecraft:fog.glsl>
 #include <minecraft:sample_lightmap.glsl>
 #endif
@@ -29,11 +29,11 @@
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
 layout(location = 2) in vec2 UV0;
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#if @LIT@
 layout(location = 3) in ivec2 UV2;
 #endif
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#if @LIT@
 uniform sampler2D Sampler2;
 layout(location = 0) out float sphericalVertexDistance;
 layout(location = 1) out float cylindricalVertexDistance;
@@ -42,7 +42,7 @@ layout(location = 1) out float cylindricalVertexDistance;
 layout(location = 2) out vec4 vertexColor;
 layout(location = 3) out vec2 texCoord0;
 
-#if defined(IS_GUI)
+#if @GUI@
 const vec2 ANCHOR_FRAC[8] = vec2[8](@ANCHOR_FRAC@);
 const vec2 ANCHOR_OFFSET[8] = vec2[8](@ANCHOR_OFFSET@);
 
@@ -64,10 +64,10 @@ void main() {
     vec4 viewPos = ModelViewMat * vec4(Position, 1.0);
     vertexColor = Color;
 
-#if defined(IS_GUI)
+#if @GUI@
     ivec3 c = ivec3(round(Color.rgb * 255.0));
     float hy = viewPos.y - @HUD_TOP@;
-    if ((c.r & 3) == 2 && (c.g & 3) == 1 && hy >= @HUD_MIN@ && hy <= @HUD_MAX@) {
+    if (@FLAT@(c.r & 3) == 2 && (c.g & 3) == 1 && hy >= @HUD_MIN@ && hy <= @HUD_MAX@) {
         float gw = 2.0 / abs(ProjMat[0][0]);
         float gh = 2.0 / abs(ProjMat[1][1]);
         // where the title starts, as the boss bar works it out: (whole GUI width / 2) - (title width / 2), in whole
@@ -126,7 +126,7 @@ void main() {
 
     gl_Position = ProjMat * viewPos;
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#if @LIT@
     sphericalVertexDistance = fog_spherical_distance(Position);
     cylindricalVertexDistance = fog_cylindrical_distance(Position);
     vertexColor = Color * sample_lightmap(Sampler2, UV2);

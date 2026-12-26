@@ -48,7 +48,7 @@ tags = os.path.join(dp, "data", "minecraft", "tags", "function")
 os.makedirs(fn)
 os.makedirs(tags)
 with open(os.path.join(dp, "pack.mcmeta"), "w", encoding="utf-8") as f:
-    json.dump({"pack": {"description": "HUD preview", "pack_format": 121, "min_format": [121, 0], "max_format": [121, 0]}}, f)
+    json.dump({"pack": {"description": "HUD preview", "min_format": [121, 0], "max_format": 129}}, f)
 for name, title in titles.items():
     with open(os.path.join(fn, f"{name}.mcfunction"), "w", encoding="utf-8") as f:
         f.write(f"bossbar set hudpreview:a name {title}\n")

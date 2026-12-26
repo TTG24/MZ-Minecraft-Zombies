@@ -430,8 +430,6 @@ for name in ("pink_background.png", "pink_progress.png"):
     Image.new("RGBA", (182, 5), (0, 0, 0, 0)).save(os.path.join(bar, name))
 
 # ---------------------------------------------------------------- the shader
-shaders = os.path.join(OUT, "assets", "minecraft", "shaders", "core")
-os.makedirs(shaders)
 with open(os.path.join(HERE, "text.vsh"), encoding="utf-8") as f:
     vsh = f.read()
 
@@ -445,16 +443,30 @@ subs = {
     "@FS_X@": f"{FS_X}.0", "@FS_Y@": f"{FS_Y}.0", "@FS_SIZE@": f"{FS_SIZE}.0",
     "@BR_NARROW@": f"{2 * (W + MARGIN) + 182}.0", "@BL_NARROW@": f"{2 * (BL_W + CORNER) + 182}.0", "@LIFT@": f"{LIFT}.0",
 }
-for k, v in subs.items():
-    vsh = vsh.replace(k, v)
-assert "@" not in vsh, "unfilled placeholder in text.vsh"
-with open(os.path.join(shaders, "text.vsh"), "w", encoding="utf-8", newline="\n") as f:
-    f.write(vsh)
+# One shader for each way Minecraft has set up its text: 26.3 defines IS_GUI / IS_SEE_THROUGH; 26.4 dropped both and defines
+# AFFECTED_BY_FOG_AND_LIGHT for lit text in the world instead. There GUI and see-through text compile the same, so the HUD
+# also checks for the GUI's flat (orthographic) projection. The 26.4 one is in an overlay, which only 26.4 and later load.
+OVERLAY = "mc26_4"
+variants = {
+    "": {"@MC@": "26.3", "@LIT@": "!defined(IS_GUI) && !defined(IS_SEE_THROUGH)", "@GUI@": "defined(IS_GUI)", "@FLAT@": ""},
+    OVERLAY: {"@MC@": "26.4", "@LIT@": "defined(AFFECTED_BY_FOG_AND_LIGHT)", "@GUI@": "!defined(AFFECTED_BY_FOG_AND_LIGHT)",
+              "@FLAT@": "ProjMat[2][3] == 0.0 && "},
+}
+for folder, own in variants.items():
+    text = vsh
+    for k, v in {**subs, **own}.items():
+        text = text.replace(k, v)
+    assert "@" not in text, "unfilled placeholder in text.vsh"
+    shaders = os.path.join(OUT, folder, "assets", "minecraft", "shaders", "core")
+    os.makedirs(shaders)
+    with open(os.path.join(shaders, "text.vsh"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 with open(os.path.join(OUT, "pack.mcmeta"), "w", encoding="utf-8") as f:
-    # (from format 65 on, supported_formats is refused: min_format / max_format only)
+    # (from format 65 on, supported_formats is refused: min_format / max_format only. 97 is 26.3, 104 is 26.4 and 26.4.1)
     json.dump({"pack": {"description": "MinecraftZombies game HUD (players without the mod)",
-                        "min_format": [97, 0], "max_format": [97, 1]}}, f, indent=1)
+                        "min_format": [97, 0], "max_format": 104},
+               "overlays": {"entries": [{"directory": OVERLAY, "min_format": [98, 0], "max_format": 104}]}}, f, indent=1)
 
 # ---------------------------------------------------------------- for HudPack and its test
 glyphs = {"width": W, "ascii_width": ASCII_WIDTH, "names": {k: f"{v:X}" for k, v in names.items()},
