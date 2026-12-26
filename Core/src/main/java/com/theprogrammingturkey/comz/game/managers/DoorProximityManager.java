@@ -193,6 +193,9 @@ public class DoorProximityManager
 			return;
 		}
 
+		var config = COMZombies.getPlugin().getConfig();
+		boolean perksEnabled = config.getBoolean("config.interaction.perk.enabled", true);
+		double perkRadius = config.getDouble("config.interaction.perk.radius", 1.0);
 		for(Game game : GameManager.INSTANCE.getGames())
 		{
 			if(game.getStatus() != Game.GameStatus.INGAME)
@@ -206,6 +209,9 @@ public class DoorProximityManager
 					continue;
 				}
 
+
+				if(perksEnabled)
+					game.perkManager.checkMachineBonus(game, player, perkRadius);
 
 				RepairSession session = repairs.get(player);
 				// An urgent extraction prompt (accept it now) goes before any door or machine; the others only show without one

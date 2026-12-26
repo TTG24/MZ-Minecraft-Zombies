@@ -1,11 +1,17 @@
 package com.theprogrammingturkey.comz.game.managers;
 
 import com.theprogrammingturkey.comz.config.ConfigManager;
+import com.theprogrammingturkey.comz.economy.PointManager;
 import com.theprogrammingturkey.comz.game.Game;
+import com.theprogrammingturkey.comz.game.GameManager;
 import com.theprogrammingturkey.comz.game.features.PerkType;
-import com.theprogrammingturkey.comz.util.CommandUtil;
-
+import com.theprogrammingturkey.comz.game.signs.SignRegistry;
 import com.theprogrammingturkey.comz.util.Colors;
+import com.theprogrammingturkey.comz.util.CommandUtil;
+import com.theprogrammingturkey.comz.util.ModChannels;
+import com.theprogrammingturkey.comz.util.Reach;
+
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -13,12 +19,53 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 public class PerkManager
 {
 	private final Map<Player, List<PerkType>> playersPerks = new HashMap<>();
+
+	// Each match owns a PerkManager. Keep claims across deaths, purchases and reconnects.
+	private record Claim(UUID player, UUID world, int x, int y, int z) {}
+	private final Set<Claim> claimed = new HashSet<>();
+
+	static boolean searching(boolean modded, int stance, boolean sneak)
+	{
+		// MZMovementPlugin publishes 1 for prone. Diving and being downed also look like swimming.
+		return modded ? stance == 1 : sneak;
+	}
+
+	boolean firstClaim(UUID player, UUID world, int x, int y, int z)
+	{
+		return claimed.add(new Claim(player, world, x, y, z));
+	}
+
+	public void checkMachineBonus(Game game, Player player, double radius)
+	{
+		if(player.isDead() || game.isPlayerDeath(player) || game.isPlayerDowned(player))
+			return;
+		boolean modded = ModChannels.has(player, "tacticalmovement:movement_state")
+				|| ModChannels.has(player, "tacticalmovement:stamina")
+				|| ModChannels.has(player, "tacticalmovement:hud");
+		var stance = player.getMetadata("tacticalmovement_stance");
+		if(!searching(modded, stance.isEmpty() ? 0 : stance.get(0).asInt(), player.getCurrentInput().isSneak()))
+			return;
+
+		for(Location at : SignRegistry.INSTANCE.findByType("perk"))
+		{
+			if(Reach.gapSquared(player, at) > radius * radius || GameManager.INSTANCE.getGame(at) != game)
+				continue;
+			if(firstClaim(player.getUniqueId(), at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ()))
+			{
+				PointManager.INSTANCE.addPoints(player, 10);
+				PointManager.INSTANCE.notifyPlayer(player);
+			}
+		}
+	}
 
 	public void removePerkEffect(Player player, PerkType effect)
 	{
@@ -80,6 +127,7 @@ public class PerkManager
 	public void clearPerks()
 	{
 		playersPerks.clear();
+		claimed.clear();
 	}
 
 	public void clearPlayersPerks(Player player)

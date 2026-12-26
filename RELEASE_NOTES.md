@@ -1,3 +1,12 @@
+# MinecraftZombies 1.14.30
+
+For Paper 26.4 and 26.4.1. Goes with MZ-Movement 1.11.21 and MZMovementPlugin 0.4.17.
+
+## New since 1.14.29
+
+- **Loose change under the perk machines.** Go prone at a perk machine to find 10 points. Without the mod, sneak at it instead. Each player can search each machine once per match.
+- **The HUD for players without the mod works on Minecraft 26.4 and 26.4.1.** Its resource pack (`tools/hud_pack`) now carries a text shader for 26.4 next to the one for 26.3. Before, 26.4 players without the mod got no zombies HUD.
+
 # MinecraftZombies 1.14.29
 
 For Paper 26.4. The server resource pack supplies the weapon models and textures separately from the plugin JAR.
