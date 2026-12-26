@@ -2,7 +2,7 @@
 like the mod's own HUD as a resource pack allows.
 
 The server (MinecraftZombies' HudPack.java) shows each such player a pink boss bar whose title is the whole HUD, made of
-this pack's font glyphs. The pack's core text shader (text.vsh) takes every glyph of that title whose colour carries the
+this pack's font glyphs. The pack's core text shader (text.vsh) takes every glyph of that title whose shadow colour carries the
 HUD's mark and moves it to its place on the screen: each piece of the HUD has an anchor (a corner, the middle, ...)
 written into its colour's low bits, and some carry effects too (a pulse, the hit shake, the low-health interference, the
 heartbeat on the blood at the screen's edges, the flicker of the fire on them). The pack also makes the pink boss bar
@@ -438,6 +438,7 @@ frac = ", ".join(f"vec2({ANCHORS[i][0][0]:.4f}, {ANCHORS[i][0][1]:.4f})" for i i
 off = ", ".join(f"vec2({ANCHORS[i][1][0]:.4f}, {ANCHORS[i][1][1]:.4f})" for i in range(8))
 subs = {
     "@ANCHOR_FRAC@": frac, "@ANCHOR_OFFSET@": off,
+    "@MARK_ALPHA@": "253", "@HIDDEN@": "0x4D, 0x5A, 0x01",   # (HudPack)
     "@HUD_W@": f"{W}.0", "@HUD_TOP@": f"{LINE_TOP + TOP}.0",
     "@HUD_MIN@": f"{HUD_MIN}.0", "@HUD_MAX@": f"{HUD_MAX}.0",
     "@FS_X@": f"{FS_X}.0", "@FS_Y@": f"{FS_Y}.0", "@FS_SIZE@": f"{FS_SIZE}.0",

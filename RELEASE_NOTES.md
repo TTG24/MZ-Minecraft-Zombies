@@ -1,3 +1,13 @@
+# MinecraftZombies 1.14.31
+
+For Paper 26.4 and 26.4.1. Goes with MZ-Movement 1.11.22 and MZMovementPlugin 0.4.18.
+
+## New since 1.14.30
+
+- **Names stay put.** For players without the mod, single letters of colour-gradient names could jump to the top left of the screen and shake there. The no-mod HUD's resource pack took them for its own text. It now goes by a mark no name can have.
+
+Update the plugin and the no-mod HUD pack (`tools/hud_pack`) together: the new HUD needs the new pack, and the other way round.
+
 # MinecraftZombies 1.14.30
 
 For Paper 26.4 and 26.4.1. Goes with MZ-Movement 1.11.21 and MZMovementPlugin 0.4.17.

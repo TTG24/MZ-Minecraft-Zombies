@@ -2,6 +2,7 @@ package com.theprogrammingturkey.comz.util;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -89,10 +91,13 @@ class HudPackTest
 			Component title = HudPack.layout(e.getValue(), 40);
 			// every glyph advance, added up the way the client does it, comes to W
 			assertEquals(HudPack.W, advance(title), e.getKey() + ": title width");
+			assertEquals(HudPack.HIDDEN, title.color(), e.getKey() + ": the glyphs themselves are hidden");
 			for(Component child : title.children())
 			{
-				TextColor c = child.color();
-				assertTrue(c != null && (c.red() & 3) == 2 && (c.green() & 3) == 1, e.getKey() + ": unmarked colour " + c);
+				ShadowColor c = child.shadowColor();
+				assertTrue(c != null && c.alpha() == HudPack.MARK_ALPHA && (c.red() & 3) == 2 && (c.green() & 3) == 1,
+						e.getKey() + ": unmarked shadow colour " + c);
+				assertNull(child.color(), e.getKey() + ": a colour of its own");
 			}
 			Files.writeString(new File(dir, e.getKey() + ".json").toPath(), GsonComponentSerializer.gson().serialize(title),
 					StandardCharsets.UTF_8);

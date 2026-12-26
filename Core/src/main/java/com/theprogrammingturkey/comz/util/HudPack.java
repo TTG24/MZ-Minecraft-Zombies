@@ -73,8 +73,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * It is the title of a pink boss bar, made of the glyphs of the "nomod-hud" resource pack (MZMovementPlugin sends packs
  * named nomod-* only to players without the mod; tools/hud_pack/make_hud_pack.py makes it). The pack's text shader moves
- * every glyph of the title whose colour carries the HUD's mark to its place on the screen, by the anchor and effects
- * written into the colour's low bits ({@link #mark}). It only looks at the first boss bar's title, so this bar is always
+ * every glyph of the title whose shadow colour carries the HUD's mark ({@link #MARK_ALPHA}) to its place on the screen, by
+ * the anchor and effects written into the colour's low bits ({@link #mark}). It only looks at the first boss bar's title, so this bar is always
  * shown before any other. These players also get a scoreboard without the sidebar (the HUD shows all of it), no "Round N"
  * titles and no power-up boss bars.
  * <p>
@@ -125,7 +125,15 @@ public final class HudPack implements Listener
 	private static final float LOW_HEALTH = 0.45f;
 	private static final long NEVER = Long.MIN_VALUE / 4;
 
-	private static final ShadowColor NO_SHADOW = ShadowColor.shadowColor(0);
+	/**
+	 * What tells the HUD's glyphs from all other text (pack). They are drawn by their shadows, in a shadow colour with
+	 * exactly this alpha: a name's own letters are always solid (255), and so are the shadows Minecraft gives them, so no
+	 * name can match it, whatever its colours. (Up to 1.14.30 the mark was in the text's colour alone, and one letter in
+	 * sixteen or so of a colour-gradient name in the tab list was taken for the HUD's.)
+	 */
+	static final int MARK_ALPHA = 253;
+	/** The colour of the glyphs themselves, which the shader leaves out where the HUD's title is (pack). */
+	static final TextColor HIDDEN = TextColor.color(0x4D5A01);
 
 	/** Players whose client turned down or failed to load the server's packs: they would see boxes, not the HUD. */
 	private static final Set<UUID> noPack = ConcurrentHashMap.newKeySet();
@@ -1075,7 +1083,7 @@ public final class HudPack implements Listener
 	/** Builds the title: glyphs of one colour run together into one component; spaces go in whatever run is open. */
 	static final class Line
 	{
-		private final TextComponent.Builder root = Component.text().font(FONT).shadowColor(NO_SHADOW);
+		private final TextComponent.Builder root = Component.text().font(FONT).color(HIDDEN);
 		private final StringBuilder run = new StringBuilder();
 		private final int shake, noise;
 		private TextColor runColour;
@@ -1195,7 +1203,8 @@ public final class HudPack implements Listener
 		{
 			if(run.isEmpty())
 				return;
-			root.append(Component.text(run.toString(), runColour != null ? runColour : mark(PLATE, BR, false, 0, 0)));
+			TextColor colour = runColour != null ? runColour : mark(PLATE, BR, false, 0, 0);
+			root.append(Component.text(run.toString()).shadowColor(ShadowColor.shadowColor(colour, MARK_ALPHA)));
 			run.setLength(0);
 		}
 

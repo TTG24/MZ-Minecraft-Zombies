@@ -4,9 +4,11 @@
 // Minecraft @MC@'s core/text.vsh, plus the MinecraftZombies game HUD for players without the mod (nomod-hud pack, made
 // by make_hud_pack.py; the server's HudPack.java writes the HUD as the first boss bar's title).
 //
-// GUI text whose colour carries the HUD's mark (red ending in the bits 10, green in 01: no named colour does), drawn
-// where the first boss bar's title is, is moved to its place on the screen. The rest of its colour's low bits say where
-// and how (HudPack.mark):
+// The HUD is drawn by its glyphs' shadows: their colour has the alpha @MARK_ALPHA@, which no other text has (letters and the
+// shadows Minecraft gives them are solid), so players' names are never touched, whatever their colours. GUI text with
+// that alpha and the HUD's mark (red ending in the bits 10, green in 01), drawn where the first boss bar's title is, is
+// moved to its place on the screen; the glyphs themselves, in the one colour HudPack.HIDDEN, are left out. The rest of
+// the shadow colour's low bits say where and how (HudPack.mark):
 //   anchor   = blue & 3, plus (red >> 2 & 1) * 4: bottom-right 0, bottom-left 1, bottom-middle 2, top-left 3, middle 4,
 //              top-middle 5, the whole screen 7
 //   pulse    = red >> 3 & 1: the glyph pulses (RELOAD, a low clip)
@@ -66,13 +68,19 @@ void main() {
 
 #if @GUI@
     ivec3 c = ivec3(round(Color.rgb * 255.0));
+    int a = int(round(Color.a * 255.0));
     float hy = viewPos.y - @HUD_TOP@;
-    if (@FLAT@(c.r & 3) == 2 && (c.g & 3) == 1 && hy >= @HUD_MIN@ && hy <= @HUD_MAX@) {
+    if (@FLAT@a == 255 && c == ivec3(@HIDDEN@) && hy >= @HUD_MIN@ && hy <= @HUD_MAX@) {
+        viewPos.xy = vec2(-10000.0);
+    }
+    hy -= 1.0;   // (a shadow is drawn a pixel right of and below its glyph)
+    if (@FLAT@a == @MARK_ALPHA@ && (c.r & 3) == 2 && (c.g & 3) == 1 && hy >= @HUD_MIN@ && hy <= @HUD_MAX@) {
+        vertexColor.a = 1.0;
         float gw = 2.0 / abs(ProjMat[0][0]);
         float gh = 2.0 / abs(ProjMat[1][1]);
         // where the title starts, as the boss bar works it out: (whole GUI width / 2) - (title width / 2), in whole
         // pixels; the GUI width there is rounded up (853.33 at scale 3 on 2560 is 854), the projection's is not
-        float hx = viewPos.x - (floor(ceil(gw - 0.01) * 0.5) - floor(@HUD_W@ * 0.5));
+        float hx = viewPos.x - 1.0 - (floor(ceil(gw - 0.01) * 0.5) - floor(@HUD_W@ * 0.5));
         int anchor = (c.b & 3) | (((c.r >> 2) & 1) << 2);
         float t = GameTime * 1200.0;   // seconds (GameTime is the day's ticks / 24000)
 
@@ -92,7 +100,7 @@ void main() {
                 // PlayerHud.renderFire's flicker
                 alpha *= 0.88 + 0.12 * sin(t * 13.0) * sin(t * 7.3 + 1.0);
             }
-            vertexColor = vec4(1.0, 1.0, 1.0, Color.a * alpha);
+            vertexColor = vec4(1.0, 1.0, 1.0, alpha);
         } else {
             vec2 p = ANCHOR_FRAC[anchor] * vec2(gw, gh) + ANCHOR_OFFSET[anchor] + vec2(hx, hy);
             // a screen too narrow for a bottom corner beside the hotbar: that corner goes up above the hotbar and hearts
